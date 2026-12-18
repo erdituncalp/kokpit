@@ -1,0 +1,42 @@
+name: Bug report / Hata bildirimi
+description: Report a reproducible problem with Kokpit.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report is public.** For security issues, use the repository’s SECURITY.md.
+        **Bu bildirim herkese açıktır.** Güvenlik sorunları için SECURITY.md dosyasını izleyin.
+  - type: input
+    id: version
+    attributes:
+      label: Kokpit version or commit / Sürüm veya commit
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: OS and relevant tools / İşletim sistemi ve ilgili araçlar
+      placeholder: macOS 26, Xcode 26, XcodeGen 2.46.0
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps with fictional data / Örnek verilerle tekrarlama adımları
+      description: Use the README demo when possible. Mümkünse README’deki örneği kullanın.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual results / Beklenen ve gözlenen sonuç
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy / Gizlilik
+      description: Metin ve görsellerden ham terminal çıktısını, e-postaları, çerezleri, anahtarları ve eşleştirme kodlarını kaldırın.
+      options:
+        - label: I removed raw terminal output, email addresses, cookies, keys and pairing links or QR codes from text and images.
+          required: true

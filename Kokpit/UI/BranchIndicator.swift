@@ -1,0 +1,102 @@
+import SwiftUI
+
+extension GitService {
+    /// Çalışma kopyasının üzerinde olduğu yer: dal adı, dal yoksa (detached HEAD) kısa commit kimliği. Git deposu değilse `nil`.
+    static func headLabel(in directory: String) async -> HeadLabel? {
+        let branch = await run(["symbolic-ref", "--short", "-q", "HEAD"], in: directory)
+        let name = branch.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
+        if branch.ok, !name.isEmpty { return HeadLabel(name: name, isDetached: false) }
+        let commit = await run(["rev-parse", "--short", "HEAD"], in: directory)
+        let id = commit.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
+        return commit.ok && !id.isEmpty ? HeadLabel(name: id, isDetached: true) : nil
+    }
+}
+
+struct HeadLabel: Equatable, Sendable {
+    var name: String
+    /// Dal üzerinde değil; `name` kısa commit kimliğidir.
+    var isDetached: Bool
+}
+
+/// Etkin klasörün dalını izler. Araç çubuğu öğesi içerik yokken kurulmadığı için durum burada, görünümün dışında tutulur.
+@MainActor @Observable
+final class BranchWatcher {
+    private(set) var head: HeadLabel?
+    private(set) var branches: [GitRef] = []
+    private(set) var isSwitching = false
+    var failure: String?
+
+    /// Klasör değişene (görev iptal edilene) kadar iki saniyede bir yeniden okur.
+    func watch(_ directory: String) async {
+        head = nil
+        branches = []
+        while !Task.isCancelled {
+            await reload(directory)
+            try? await Task.sleep(for: .seconds(2))
+        }
+    }
+
+    func reload(_ directory: String) async {
+        let label = await GitService.headLabel(in: directory)
+        let refs = label == nil ? [] : await GitService.refs(in: directory).filter { $0.kind == .local }
+        guard !Task.isCancelled else { return }
+        if head != label { head = label }
+        if branches != refs { branches = refs }
+    }
+
+    func switchTo(_ ref: GitRef, in directory: String) async {
+        guard !isSwitching else { return }
+        isSwitching = true
+        defer { isSwitching = false }
+        let trees = await GitService.worktrees(in: directory)
+        if let tree = trees.first(where: { !$0.isCurrent && $0.branch == ref.name }) {
+            failure = "\(ref.name) dalı \(tree.name) çalışma kopyasında açık; aynı dal iki yerde açılamaz."
+            return
+        }
+        do throws(GitFailure) {
+            try await GitService.switchBranch(to: ref, existing: branches, in: directory)
+        } catch {
+            failure = error.message
+        }
+        await reload(directory)
+    }
+}
+
+/// Araç çubuğunda proje adının yanındaki dal göstergesi. Tıklanınca yerel dalları listeler ve seçilene geçer.
+struct BranchIndicator: View {
+    let watcher: BranchWatcher
+    let head: HeadLabel
+    let directory: String
+    /// Claude çalışırken dal değiştirilmez.
+    let isWorking: Bool
+    let showHistory: () -> Void
+
+    var body: some View {
+        Menu {
+            Section(isWorking ? "Claude çalışırken dal değiştirilemez" : "Yerel dallar") {
+                ForEach(watcher.branches) { ref in
+                    Toggle(ref.name, isOn: Binding { ref.isHead } set: { _ in
+                        if !ref.isHead { Task { await watcher.switchTo(ref, in: directory) } }
+                    })
+                    .disabled(isWorking || watcher.isSwitching)
+                }
+            }
+            Divider()
+            Button("Git geçmişini göster", systemImage: "arrow.triangle.pull", action: showHistory)
+            Button("Dal adını kopyala", systemImage: "doc.on.doc") {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(head.name, forType: .string)
+            }
+        } label: {
+            Label { Text(head.name).font(.callout.monospaced()) } icon: {
+                if head.isDetached { Image(systemName: "number") } else { Glyph("branch", 16) }
+            }
+                .labelStyle(.titleAndIcon)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .frame(maxWidth: 260)
+        }
+        .tip(head.isDetached ? "Dal üzerinde değil: \(head.name)" : "Dal: \(head.name)", "Yerel dalları listeler ve seçtiğine geçer.")
+        .accessibilityLabel(head.isDetached ? "Dal yok, commit \(head.name)" : "Geçerli dal \(head.name)")
+    }
+}

@@ -1,0 +1,34 @@
+# Kokpit’te gizlilik ve erişim
+
+## Terminal çıktısı
+
+Yeni kurulumlarda **Ayarlar → Genel → Terminal sekmelerinin çıktısını sakla** kapalıdır. Önceden kaydedilmiş tercih korunur. Özellik açılırsa Kokpit, kabuk sekmelerinin son 1.500 satırını yerel düz metin dosyalarına yazar. Ekrana basılan parolalar ve erişim anahtarları bu metinde yer alabilir.
+
+Sekmeyi kapatmak o sekmenin kaydını siler. Ayarı kapatmak Kokpit’in tüm terminal çıktılarını silmeyi dener. Silme başarısız olursa ayarlardan yeniden deneyebilirsin. Kabuk geçmişi, Claude Code konuşma dosyaları, yedekler ve açık terminalin belleği ayrı yönetilir.
+
+Varsayılan çalışma alanı `~/Library/Application Support/Kokpit/` altındadır. `workspace.json` proje yolları, sekme bilgileri ve tarayıcı adresleri içerebilir. Kokpit çalışma alanını, `scrollback/` içindeki kayıtları ve telefon anahtarını yalnızca dosya sahibine okuma ve yazma izniyle kaydeder. Bu izinler aynı macOS kullanıcısı adına çalışan diğer süreçlere karşı koruma sağlamaz. Hata bildirirken bu dosyaları paylaşma.
+
+## Claude hesapları ve limitler
+
+Yeni hesap klasörleri varsayılan olarak bağımsız oluşturulur. **Ayarlar → Hesaplar** altında paylaşımı açarsan listelenen dosya ve klasörler ana hesabın `~/.claude` dizinine sembolik bağlarla bağlanır. Örneğin ortak `settings.json` içindeki değişiklikler iki hesabı da etkiler. Önceden kurulmuş bağlantılar korunur.
+
+**Canlı limit sorgusu** yeni kurulumlarda kapalıdır. Kapalıyken Kokpit son yerel ölçümü gösterir. Açarsan Claude Code üzerinden yaklaşık beş dakikada bir `/usage` çalıştırarak kullanım bilgilerini yeniler. Bu işlem internet bağlantısı kullanır.
+
+## Tarayıcı ve çerezler
+
+Kokpit’in tarayıcı verileri hesap başına ayrılır. Aynı hesabı kullanan projeler aynı WebKit verilerini paylaşır. Bir projenin tarayıcısını o projeye atanmış hesap belirler. Farklı hesapla açılan bir Claude sekmesi, Kokpit’in yerel tarayıcı araçları üzerinden proje tarayıcısını yönetemez. Bu denetim kabukta çalışan komutları yalıtmaz.
+
+**Ayarlar → Tarayıcı** bölümünde hedef hesabı ve siteleri kontrol et. Site seçimi alt alan adlarını gruplayabilir. Aktarılan çerezler oturum açma yetkisi verebilir. Chrome aktarımı sırasında geçici bir veritabanı kopyası oluşturulur ve işlem sonunda silinmeye çalışılır. Safari için Tam Disk Erişimi verirsen bu izin terminal komutlarını da etkileyebilir. Aktarımdan sonra gerekmiyorsa izni kaldır.
+
+**Aktarılanları sil** yeni aktarımlarda alan adı, yol ve çerez adı eşleşen kayıtları siler. Aynı kimlikle yenilenen çerez de silinir. Eski sürümlerde yalnızca site adları kaydedildiği için onayda belirtilen eski sitelerdeki tüm çerezler silinir. Bu işlem kaynak tarayıcıyı, diğer hesapları veya sitelerin yerel depolamasını temizlemez. Oturumu kesin olarak sonlandırmak için ilgili hizmetten çıkış yap.
+
+## Telefondan erişim
+
+Erişim varsayılan olarak kapalıdır. Açıldığında eşleşen telefon tüm projeleri, terminal çıktılarını ve konuşmaları görebilir, terminalde komut çalıştırabilir. Erişimi yalnızca güvendiğin cihazlara ver.
+
+- Mac’te çalışan Tailscale ve komut satırı aracı gerekir. Kokpit yerel Tailscale durumunu etkin tünel adresiyle karşılaştırır. Doğrulama sağlanamazsa dinleme ve çıktı yakalama durur. Ağ durumu yaklaşık 10 saniyede bir denetlenir.
+- Bu sürümde telefon ve Mac, Tailscale üzerinden eşleştirme anahtarından türetilen bir anahtarla TLS kullanır. İki uygulamayı birlikte güncelle. Önceki sürümün şifresiz WebSocket bağlantısı desteklenmez.
+- Erişim açıkken doğrulanan bağlantı adresinde sunucu çalıştığı sürece, telefon bağlı olmasa da terminal akışı için geçici dosyalar ve bellekte sekme başına son 384 KiB tutulabilir. Bu işlem terminal çıktısını saklama tercihinden bağımsızdır. Uygulama beklenmedik şekilde kapanırsa geçici dosyalar bir sonraki açılışa kadar kalabilir.
+- Eşleştirme kodu bir paroladır. QR kodunu tercih et. Bağlantıyı panoya kopyalarsan başka uygulamalar ve pano yöneticileri okuyabilir. Kokpit açık kaldığı sürece pano değişmediyse 60 saniye sonra temizlenir. Kodun kendisi geçerliliğini korur.
+- Mac anahtarı `remote-token` dosyasında tutar. iPhone’da yeni eşleştirmeler yalnızca cihaz kilidi açıkken erişilebilen Anahtar Zinciri kaydına yazılır.
+- **Ayarlar → Telefon** üzerinden erişimi kapatmak bağlantıları keser ve anahtarı korur. Telefon kaybolduysa veya kod paylaşıldıysa **Eşleştirmeyi sıfırla** ile tüm eski eşleştirmeleri iptal et. Yeni anahtar kaydedilemezse erişim kapalı kalır. Hata giderildikten sonra yeniden sıfırla.

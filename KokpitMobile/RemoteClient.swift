@@ -1,0 +1,313 @@
+import Foundation
+import Network
+import Observation
+import UIKit
+
+/// Mac'teki Kokpit'e bağlantı: durumu alır, komut gönderir, terminal çıktısını izleyen görünüme iletir.
+@MainActor
+@Observable
+final class RemoteClient {
+    enum Phase: Equatable {
+        case idle, connecting, connected
+        case failed(String)
+        /// Mac bağlantıyı reddetti (anahtar geçersiz ya da sürüm uyuşmuyor); yeniden denenmez.
+        case denied(String)
+    }
+
+    struct ServerTranscript: Sendable {
+        var text: String
+        var truncated: Bool
+    }
+
+    typealias OutputHandler = (_ data: Data, _ reset: Bool, _ cols: Int, _ rows: Int) -> Void
+
+    private(set) var phase = Phase.idle
+    private(set) var snapshot = RemoteSnapshot()
+    private(set) var pairing: RemotePairing?
+    var notice: String?
+    /// Uygulamanın içindeki Tailscale; açıksa bağlantı onun üzerinden kurulur.
+    let tailnet = Tailnet()
+    @ObservationIgnored private var attempt = 0
+    @ObservationIgnored private var socket: RemoteSocket?
+    @ObservationIgnored private var retry: Task<Void, Never>?
+    @ObservationIgnored private var heartbeat: Task<Void, Never>?
+    /// Mac'ten en son ileti geldiği an; çıktı akarken yoklamanın gecikmesi kopukluk sayılmaz.
+    @ObservationIgnored private var lastMessage = ContinuousClock.now
+    /// İzleyen görünüm (`owner`) ve işleyicisi: kapanan eski görünüm, aynı sekmeyi açan yenisinin aboneliğini bırakmasın.
+    @ObservationIgnored private var handlers: [UUID: (owner: ObjectIdentifier, handle: OutputHandler)] = [:]
+    /// Sekmelerin istediği boyut; yeniden bağlanınca Mac'e baştan bildirilir.
+    @ObservationIgnored private var fits: [UUID: (cols: Int, rows: Int)] = [:]
+    @ObservationIgnored private var feeds: [UUID: ChatFeed] = [:]
+    @ObservationIgnored private var transcriptWaiters: [UUID: [CheckedContinuation<ServerTranscript?, Never>]] = [:]
+
+    init() {
+        tailnet.onRunning = { [weak self] in self?.tailnetCameUp() }
+    }
+
+    private func tailnetCameUp() {
+        guard pairing != nil, tailnet.isEnabled, phase != .connected else { return }
+        if case .denied = phase { return }
+        connect()
+    }
+
+    /// Gömülü Tailscale açılıp kapandı: bağlantı yeni yoldan baştan kurulur.
+    func setEmbeddedTailnet(_ enabled: Bool) {
+        tailnet.setEnabled(enabled)
+        if pairing != nil { connect() }
+    }
+
+    func restore() {
+        tailnet.startIfEnabled()
+        guard pairing == nil, let saved = PairingStore.load() else { return }
+        pairing = saved
+        connect()
+    }
+
+    func pair(_ pairing: RemotePairing) -> Bool {
+        guard self.pairing == nil, PairingStore.save(pairing) else { return false }
+        self.pairing = pairing
+        connect()
+        return true
+    }
+
+    func unpair() {
+        guard PairingStore.clear() else {
+            notice = "Eşleştirme Anahtar Zinciri’nden silinemedi. Tekrar dene veya Mac’te eşleştirmeyi sıfırla."
+            return
+        }
+        // Süren bir bağlanma denemesi eşleştirme kaldırıldıktan sonra sonuçlanmasın.
+        attempt += 1
+        heartbeat?.cancel()
+        retry?.cancel()
+        socket?.close()
+        socket = nil
+        pairing = nil
+        for id in Array(transcriptWaiters.keys) { finishTranscript(id, nil) }
+        feeds.removeAll()
+        handlers.removeAll()
+        fits.removeAll()
+        notice = nil
+        snapshot = RemoteSnapshot()
+        phase = .idle
+    }
+
+    /// Uygulama öne geldi. Gömülü Tailscale açıkken arka planda kalan bağlantıya güvenilmez:
+    /// iOS askıdaki uygulamanın yerel kapılarını geri alır ve kopukluk ancak çok sonra fark edilir.
+    func becameActive() {
+        guard pairing != nil else { return }
+        if tailnet.wasBackgrounded, phase == .connected || phase == .connecting {
+            connect()
+        } else if phase == .connected {
+            // Askıdayken kopan bağlantı hâlâ açık görünür; terminal donuk kalmasın diye hemen yoklanır.
+            Task { await probe(timeout: .seconds(3)) }
+        } else {
+            reconnectIfNeeded()
+        }
+    }
+
+    /// Mac yanıt vermiyorsa bağlantıyı baştan kurar.
+    private func probe(timeout: Duration) async {
+        guard phase == .connected, let socket else { return }
+        let start = ContinuousClock.now
+        let alive = await socket.ping(timeout: timeout)
+        guard !alive, lastMessage < start, phase == .connected, self.socket === socket else { return }
+        connect()
+    }
+
+    private func startHeartbeat() {
+        heartbeat?.cancel()
+        heartbeat = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(10))
+                guard !Task.isCancelled, let self, self.phase == .connected else { return }
+                await self.probe(timeout: .seconds(6))
+            }
+        }
+    }
+
+    func reconnectIfNeeded() {
+        guard pairing != nil else { return }
+        switch phase {
+        case .connected, .connecting, .denied: break
+        case .idle, .failed: connect()
+        }
+    }
+
+    func connect() {
+        guard let pairing else { return }
+        heartbeat?.cancel()
+        retry?.cancel()
+        socket?.close()
+        socket = nil
+        phase = .connecting
+        attempt += 1
+        guard tailnet.isEnabled else {
+            open(pairing, proxy: nil)
+            watchHandshake(attempt)
+            return
+        }
+        // Düğüm henüz ağda değilse beklenir; ağa katılınca `tailnetCameUp` yeniden dener.
+        tailnet.startIfEnabled()
+        guard tailnet.isRunning else { return }
+        let current = attempt
+        Task { [weak self] in
+            guard let self else { return }
+            let proxy = await self.tailnet.proxy()
+            guard current == self.attempt else { return }
+            if let proxy {
+                self.open(pairing, proxy: proxy)
+                self.watchHandshake(current)
+            } else {
+                self.phase = .failed("Tailscale vekili açılamadı")
+                self.scheduleRetry()
+            }
+        }
+    }
+
+    private func open(_ pairing: RemotePairing, proxy: ProxyConfiguration?) {
+        let socket = RemoteSocket(host: pairing.host, port: pairing.port, token: pairing.token, proxy: proxy)
+        self.socket = socket
+        socket.onReady = { [weak self, weak socket] in
+            guard let self, let socket, self.socket === socket else { return }
+            guard let data = RemoteCoding.encode(ClientMessage.hello(token: pairing.token, device: UIDevice.current.name, version: RemoteProtocol.version)) else { return }
+            socket.send(data)
+        }
+        socket.onMessage = { [weak self, weak socket] data in
+            guard let self, let socket, self.socket === socket, let message = RemoteCoding.decode(ServerMessage.self, from: data) else { return }
+            self.lastMessage = .now
+            self.handle(message)
+        }
+        socket.onClose = { [weak self, weak socket] reason in
+            guard let self, let socket, self.socket === socket else { return }
+            self.socket = nil
+            if case .denied = self.phase { return }
+            self.lost(reason ?? "Bağlantı kesildi")
+        }
+        socket.start()
+    }
+
+    private func lost(_ reason: String) {
+        heartbeat?.cancel()
+        // Arka plandan dönüşte vekil ölmüş olabilir; düğüm yeniden başlar ve ağa katılınca bağlanılır.
+        if tailnet.connectionFailed() {
+            phase = .connecting
+        } else {
+            phase = .failed(reason)
+            scheduleRetry()
+        }
+    }
+
+    /// Mac uyuyorsa ya da vekilin ardındaki düğüm ölmüşse bağlantı ne kurulur ne düşer; süre dolunca kopmuş sayılır.
+    private func watchHandshake(_ current: Int) {
+        retry?.cancel()
+        retry = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(10))
+            guard !Task.isCancelled, let self, current == self.attempt, self.phase == .connecting else { return }
+            self.socket?.close()
+            self.socket = nil
+            self.lost("Mac yanıt vermedi")
+        }
+    }
+
+    private func scheduleRetry() {
+        retry?.cancel()
+        retry = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled, let self, case .failed = self.phase else { return }
+            self.connect()
+        }
+    }
+
+    private func handle(_ message: ServerMessage) {
+        switch message {
+        case .welcome:
+            phase = .connected
+            retry?.cancel()
+            startHeartbeat()
+            tailnet.connectionSucceeded()
+            // Yeniden bağlanınca izlenen sekmeler baştan istenir; Mac son çıktıyı yeniden gönderir.
+            for session in handlers.keys {
+                send(.subscribe(session: session))
+                // Boyut isteği bağlantıyla birlikte düşer; yinelenmezse ekran Mac'in (masaüstü) boyutunda kalır.
+                if let fit = fits[session] { send(.fit(session: session, cols: fit.cols, rows: fit.rows)) }
+            }
+            for session in feeds.keys { send(.follow(session: session, on: true)) }
+        case .denied(let reason):
+            phase = .denied(reason)
+            socket?.close()
+            socket = nil
+        case .snapshot(let snapshot):
+            self.snapshot = snapshot
+        case .output(let session, let data, let reset, let cols, let rows):
+            handlers[session]?.handle(data, reset, cols, rows)
+        case .notice(let text):
+            notice = text
+        case .transcript(let session, let text, let truncated):
+            finishTranscript(session, text.map { ServerTranscript(text: $0, truncated: truncated) })
+        case .chat(let session, let items, let reset, let truncated, let available):
+            feeds[session]?.apply(items, reset: reset, truncated: truncated, available: available)
+        }
+    }
+
+    /// Claude sekmesindeki konuşmanın düz metnini Mac'ten ister. Mac yanıt vermezse (eski sürüm, kopuk bağlantı) `nil`.
+    func transcript(of session: UUID) async -> ServerTranscript? {
+        guard phase == .connected else { return nil }
+        return await withCheckedContinuation { continuation in
+            let first = transcriptWaiters[session] == nil
+            transcriptWaiters[session, default: []].append(continuation)
+            guard first else { return }
+            send(.transcript(session: session))
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(6))
+                self?.finishTranscript(session, nil)
+            }
+        }
+    }
+
+    private func finishTranscript(_ session: UUID, _ result: ServerTranscript?) {
+        guard let waiters = transcriptWaiters.removeValue(forKey: session) else { return }
+        waiters.forEach { $0.resume(returning: result) }
+    }
+
+    /// Bağlantı kurulmadan ileti gönderilmez: Mac ilk iletinin eşleştirme anahtarı olmasını bekler, başkasını reddeder.
+    @discardableResult
+    func send(_ message: ClientMessage) -> Bool {
+        guard phase == .connected, let socket, let data = RemoteCoding.encode(message) else { return false }
+        socket.send(data)
+        return true
+    }
+
+    /// Sekmenin konuşmasını canlı izler; Mac önce son kısmı, sonra eklenenleri gönderir.
+    func follow(_ session: UUID) -> ChatFeed {
+        let feed = ChatFeed()
+        feeds[session] = feed
+        send(.follow(session: session, on: true))
+        return feed
+    }
+
+    /// `feed`: bırakan görünümün akışı. Aynı sekme bu arada yeniden açıldıysa yenisinin akışı sürer.
+    func unfollow(_ session: UUID, feed: ChatFeed?) {
+        guard let feed, feeds[session] === feed else { return }
+        feeds[session] = nil
+        send(.follow(session: session, on: false))
+    }
+
+    func subscribe(_ session: UUID, owner: AnyObject, handler: @escaping OutputHandler) {
+        handlers[session] = (ObjectIdentifier(owner), handler)
+        send(.subscribe(session: session))
+    }
+
+    func unsubscribe(_ session: UUID, owner: AnyObject) {
+        guard handlers[session]?.owner == ObjectIdentifier(owner) else { return }
+        handlers[session] = nil
+        fits[session] = nil
+        send(.unsubscribe(session: session))
+    }
+
+    /// Mac'teki sekmenin daralacağı boyut; `cols` 0 ise Mac kendi boyutuna döner.
+    func fit(_ session: UUID, owner: AnyObject, cols: Int, rows: Int) {
+        guard handlers[session]?.owner == ObjectIdentifier(owner) else { return }
+        fits[session] = cols > 0 ? (cols, rows) : nil
+        send(.fit(session: session, cols: cols, rows: rows))
+    }
+}

@@ -1,0 +1,39 @@
+.build/
+*.xcodeproj/
+.DS_Store
+xcuserdata/
+Vendor/TailscaleKit.xcframework/
+
+# Yerel tasarım taslakları ve dağıtım çıktıları
+/design/
+/DerivedData/
+*.xcarchive/
+*.xcresult/
+*.dmg
+*.ipa
+*.dSYM/
+
+# Yerel kimlik bilgileri ve imzalama dosyaları
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.mobileprovision
+*.provisionprofile
+*.keychain-db
+
+# Yerel çalışma alanı, kimlik bilgileri ve test çıktıları
+workspace.json
+workspace.okunamadi-*.json
+remote-token
+scrollback/
+local-limit-history.json
+mcp-*.json
+.claude/
+.claude-*/
+.claude.json
+.credentials.json
+*.pem
+*.key
+*.xcuserstate

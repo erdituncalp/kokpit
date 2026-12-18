@@ -1,0 +1,100 @@
+name: Kokpit
+options:
+  bundleIdPrefix: app.kokpit
+  deploymentTarget:
+    macOS: "26.0"
+    iOS: "26.0"
+packages:
+  SwiftTerm:
+    url: https://github.com/migueldeicaza/SwiftTerm
+    exactVersion: "1.99.6"
+targets:
+  Kokpit:
+    type: application
+    platform: macOS
+    sources: [Kokpit, Shared]
+    dependencies:
+      - package: SwiftTerm
+    info:
+      path: Kokpit/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Dahili tarayıcı http:// sayfaları da açabilsin; uygulamanın kendi ağ isteklerini kapsamaz.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoadsInWebContent: true
+          # Yerel sunucunun site simgesi http üzerinden istenir.
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.kokpit.dev
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_IDENTITY: "-"
+        ENABLE_HARDENED_RUNTIME: NO
+        ENABLE_APP_SANDBOX: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
+        SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+  KokpitMobile:
+    type: application
+    platform: iOS
+    sources: [KokpitMobile, Shared]
+    dependencies:
+      - package: SwiftTerm
+      # Gömülü Tailscale; depoya girmez, `Scripts/build-tailscalekit.sh` üretir.
+      - framework: Vendor/TailscaleKit.xcframework
+        embed: true
+    info:
+      path: KokpitMobile/Info.plist
+      properties:
+        CFBundleDisplayName: Kokpit
+        UILaunchScreen: {}
+        NSCameraUsageDescription: Mac'teki Kokpit'in gösterdiği eşleştirme kodunu taramak için.
+        NSLocalNetworkUsageDescription: Mac'teki Kokpit'e bağlanmak için.
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        CFBundleURLTypes:
+          - CFBundleURLName: app.kokpit.mobile.pair
+            CFBundleURLSchemes: [kokpit]
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        PRODUCT_BUNDLE_IDENTIFIER: app.kokpit.mobile
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+  KokpitTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [KokpitTests]
+    dependencies:
+      - target: Kokpit
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.kokpit.dev.tests
+        CODE_SIGN_IDENTITY: "-"
+        BUNDLE_LOADER: $(TEST_HOST)
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Kokpit.app/Contents/MacOS/Kokpit
+schemes:
+  Kokpit:
+    build:
+      targets:
+        Kokpit: all
+        KokpitTests: [test]
+    run:
+      config: Debug
+    test:
+      targets: [KokpitTests]
+  KokpitMobile:
+    build:
+      targets:
+        KokpitMobile: all
+    run:
+      config: Debug

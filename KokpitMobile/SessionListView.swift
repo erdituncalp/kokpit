@@ -1,0 +1,291 @@
+import SwiftUI
+
+struct SessionListView: View {
+    let client: RemoteClient
+    @State private var confirmsUnpair = false
+    @State private var showsTailnet = false
+    @State private var showsUsage = false
+    @State private var query = ""
+    @State private var searching = false
+    @State private var filter: RemoteSession.Status?
+
+    private var projects: [RemoteProject] {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        return client.snapshot.projects.compactMap { project in
+            let matches = term.isEmpty || project.name.localizedStandardContains(term)
+            var result = project
+            result.sessions = project.sessions.filter { session in
+                guard filter == nil || (session.isRunning && session.status == filter) else { return false }
+                return matches || session.title.localizedStandardContains(term)
+                    || client.snapshot.account(session.accountID)?.name.localizedStandardContains(term) == true
+                    || session.model?.localizedStandardContains(term) == true
+            }
+            return result.sessions.isEmpty && (!matches || filter != nil) ? nil : result
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List { rows }
+            .listSectionSpacing(8)
+            .contentMargins(.top, 8, for: .scrollContent)
+            .scrollContentBackground(.hidden).background(Surface.panel)
+            .searchable(text: $query, isPresented: $searching, prompt: "Proje, sekme, hesap veya model")
+            .navigationTitle("Kokpit")
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(for: UUID.self) { SessionView(client: client, sessionID: $0) }
+            .toolbar { controls }
+            .sheet(isPresented: $showsUsage) { UsageView(client: client) }
+            .alert("Kokpit", isPresented: Binding { client.notice != nil } set: { if !$0 { client.notice = nil } }) {
+                Button("Tamam") { client.notice = nil }
+            } message: { Text(client.notice ?? "") }
+            .sheet(isPresented: $showsTailnet) {
+                NavigationStack {
+                    TailnetView(client: client)
+                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Bitti") { showsTailnet = false } } }
+                }
+            }
+            .confirmationDialog("Eşleştirme kaldırılsın mı?", isPresented: $confirmsUnpair, titleVisibility: .visible) {
+                Button("Kaldır", role: .destructive) { client.unpair() }
+                Button("Vazgeç", role: .cancel) {}
+            } message: {
+                Text("Bu telefon Mac'e bağlanamaz; yeniden bağlanmak için kodu yeniden taraman gerekir.")
+            }
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var controls: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            HStack(spacing: 7) {
+                Glyph("cockpit", 25).foregroundStyle(Surface.accent)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(client.snapshot.macName.isEmpty ? "Kokpit" : client.snapshot.macName).font(.headline)
+                    Text(client.phase == .connected ? "Bağlı" : "Bağlı değil")
+                        .font(.caption).foregroundStyle(client.phase == .connected ? Surface.done : Surface.waiting)
+                }.lineLimit(1)
+            }.accessibilityElement(children: .combine)
+        }
+        if client.snapshot.accounts.contains(where: { !$0.limits.isEmpty }) {
+            ToolbarItem(placement: .topBarLeading) {
+                Button { showsUsage = true } label: { Glyph("usage", 22) }
+                    .accessibilityLabel("Hesap limitleri")
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu {
+                Button("Yeniden bağlan", image: .kpRefresh) { client.connect() }
+                Button("Tailscale", image: .kpNetwork) { showsTailnet = true }
+                Button("Eşleştirmeyi kaldır…", systemImage: "iphone.slash", role: .destructive) { confirmsUnpair = true }
+            } label: {
+                Image(systemName: "ellipsis")
+            }
+            .accessibilityLabel("Bağlantı seçenekleri")
+        }
+    }
+
+    @ViewBuilder
+    private var rows: some View {
+        connectionSection
+        if !client.snapshot.projects.isEmpty {
+            filters.listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+            ForEach(projects) { project in
+                Section {
+                    if project.sessions.isEmpty {
+                        Text("Açık sekme yok").foregroundStyle(Surface.muted)
+                    }
+                    ForEach(project.sessions) { session in
+                        NavigationLink(value: session.id) {
+                            SessionRow(session: session, account: client.snapshot.account(session.accountID))
+                        }
+                    }
+                } header: {
+                    HStack(spacing: 8) {
+                        Glyph("folder", 19).foregroundStyle(Surface.accent)
+                        Text(project.name).font(.headline).foregroundStyle(Color.primary)
+                        Spacer()
+                        Menu {
+                            Button("Claude oturumu", image: .kpAgent) { client.send(.newSession(project: project.id, kind: "claude")) }
+                            Button("Terminal", image: .kpTerminal) { client.send(.newSession(project: project.id, kind: "shell")) }
+                        } label: {
+                            Glyph("add", 20).frame(width: 44, height: 44).contentShape(Rectangle())
+                        }
+                        .accessibilityLabel("\(project.name) projesinde yeni sekme")
+                        .disabled(client.phase != .connected)
+                    }
+                    .textCase(nil).listRowInsets(EdgeInsets())
+                }
+                .listRowBackground(Surface.raised)
+            }
+            if projects.isEmpty {
+                ContentUnavailableView {
+                    Label("Eşleşen sekme yok", image: "kp-search")
+                } actions: {
+                    Button("Tümünü göster") { filter = nil; searching = false; query = "" }
+                }
+                .listRowBackground(Color.clear)
+            }
+        } else if client.phase == .connected {
+            ContentUnavailableView("Proje yok", image: "kp-folder", description: Text("Mac’te Kokpit’e bir proje ekle."))
+                .listRowBackground(Color.clear)
+        }
+    }
+
+    private var filters: some View {
+        let sessions = client.snapshot.projects.flatMap(\.sessions)
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                filterButton("Tümü", nil, sessions.count)
+                filterButton("Bekleyen", .waiting, sessions.filter { $0.isRunning && $0.status == .waiting }.count)
+                filterButton("Çalışan", .working, sessions.filter { $0.isRunning && $0.status == .working }.count)
+                filterButton("Biten", .done, sessions.filter { $0.isRunning && $0.status == .done }.count)
+            }
+        }
+    }
+
+    private func filterButton(_ title: String, _ status: RemoteSession.Status?, _ count: Int) -> some View {
+        let active = status == filter
+        return Button { filter = active ? nil : status } label: {
+            HStack(spacing: 4) {
+                Text(title)
+                Text("\(count)").monospacedDigit()
+                    .foregroundStyle(active ? Surface.terminal : status == .waiting && count > 0 ? Surface.waiting : Surface.muted)
+            }
+            .font(.footnote.weight(.medium)).padding(.horizontal, 9).padding(.vertical, 8)
+            .foregroundStyle(active ? Surface.terminal : Color.primary)
+            .background(active ? Surface.accent : Surface.raised, in: Capsule())
+            .frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(active ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private var connectionSection: some View {
+        switch client.phase {
+        case .connected:
+            EmptyView()
+        case .idle, .connecting:
+            if client.tailnet.isEnabled, !client.tailnet.isRunning {
+                Section {
+                    Label(TailnetView.summary(client.tailnet), image: .kpNetwork).foregroundStyle(Surface.muted)
+                    Button("Tailscale ayarlarını aç") { showsTailnet = true }
+                } footer: {
+                    Text("Mac'e, Kokpit'in içindeki Tailscale ağa katılınca bağlanılır.")
+                }
+            } else {
+                Section { Label("Mac'e bağlanılıyor…", systemImage: "antenna.radiowaves.left.and.right").foregroundStyle(Surface.muted) }
+            }
+        case .failed(let reason):
+            Section {
+                Label("Bağlanılamadı: \(reason)", systemImage: "wifi.exclamationmark").foregroundStyle(Surface.waiting)
+                Text(client.tailnet.isEnabled
+                     ? "Mac'in açık, Mac'te Tailscale'in bağlı ve Kokpit'te telefondan erişimin açık olduğunu kontrol et. Kendiliğinden yeniden denenir."
+                     : "Tailscale'in bu telefonda bağlı, Mac'in açık ve Kokpit'te telefondan erişimin açık olduğunu kontrol et. Kendiliğinden yeniden denenir.")
+                    .font(.footnote).foregroundStyle(Surface.muted)
+                Button("Şimdi yeniden dene") { client.connect() }
+            }
+        case .denied(let reason):
+            Section {
+                Label(reason, systemImage: "lock.slash").foregroundStyle(.red)
+                Button("Eşleştirmeyi kaldır ve yeniden eşleş", role: .destructive) { confirmsUnpair = true }
+            }
+        }
+    }
+}
+
+struct SessionRow: View {
+    let session: RemoteSession
+    let account: RemoteAccount?
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Glyph(session.isClaude ? "agent" : "terminal", 23)
+                .foregroundStyle(session.statusColor)
+                .frame(width: 38, height: 38)
+                .background(session.statusColor.opacity(0.1), in: .rect(cornerRadius: 11))
+            VStack(alignment: .leading, spacing: 5) {
+                Text(session.title).font(.body.weight(.medium)).lineLimit(2)
+                Text(subtitle).font(.footnote).foregroundStyle(Surface.muted).lineLimit(2)
+                if session.status != .idle || !session.isRunning {
+                    Text(session.statusLabel).font(.caption.weight(.semibold)).foregroundStyle(session.statusColor)
+                }
+            }
+        }
+        .padding(.vertical, 5)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(session.title), \(session.isClaude ? "Claude" : "Terminal"), \(subtitle), \(session.statusLabel)")
+    }
+
+    private var subtitle: String {
+        if session.isRunning && session.status == .waiting,
+           let message = session.prompt?.text ?? session.waitingText, !message.isEmpty { return message }
+        guard session.isClaude else { return "Terminal" }
+        return [account?.name ?? "Claude", session.model].compactMap { $0 }.joined(separator: " · ")
+    }
+}
+
+extension RemoteSession {
+    var statusLabel: String {
+        guard isRunning else { return "Kapalı" }
+        switch status {
+        case .idle: return "Hazır"
+        case .working: return "Çalışıyor"
+        case .waiting: return "Yanıt bekliyor"
+        case .done: return "Tamamlandı"
+        }
+    }
+
+    var statusColor: Color {
+        guard isRunning else { return .secondary }
+        switch status {
+        case .idle: return Surface.accent
+        case .working: return Surface.working
+        case .waiting: return Surface.waiting
+        case .done: return Surface.done
+        }
+    }
+}
+
+private struct UsageView: View {
+    let client: RemoteClient
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(client.snapshot.accounts.filter { !$0.limits.isEmpty }) { account in
+                    Section {
+                        ForEach(account.limits) { limit in
+                            VStack(alignment: .leading, spacing: 8) {
+                                HStack {
+                                    Text(limit.label)
+                                    Spacer()
+                                    Text("%\(limit.percent)").monospacedDigit().bold()
+                                }
+                                ProgressView(value: Double(max(0, min(limit.percent, 100))), total: 100)
+                                    .tint(limit.percent >= 90 ? Surface.waiting : Surface.accent)
+                                    .accessibilityHidden(true)
+                                if let date = limit.resetsAt {
+                                    Text("Yenilenme · \(date.formatted(.dateTime.day().month().hour().minute().locale(Locale(identifier: "tr_TR"))))")
+                                        .font(.footnote).foregroundStyle(Surface.muted)
+                                }
+                            }.padding(.vertical, 6).accessibilityElement(children: .combine)
+                        }
+                    } header: {
+                        Label(account.name, image: "kp-account").font(.headline).textCase(nil)
+                            .foregroundStyle(Surface.accountColor(account.tint))
+                    } footer: {
+                        if let date = account.limitsFetchedAt {
+                            Text("Mac’teki ölçüm · \(date.formatted(.dateTime.day().month().hour().minute().locale(Locale(identifier: "tr_TR"))))")
+                        }
+                    }
+                    .listRowBackground(Surface.raised)
+                }
+            }
+            .scrollContentBackground(.hidden).background(Surface.panel)
+            .navigationTitle("Hesap limitleri").navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button("Bitti") { dismiss() } }
+        }
+    }
+}

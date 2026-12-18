@@ -1,0 +1,57 @@
+import Foundation
+
+struct PaletteItem: Identifiable, Equatable, Sendable {
+    enum Group: Int, Sendable {
+        case sessions, history, commands, prompts, search
+
+        var title: String {
+            switch self {
+            case .sessions: "Açık oturumlar"
+            case .history: "Geçmiş konuşmalar"
+            case .commands: "Komutlar"
+            case .prompts: "Kayıtlı istemler"
+            case .search: "Konuşmalarda geçenler (bütün projeler)"
+            }
+        }
+    }
+
+    enum Action: Equatable, Sendable {
+        case reveal(Session.ID)
+        case resume(conversationID: String, account: Account.ID)
+        /// Başka bir klasörde yapılmış konuşma; klasör proje değilse eklenir.
+        case resumeAt(path: String, conversationID: String, account: Account.ID)
+        case newSession(Session.Kind)
+        case overview
+        case addProject
+        case setAccount(Account.ID)
+        case settings
+        case insertPrompt(String)
+        case togglePanel(SidePanel)
+        case newWorktree
+        case toggleSplit
+    }
+
+    var id: String
+    var group: Group
+    var title: String
+    var subtitle: String = ""
+    var hint: String = ""
+    var date: Date?
+    var action: Action
+
+    /// Sorgudaki her sözcük başlıkta ya da alt başlıkta geçmeli; büyük/küçük harf ve aksan fark etmez.
+    static func filter(_ items: [PaletteItem], query: String) -> [PaletteItem] {
+        let words = fold(query).split(separator: " ")
+        guard !words.isEmpty else { return items }
+        return items.filter { item in
+            let haystack = fold(item.title + " " + item.subtitle)
+            return words.allSatisfy { haystack.contains($0) }
+        }
+    }
+
+    private static func fold(_ text: String) -> String {
+        text.replacingOccurrences(of: "ı", with: "i").replacingOccurrences(of: "İ", with: "i")
+            .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+            .lowercased()
+    }
+}

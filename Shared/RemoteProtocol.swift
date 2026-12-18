@@ -1,0 +1,277 @@
+import Foundation
+
+/// Mac'teki Kokpit ile telefondaki uygulama arasındaki protokol. İletiler WebSocket üzerinden JSON olarak gider.
+/// Bu dosya iki uygulamada da derlenir; yalnızca Foundation kullanır.
+enum RemoteProtocol {
+    static let version = 1
+    static let defaultPort: UInt16 = 47615
+    /// Sekme başına saklanan son çıktı; sonradan bağlanan telefon ekranı bununla kurar.
+    static let replayLimit = 384 * 1024
+}
+
+struct RemoteLimit: Codable, Equatable, Sendable, Identifiable {
+    var label: String
+    var percent: Int
+    var resetsAt: Date?
+    var id: String { label }
+}
+
+struct RemoteAccount: Codable, Equatable, Sendable, Identifiable {
+    var id: UUID
+    var name: String
+    var tint: String
+    var limits: [RemoteLimit] = []
+    var limitsFetchedAt: Date?
+}
+
+/// Claude beklerken terminalde görünen soru: metni ve varsa numaralı seçenekleri.
+struct RemotePrompt: Codable, Equatable, Sendable {
+    struct Option: Codable, Equatable, Sendable, Identifiable {
+        /// Seçeneği seçen tuş ("1", "2"…).
+        var key: String
+        var label: String
+        var detail: String? = nil
+        /// Çok seçmeli soruda işaretli mi; tek seçmelide `nil`.
+        var isChecked: Bool? = nil
+        var id: String { key }
+    }
+
+    var text: String
+    var options: [Option] = []
+    /// İmlecin (❯) üzerinde durduğu seçenek.
+    var selected: String? = nil
+    /// Aşağıdakiler yalnızca soru konuşma kaydından okunabildiyse doludur.
+    var header: String? = nil
+    var step: Int? = nil
+    var steps: Int? = nil
+    var isMultiple: Bool? = nil
+    /// Kullanıcının kendi yanıtını yazdığı satırın numarası.
+    var customKey: String? = nil
+}
+
+struct RemoteSession: Codable, Equatable, Sendable, Identifiable {
+    enum Status: String, Codable, Sendable { case idle, working, waiting, done }
+
+    var id: UUID
+    /// `claude` ya da `shell`.
+    var kind: String
+    var title: String
+    var status: Status = .idle
+    /// Claude Code'un beklerken gösterdiği bildirim (izin sorusu gibi).
+    var waitingText: String?
+    /// Beklerken ekranda duran soru; Mac ekranı okuyabildiyse.
+    var prompt: RemotePrompt?
+    /// Ekranda giriş satırı yerine soru var: soru yanıtlanmadan istem gönderilemez.
+    var blocksPrompt: Bool?
+    /// Claude Code'un giriş satırında önerdiği sonraki istem; Mac ekrandan okuyabildiyse.
+    var suggestion: String?
+    var accountID: UUID?
+    var model: String?
+    var effort: String?
+    /// Süreç çalışıyor mu (sekme açılmış ve kapanmamış).
+    var isRunning = false
+    /// Model ve efor komutu gönderilebilir mi (Claude giriş satırında).
+    var acceptsCommands = false
+    var cols = 0
+    var rows = 0
+
+    var isClaude: Bool { kind == "claude" }
+}
+
+struct RemoteProject: Codable, Equatable, Sendable, Identifiable {
+    var id: UUID
+    var name: String
+    var path: String
+    var accountID: UUID?
+    var selectedSessionID: UUID?
+    var sessions: [RemoteSession] = []
+}
+
+/// Telefonun gösterdiği her şey: projeler, sekmeler ve durumları, hesaplar ve limitleri.
+struct RemoteSnapshot: Codable, Equatable, Sendable {
+    var macName = ""
+    var projects: [RemoteProject] = []
+    var accounts: [RemoteAccount] = []
+    var selectedProjectID: UUID?
+    var models: [String] = []
+    var efforts: [String] = []
+
+    func session(_ id: UUID) -> RemoteSession? {
+        for project in projects { if let session = project.sessions.first(where: { $0.id == id }) { return session } }
+        return nil
+    }
+
+    func account(_ id: UUID?) -> RemoteAccount? { accounts.first { $0.id == id } }
+}
+
+/// Konuşma görünümündeki tek bir parça: istem, yanıt metni, araç çağrısının özeti ya da önceki konuşmanın özeti.
+struct ChatItem: Codable, Equatable, Sendable {
+    /// `result`: bir araç çağrısının çıktısı; `id` ait olduğu çağrıyı gösterir ve ayrı bir satır olarak çizilmez.
+    enum Role: String, Codable, Sendable { case user, assistant, tool, summary, result }
+
+    var role: Role
+    var text: String
+    /// Araç çağrısının kimliği; çıktısı bununla eşleştirilir.
+    var id: String? = nil
+    /// Araç çağrısının tamamı (komut ya da girdiler); satır açılınca gösterilir.
+    var detail: String? = nil
+    var isError: Bool? = nil
+}
+
+enum ClientMessage: Codable, Equatable, Sendable {
+    /// İlk ileti olmak zorundadır; anahtar yanlışsa bağlantı kapatılır.
+    case hello(token: String, device: String, version: Int)
+    /// Sekmenin çıktısını izlemeye başlar; sunucu önce saklanan son çıktıyı gönderir.
+    case subscribe(session: UUID)
+    case unsubscribe(session: UUID)
+    /// Klavyeden gelen baytlar, olduğu gibi terminale yazılır.
+    case input(session: UUID, data: Data)
+    /// İstem: yazılır ve gönderilir.
+    case prompt(session: UUID, text: String)
+    /// Bekleyen izin sorusuna yanıt.
+    case answer(session: UUID, allow: Bool)
+    case setModel(session: UUID, model: String)
+    case setEffort(session: UUID, effort: String)
+    case selectSession(session: UUID)
+    case newSession(project: UUID, kind: String)
+    case closeSession(session: UUID)
+    /// Telefon bu sekmeyi izlerken Mac'teki terminal bu sütun ve satır sayısına daralsın; `cols` 0 ise eski boyutuna döner.
+    case fit(session: UUID, cols: Int, rows: Int)
+    /// Claude sekmesindeki konuşmanın düz metni istenir (okuma kipi); yanıt `ServerMessage.transcript`.
+    case transcript(session: UUID)
+    /// Claude sekmesindeki konuşmayı canlı izlemeye başlar ya da bırakır; yanıtlar `ServerMessage.chat`.
+    case follow(session: UUID, on: Bool)
+}
+
+enum ServerMessage: Codable, Equatable, Sendable {
+    case welcome(version: Int, macName: String)
+    case denied(reason: String)
+    case snapshot(RemoteSnapshot)
+    /// Terminal çıktısı. `reset` doğruysa telefon ekranı önce temizler (saklanan çıktının başı).
+    case output(session: UUID, data: Data, reset: Bool, cols: Int, rows: Int)
+    case notice(text: String)
+    /// Konuşmanın düz metni. `text` yoksa kayıt bulunamadı; `truncated` doğruysa konuşmanın başı sığmadı.
+    case transcript(session: UUID, text: String?, truncated: Bool)
+    /// Konuşmanın parçaları. `reset` doğruysa baştan kurulur, değilse sona eklenir. `truncated`: konuşmanın başı
+    /// sığmadı. `available` yanlışsa kayıt henüz yok (yeni sekme).
+    case chat(session: UUID, items: [ChatItem], reset: Bool, truncated: Bool, available: Bool)
+}
+
+enum RemoteCoding {
+    static func encode<T: Encodable>(_ value: T) -> Data? {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .secondsSince1970
+        return try? encoder.encode(value)
+    }
+
+    static func decode<T: Decodable>(_ type: T.Type, from data: Data) -> T? {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .secondsSince1970
+        return try? decoder.decode(type, from: data)
+    }
+}
+
+/// Telefonu Mac'e bağlayan bilgiler; Mac'te QR kod ve metin olarak gösterilir.
+struct RemotePairing: Equatable, Sendable {
+    var host: String
+    var port: UInt16
+    var token: String
+
+    var link: String {
+        var components = URLComponents()
+        components.scheme = "kokpit"
+        components.host = "pair"
+        components.queryItems = [URLQueryItem(name: "h", value: host), URLQueryItem(name: "p", value: String(port)), URLQueryItem(name: "t", value: token)]
+        return components.string ?? ""
+    }
+
+    init(host: String, port: UInt16, token: String) {
+        self.host = host
+        self.port = port
+        self.token = token
+    }
+
+    static func isTailnetIPv4(_ host: String) -> Bool {
+        let octets = host.split(separator: ".", omittingEmptySubsequences: false)
+        guard octets.count == 4, octets.allSatisfy({ part in
+            guard let byte = UInt8(part) else { return false }
+            return String(byte) == part
+        }), octets[0] == "100", let second = UInt8(octets[1]) else { return false }
+        return (64...127).contains(second)
+    }
+
+    static func validToken(_ value: String) -> Bool {
+        (32...64).contains(value.utf8.count) && value.utf8.allSatisfy {
+            (65...90).contains($0) || (97...122).contains($0) || (48...57).contains($0) || $0 == 45 || $0 == 95
+        }
+    }
+
+    init?(link: String) {
+        guard let components = URLComponents(string: link.trimmingCharacters(in: .whitespacesAndNewlines)), components.scheme == "kokpit", components.host == "pair",
+              components.user == nil, components.password == nil, components.port == nil,
+              components.path.isEmpty, components.fragment == nil, components.queryItems?.count == 3 else { return nil }
+        func value(_ name: String) -> String? { components.queryItems?.first { $0.name == name }?.value }
+        guard let host = value("h"), Self.isTailnetIPv4(host), let rawPort = value("p"),
+              let port = UInt16(rawPort), port > 0, String(port) == rawPort,
+              let token = value("t"), Self.validToken(token) else { return nil }
+        self.init(host: host, port: port, token: token)
+    }
+}
+
+/// Son `limit` baytı tutan tampon. Baştan kırpılırken satır başına hizalanır: yarım bir kaçış dizisiyle başlamasın diye.
+///
+/// Atılan kısımda açılıp kapanan terminal kipleri (`CSI ? n h/l`: alternatif ekran, fare bildirimi…) izlenir ve
+/// `replay` bunları başa ekler. Yoksa uzun süredir çalışan tam ekran bir programa sonradan bağlanan telefon, programın
+/// alternatif ekranda olduğunu ve fare olayı istediğini bilemez.
+struct ReplayBuffer: Sendable {
+    private(set) var data = Data()
+    let limit: Int
+    /// `data`nın başındaki anda geçerli olan kipler; açık (`true`) ya da kapalı.
+    private(set) var modes: [Int: Bool] = [:]
+
+    init(limit: Int = RemoteProtocol.replayLimit) { self.limit = limit }
+
+    /// Sonradan bağlanan telefona gönderilecek çıktı: önce kipler, sonra saklanan son çıktı.
+    var replay: Data {
+        guard !modes.isEmpty else { return data }
+        // Alternatif ekran önce açılır ki ardından gelen çizim doğru ekrana gitsin.
+        let order = modes.keys.sorted { (Self.screenModes.contains($0) ? 0 : 1, $0) < (Self.screenModes.contains($1) ? 0 : 1, $1) }
+        var prefix = ""
+        for mode in order { prefix += "\u{1B}[?\(mode)\(modes[mode] == true ? "h" : "l")" }
+        return Data(prefix.utf8) + data
+    }
+
+    mutating func append(_ chunk: Data) {
+        data.append(chunk)
+        guard data.count > limit else { return }
+        var start = data.count - limit
+        if let newline = data[(data.startIndex + start)...].firstIndex(of: 0x0A) { start = newline - data.startIndex + 1 }
+        Self.track(data.prefix(start), into: &modes)
+        data = Data(data.dropFirst(start))
+    }
+
+    private static let screenModes: Set<Int> = [47, 1047, 1049]
+
+    /// `bytes` içindeki `CSI ? … h/l` dizilerini ve tam sıfırlamayı (`ESC c`) `modes`a uygular.
+    static func track(_ bytes: Data, into modes: inout [Int: Bool]) {
+        var index = bytes.startIndex
+        while let escape = bytes[index...].firstIndex(of: 0x1B) {
+            index = escape + 1
+            guard index < bytes.endIndex else { break }
+            if bytes[index] == 0x63 {
+                modes = [:]
+                continue
+            }
+            guard bytes[index] == 0x5B, index + 1 < bytes.endIndex, bytes[index + 1] == 0x3F else { continue }
+            var end = index + 2
+            while end < bytes.endIndex, bytes[end] == 0x3B || (0x30...0x39).contains(bytes[end]) { end += 1 }
+            guard end < bytes.endIndex, end - index <= 64 else { continue }
+            if bytes[end] == 0x68 || bytes[end] == 0x6C {
+                for value in String(decoding: bytes[(index + 2)..<end], as: UTF8.self).split(separator: ";") {
+                    if let mode = Int(value) { modes[mode] = bytes[end] == 0x68 }
+                }
+            }
+            index = end
+        }
+    }
+}

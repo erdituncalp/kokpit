@@ -1,0 +1,505 @@
+import Foundation
+import Network
+import OSLog
+
+/// Telefondaki Kokpit'in bağlandığı sunucu: durumu yayınlar, terminal çıktısını akıtır, gelen komutları depoya uygular.
+@MainActor
+@Observable
+final class RemoteServer {
+    /// Bir telefonun izlediği konuşma: hangi kayıttan, nereye kadar gönderildi.
+    private struct Follow {
+        /// Aynı sekme yeniden izlenmeye başlanırsa süren eski okumanın sonucu yenisine karışmasın diye.
+        let id = UUID()
+        var file: URL?
+        var offset = 0
+        /// Kaydın olmadığı telefona bildirildi; yinelenmez.
+        var saidMissing = false
+        var isReading = false
+    }
+
+    private final class Client {
+        let socket: RemoteSocket
+        var isAuthenticated = false
+        var rejected = false
+        var device = ""
+        var subscriptions: Set<UUID> = []
+        /// Bu telefonun daralttığı sekmeler ve istediği boyut; `order` büyük olan istek daha yenidir.
+        var fits: [UUID: (fit: TerminalFit, order: Int)] = [:]
+        /// Bağlantı yavaş olduğu için çıktısı atlanan sekmeler; birikenler gidince ekranları baştan kurulur.
+        var stale: Set<UUID> = []
+        /// Konuşması canlı izlenen sekmeler.
+        var follows: [UUID: Follow] = [:]
+        init(socket: RemoteSocket) { self.socket = socket }
+    }
+
+    @ObservationIgnored private let store: WorkspaceStore
+    @ObservationIgnored private let usage: UsageMonitor
+    @ObservationIgnored private let token: String
+    @ObservationIgnored private var listeners: [String: NWListener] = [:]
+    @ObservationIgnored private var clients: [ObjectIdentifier: Client] = [:]
+    /// Bağlantısı yeni kopan telefonlar: çoğu birkaç saniyede geri döner, terminal o arada Mac boyutuna açılıp kapanmasın.
+    @ObservationIgnored private var departed: [Client] = []
+    @ObservationIgnored private var fitOrder = 0
+    @ObservationIgnored private var activity: (any NSObjectProtocol)?
+    @ObservationIgnored private let macName = Host.current().localizedName ?? "Mac"
+    static let departureGrace = Duration.seconds(8)
+    /// Bir telefona gönderilmeyi bekleyen bayt bunu aşarsa terminal çıktısı atlanır.
+    static let backlogLimit = 768 * 1024
+    @ObservationIgnored private var buffers: [UUID: ReplayBuffer] = [:]
+    @ObservationIgnored private var lastSnapshot: RemoteSnapshot?
+    @ObservationIgnored private var isStopped = false
+    @ObservationIgnored private var followLoop: Task<Void, Never>?
+    /// Bekleyen sekmelerin ekranından okunan sorular.
+    @ObservationIgnored private var prompts: [UUID: RemotePrompt] = [:]
+    /// Ekranında giriş satırı yerine soru olan sekmeler; istem gönderilemez.
+    @ObservationIgnored private var asking: Set<UUID> = []
+    @ObservationIgnored private var promptRefresh: Task<Void, Never>?
+    @ObservationIgnored private let log = Logger(subsystem: "app.kokpit", category: "remote")
+    private(set) var clientCount = 0
+
+    init(store: WorkspaceStore, usage: UsageMonitor, token: String) {
+        self.store = store
+        self.usage = usage
+        self.token = token
+    }
+
+    func listen(host: String, port: UInt16) throws {
+        guard !isStopped, host == "127.0.0.1" || RemoteNetwork.isTailscale(host),
+              port > 0, let endpointPort = NWEndpoint.Port(rawValue: port) else { throw URLError(.badURL) }
+        let parameters = RemoteSocket.parameters(token: token)
+        parameters.requiredLocalEndpoint = .hostPort(host: NWEndpoint.Host(host), port: endpointPort)
+        parameters.allowLocalEndpointReuse = true
+        let listener = try NWListener(using: parameters)
+        listener.newConnectionHandler = { [weak self, weak listener] connection in
+            MainActor.assumeIsolated {
+                guard let self, !self.isStopped, let listener, self.listeners[host] === listener,
+                      case .hostPort(.ipv4(let peer), _) = connection.endpoint,
+                      host == "127.0.0.1" ? peer == .loopback : RemoteNetwork.isTailscale(peer.rawValue.map { String($0) }.joined(separator: "."))
+                else { connection.cancel(); return }
+                self.accept(connection)
+            }
+        }
+        let log = log
+        listener.stateUpdateHandler = { [weak self, weak listener] state in
+            guard case .failed(let error) = state else { return }
+            log.error("Dinleyici kapandı: \(error.localizedDescription, privacy: .public)")
+            MainActor.assumeIsolated {
+                listener?.cancel()
+                // Listeden düşen adres bir sonraki denetimde yeniden dinlenir.
+                if let self, let listener, self.listeners[host] === listener { self.listeners[host] = nil }
+            }
+        }
+        listener.start(queue: .main)
+        listeners[host]?.cancel()
+        listeners[host] = listener
+    }
+
+    func isListening(on host: String) -> Bool { listeners[host] != nil }
+
+    /// Artık bu Mac'in olmayan adresi bırakır.
+    func stopListening(on host: String) {
+        listeners.removeValue(forKey: host)?.cancel()
+    }
+
+    func stop() {
+        isStopped = true
+        promptRefresh?.cancel()
+        buffers = [:]
+        prompts = [:]
+        asking = []
+        lastSnapshot = nil
+        followLoop?.cancel()
+        listeners.values.forEach { $0.cancel() }
+        listeners = [:]
+        let all = Array(clients.values) + departed
+        clients = [:]
+        departed = []
+        all.forEach { release($0) }
+        all.forEach { $0.socket.close() }
+        updateCount()
+    }
+
+    // MARK: Bağlantılar
+
+    private func accept(_ connection: NWConnection) {
+        let socket = RemoteSocket(connection: connection)
+        let client = Client(socket: socket)
+        let key = ObjectIdentifier(client)
+        clients[key] = client
+        socket.onMessage = { [weak self, weak client] data in
+            guard let self, let client else { return }
+            self.handle(data, from: client)
+        }
+        socket.onClose = { [weak self, weak client] _ in
+            guard let self, let client else { return }
+            self.clients[key] = nil
+            self.updateCount()
+            self.depart(client)
+        }
+        socket.onDrain = { [weak self, weak client] in
+            guard let self, let client else { return }
+            let sessions = client.stale
+            client.stale = []
+            for session in sessions where client.subscriptions.contains(session) { self.sendReplay(of: session, to: client) }
+        }
+        socket.start()
+        // Anahtarını göndermeyen bağlantı açık tutulmaz.
+        Task { [weak self, weak client] in
+            try? await Task.sleep(for: .seconds(6))
+            guard let self, let client, !client.isAuthenticated else { return }
+            client.socket.close()
+            self.clients[key] = nil
+        }
+    }
+
+    private func release(_ client: Client) {
+        let sessions = client.fits.keys
+        client.fits = [:]
+        client.follows = [:]
+        for session in sessions { applyFit(to: session) }
+    }
+
+    /// Kopan telefon kısa süre içinde dönmezse daralttığı sekmeler Mac boyutuna açılır.
+    private func depart(_ client: Client) {
+        client.follows = [:]
+        guard !client.fits.isEmpty else { return }
+        departed.append(client)
+        Task { [weak self] in
+            try? await Task.sleep(for: Self.departureGrace)
+            guard let self, let index = self.departed.firstIndex(where: { $0 === client }) else { return }
+            self.departed.remove(at: index)
+            self.release(client)
+        }
+    }
+
+    /// Sekmeyi izleyen telefonlardan en son isteyenin boyutu geçerlidir. Ölü bir bağlantının geç kapanması, aynı
+    /// telefonun yeni bağlantısıyla istediği boyutu silmez.
+    private func applyFit(to session: UUID) {
+        let newest = (Array(clients.values) + departed).compactMap { $0.fits[session] }.max { $0.order < $1.order }
+        store.setRemoteFit(newest?.fit, for: session)
+        // Gizli pencerede SwiftUI yerleşimi bekletebilir; telefon o sırada eski boyutu görürdü.
+        DispatchQueue.main.async {
+            guard let window = TerminalPane.views[session]?.window, !window.occlusionState.contains(.visible) else { return }
+            window.contentView?.layoutSubtreeIfNeeded()
+        }
+    }
+
+    /// Telefon sekmeden çıktı ya da Mac boyutunu istedi; yeni kopmuş eski bağlantılarının isteği de düşer.
+    private func dropFit(_ session: UUID, of client: Client) {
+        client.fits[session] = nil
+        for old in departed where old.device == client.device { old.fits[session] = nil }
+        applyFit(to: session)
+    }
+
+    private func sendReplay(of session: UUID, to client: Client) {
+        let size = TerminalPane.sizes[session]
+        send(.output(session: session, data: buffers[session]?.replay ?? Data(), reset: true, cols: size?.cols ?? 0, rows: size?.rows ?? 0), to: client)
+    }
+
+    private func updateCount() {
+        let count = clients.values.filter(\.isAuthenticated).count
+        if count != clientCount { clientCount = count }
+        // Telefon bağlıyken Mac boşta uyumaz ve sistem arka plandaki Kokpit'i yavaşlatmaz (App Nap): yoksa çıktı takılır.
+        if count > 0, activity == nil {
+            activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "Telefon Kokpit'e bağlı")
+        } else if count == 0, let current = activity {
+            ProcessInfo.processInfo.endActivity(current)
+            activity = nil
+        }
+    }
+
+    private func send(_ message: ServerMessage, to client: Client) {
+        if let data = RemoteCoding.encode(message) { client.socket.send(data) }
+    }
+
+    private func handle(_ data: Data, from client: Client) {
+        guard !isStopped, clients[ObjectIdentifier(client)] === client, !client.rejected else { return }
+        guard client.isAuthenticated || data.count <= 4096,
+              let message = RemoteCoding.decode(ClientMessage.self, from: data) else {
+            client.rejected = true
+            clients[ObjectIdentifier(client)] = nil
+            updateCount()
+            release(client)
+            client.socket.close()
+            return
+        }
+        guard client.isAuthenticated else {
+            guard case .hello(let candidate, let device, let version) = message, RemoteToken.matches(candidate, token) else {
+                client.rejected = true
+                send(.denied(reason: "Eşleştirme anahtarı geçersiz. Mac'teki Kokpit'ten yeniden eşleştir."), to: client)
+                Task { [weak client] in
+                    try? await Task.sleep(for: .seconds(1))
+                    client?.socket.close()
+                }
+                return
+            }
+            guard version == RemoteProtocol.version else {
+                client.rejected = true
+                send(.denied(reason: "Sürümler uyuşmuyor: Mac \(RemoteProtocol.version), telefon \(version). İkisini de güncelle."), to: client)
+                return
+            }
+            client.isAuthenticated = true
+            client.device = device
+            updateCount()
+            readPrompts()
+            let snapshot = snapshot()
+            send(.welcome(version: RemoteProtocol.version, macName: snapshot.macName), to: client)
+            send(.snapshot(snapshot), to: client)
+            return
+        }
+        apply(message, from: client)
+    }
+
+    // MARK: Komutlar
+
+    private func apply(_ message: ClientMessage, from client: Client) {
+        switch message {
+        case .hello:
+            break
+        case .subscribe(let session):
+            client.subscriptions.insert(session)
+            client.stale.remove(session)
+            sendReplay(of: session, to: client)
+        case .unsubscribe(let session):
+            client.subscriptions.remove(session)
+            client.stale.remove(session)
+            dropFit(session, of: client)
+        case .fit(let session, let cols, let rows):
+            if let fit = TerminalFit(cols: cols, rows: rows), store.project(containing: session) != nil {
+                fitOrder += 1
+                client.fits[session] = (fit, fitOrder)
+                applyFit(to: session)
+            } else {
+                dropFit(session, of: client)
+            }
+        case .input(let session, let data):
+            guard store.isRunning(session), !data.isEmpty else { return }
+            TerminalPane.views[session]?.send(data: ArraySlice([UInt8](data)))
+        case .prompt(let session, let text):
+            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "\u{1B}", with: "")
+            guard store.isRunning(session), !trimmed.isEmpty, let view = TerminalPane.views[session] else { return }
+            // Claude kapalıysa sekmede kabuk vardır: istem komut olarak çalışırdı. Açılış onayındaysa Return onu onaylardı.
+            guard store.canPrompt(session) else {
+                send(.notice(text: "Claude bu sekmede hazır değil; istem gönderilmedi. Terminalden duruma bak."), to: client)
+                return
+            }
+            // Ekranda numaralı bir soru varken gönderilen istemin Return'ü seçili yanıtı (çoğunlukla "Evet") onaylardı.
+            if store.isAsking(session) {
+                send(.notice(text: "Claude bir soruya yanıt bekliyor; istem gönderilmedi. Önce soruyu yanıtla."), to: client)
+                return
+            }
+            // Yapıştırma kipinde yazılır (satır sonları gönderme sayılmaz), Return ayrı gelir.
+            view.send(txt: "\u{1B}[200~" + trimmed + "\u{1B}[201~")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self, weak client, weak view] in
+                guard let self, !self.isStopped, let client, self.clients[ObjectIdentifier(client)] === client,
+                      let view, TerminalPane.views[session] === view, self.store.canPrompt(session), !self.store.isAsking(session) else { return }
+                view.send(txt: "\r")
+            }
+        case .answer(let session, let allow):
+            store.answer(session, allow: allow)
+        case .setModel(let session, let model):
+            if store.canSendCommand(to: session) { store.setModel(model, for: session) } else { send(.notice(text: "Claude çalışırken model değiştirilemez."), to: client) }
+        case .setEffort(let session, let effort):
+            if store.canSendCommand(to: session) { store.setEffort(effort, for: session) } else { send(.notice(text: "Claude çalışırken efor değiştirilemez."), to: client) }
+        case .selectSession(let session):
+            if let project = store.project(containing: session) { store.selectSession(session, in: project.id) }
+        case .newSession(let project, let kind):
+            guard let kind = Session.Kind(rawValue: kind) else { return }
+            store.addSession(kind, to: project)
+        case .closeSession(let session):
+            store.closeSession(session)
+        case .transcript(let session):
+            let file = store.transcriptFile(for: session)
+            // Kayıt büyük olabilir; ana iş parçacığının dışında okunur.
+            Task { [weak self, weak client] in
+                let result = await Task.detached { file.flatMap { TranscriptText.render(file: $0) } }.value
+                guard let self, let client else { return }
+                self.send(.transcript(session: session, text: result?.text, truncated: result?.truncated ?? false), to: client)
+            }
+        case .follow(let session, let on):
+            guard on else {
+                client.follows[session] = nil
+                return
+            }
+            client.follows[session] = Follow()
+            refreshFollow(session, of: client)
+            startFollowLoop()
+        }
+    }
+
+    // MARK: Konuşma
+
+    /// İzlenen kayıtlar saniyede bir yoklanır; izleyen kalmayınca döngü biter.
+    private func startFollowLoop() {
+        guard followLoop == nil else { return }
+        followLoop = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, !Task.isCancelled else { return }
+                let followers = self.clients.values.filter { $0.isAuthenticated && !$0.follows.isEmpty }
+                guard !followers.isEmpty else {
+                    self.followLoop = nil
+                    return
+                }
+                for client in followers { for session in client.follows.keys { self.refreshFollow(session, of: client) } }
+            }
+        }
+    }
+
+    /// Kayıt değiştiyse (yeni konuşma) baştan, değilse yalnızca eklenen satırları gönderir. Okuma ana iş parçacığının dışındadır.
+    private func refreshFollow(_ session: UUID, of client: Client) {
+        guard var follow = client.follows[session], !follow.isReading else { return }
+        let file = store.transcriptFile(for: session)
+        let restarts = follow.file == nil || follow.file != file
+        let offset = follow.offset, id = follow.id
+        follow.isReading = true
+        client.follows[session] = follow
+        Task { [weak self, weak client] in
+            let tail = await Task.detached { () -> TranscriptText.Tail? in
+                guard let file else { return nil }
+                return restarts ? TranscriptText.tail(file: file) : TranscriptText.appended(file: file, from: offset)
+            }.value
+            guard let self, let client, var follow = client.follows[session], follow.id == id else { return }
+            follow.isReading = false
+            if let tail {
+                follow.file = file
+                follow.offset = tail.offset
+                follow.saidMissing = false
+                if restarts || !tail.items.isEmpty {
+                    self.send(.chat(session: session, items: tail.items, reset: restarts, truncated: tail.truncated, available: true), to: client)
+                }
+            } else {
+                // Kayıt yok ya da küçüldü: bir sonraki yoklamada baştan okunur.
+                follow.file = nil
+                follow.offset = 0
+                if !follow.saidMissing {
+                    follow.saidMissing = true
+                    self.send(.chat(session: session, items: [], reset: true, truncated: false, available: false), to: client)
+                }
+            }
+            client.follows[session] = follow
+        }
+    }
+
+    // MARK: Terminal çıktısı
+
+    func output(_ sessionID: UUID, _ data: Data) {
+        guard !isStopped else { return }
+        buffers[sessionID, default: ReplayBuffer()].append(data)
+        let size = TerminalPane.sizes[sessionID]
+        let message = ServerMessage.output(session: sessionID, data: data, reset: false, cols: size?.cols ?? 0, rows: size?.rows ?? 0)
+        for client in clients.values where client.isAuthenticated && client.subscriptions.contains(sessionID) {
+            // Yavaş bağlantıda çıktı birikirse telefon dakikalarca geriden gelir ve donmuş görünür. Biriken kısım
+            // atlanır; gönderim boşalınca ekran saklanan son çıktıdan kurulur.
+            if client.stale.contains(sessionID) { continue }
+            if client.socket.pendingBytes > Self.backlogLimit {
+                client.stale.insert(sessionID)
+            } else {
+                send(message, to: client)
+            }
+        }
+        // Beklerken ekran değiştiyse (soru çizildi, seçenek değişti) soru yeniden okunur.
+        // Boştayken de okunur: önerilen istem turun bitiminden biraz sonra çizilir.
+        if clientCount > 0, promptRefresh == nil, store.status(of: sessionID) != .working,
+           store.project(containing: sessionID)?.sessions.first(where: { $0.id == sessionID })?.kind == .claude {
+            promptRefresh = Task { [weak self] in
+                try? await Task.sleep(for: .milliseconds(300))
+                self?.promptRefresh = nil
+                self?.publish()
+            }
+        }
+    }
+
+    /// Bekleyen sekmelerin sorularını ekrandan okur; beklemeyenlerinki atılır.
+    private func readPrompts() {
+        var fresh: [UUID: RemotePrompt] = [:]
+        for project in store.projects {
+            for session in project.sessions where session.kind == .claude {
+                fresh[session.id] = PromptReader.current(for: session.id, in: store)
+            }
+        }
+        prompts = fresh
+        asking = Set(fresh.filter { !$0.value.options.isEmpty && store.isAsking($0.key) }.keys)
+    }
+
+    /// Sekme kapandı: saklanan çıktısı bırakılır.
+    func forget(_ sessionID: UUID) {
+        buffers[sessionID] = nil
+        for client in Array(clients.values) + departed {
+            client.subscriptions.remove(sessionID)
+            client.stale.remove(sessionID)
+            client.follows[sessionID] = nil
+            client.fits[sessionID] = nil
+        }
+        store.setRemoteFit(nil, for: sessionID)
+    }
+
+    /// Sekme (yeniden) başladı: saklanan çıktı atılır, izleyen telefonların ekranı temizlenir.
+    func reset(_ sessionID: UUID) {
+        buffers[sessionID] = ReplayBuffer()
+        for client in clients.values where client.isAuthenticated && client.subscriptions.contains(sessionID) {
+            send(.output(session: sessionID, data: Data(), reset: true, cols: 0, rows: 0), to: client)
+        }
+    }
+
+    // MARK: Durum
+
+    func snapshot(now: Date = Date()) -> RemoteSnapshot {
+        let accounts = store.accounts.map { account in
+            RemoteAccount(id: account.id, name: account.name, tint: account.tint.rawValue, limits: (usage.limits[account.id]?.all ?? []).compactMap { item in
+                guard let window = item.window, window.isCurrent(at: now) else { return nil }
+                return RemoteLimit(label: item.label, percent: window.percent, resetsAt: window.resetsAt)
+            }, limitsFetchedAt: usage.limits[account.id]?.fetchedAt)
+        }
+        let projects = store.projects.map { project in
+            RemoteProject(id: project.id, name: project.name, path: project.path, accountID: store.account(for: project).id,
+                          selectedSessionID: project.selectedSessionID, sessions: project.sessions.map { session in
+                let stats = usage.sessions[session.id], choice = store.choices[session.id]
+                var remote = RemoteSession(id: session.id, kind: session.kind.rawValue, title: store.title(for: session))
+                switch store.status(of: session.id) {
+                case .idle: remote.status = .idle
+                case .working: remote.status = .working
+                case .done: remote.status = .done
+                case .waiting(let text):
+                    remote.status = .waiting
+                    remote.waitingText = text
+                    remote.prompt = prompts[session.id]
+                    remote.blocksPrompt = asking.contains(session.id) ? true : nil
+                }
+                remote.accountID = store.account(session.accountID).id
+                remote.model = choice?.model ?? stats?.model
+                remote.effort = choice?.effort ?? stats?.effort
+                remote.suggestion = store.suggestions[session.id]
+                remote.isRunning = store.isRunning(session.id)
+                remote.acceptsCommands = store.canSendCommand(to: session.id)
+                return remote
+            })
+        }
+        return RemoteSnapshot(macName: macName, projects: projects, accounts: accounts,
+                              selectedProjectID: store.selectedProject?.id, models: ClaudeOption.models, efforts: ClaudeOption.efforts)
+    }
+
+    /// Depo ya da limitler değişince yeni durumu bağlı telefonlara gönderir.
+    func observe() {
+        guard !isStopped else { return }
+        withObservationTracking {
+            _ = snapshot()
+        } onChange: { [weak self] in
+            Task { @MainActor in
+                // Art arda gelen değişiklikler tek gönderimde toplanır.
+                try? await Task.sleep(for: .milliseconds(150))
+                self?.publish()
+                self?.observe()
+            }
+        }
+    }
+
+    func publish() {
+        guard !isStopped else { return }
+        if clientCount > 0 { readPrompts() }
+        let snapshot = snapshot()
+        guard snapshot != lastSnapshot else { return }
+        lastSnapshot = snapshot
+        for client in clients.values where client.isAuthenticated { send(.snapshot(snapshot), to: client) }
+    }
+}

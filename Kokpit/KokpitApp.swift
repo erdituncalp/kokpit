@@ -1,0 +1,192 @@
+import SwiftUI
+
+@main
+struct KokpitApp: App {
+    @AppStorage(LiveLimits.preference) private var liveUsageEnabled = false
+    @AppStorage("settingsTab") private var settingsTab = SettingsTab.general.rawValue
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    @State private var services = AppServices()
+    private var store: WorkspaceStore { services.store }
+
+    private var colorScheme: ColorScheme? {
+        switch store.preferences.appearance {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+
+    /// Etkin terminalin kendi arama çubuğunu açar; eylem ilk yanıtlayıcıya gider.
+    private func find(_ action: NSFindPanelAction) {
+        let item = NSMenuItem()
+        item.tag = Int(action.rawValue)
+        NSApp.sendAction(#selector(NSTextView.performFindPanelAction(_:)), to: nil, from: item)
+    }
+
+    var body: some Scene {
+        Window("Kokpit", id: "main") {
+            ContentView(store: store, browsers: services.browsers, usage: services.usage, turns: services.turns, sleep: services.sleep)
+                .environment(\.locale, Locale(identifier: "tr"))
+                .frame(minWidth: 760, minHeight: 440)
+                .modifier(HelpLauncher())
+                .onChange(of: liveUsageEnabled, initial: true) { _, live in
+                    services.usage.start(store: store, live: live)
+                }
+                .background(QuitOnClose())
+                .tint(Surface.accent)
+                .preferredColorScheme(colorScheme)
+                .onChange(of: store.waitingCount, initial: true) { _, count in
+                    NSApp.dockTile.badgeLabel = count > 0 ? "\(count)" : nil
+                }
+        }
+        .defaultSize(width: 1280, height: 800)
+        .commands {
+            CommandGroup(after: .pasteboard) {
+                Divider()
+                Button("Terminalde Bul…") { find(.showFindPanel) }
+                    .keyboardShortcut("f")
+                Button("Sonrakini Bul") { find(.next) }
+                    .keyboardShortcut("g")
+                Button("Öncekini Bul") { find(.previous) }
+                    .keyboardShortcut("g", modifiers: [.command, .shift])
+            }
+            CommandGroup(after: .toolbar) {
+                Button("Tarayıcı") { store.togglePanel(.browser) }
+                    .keyboardShortcut("b")
+                    .disabled(store.selectedProject == nil)
+                Button("Değişiklikler") { store.togglePanel(.changes) }
+                    .keyboardShortcut("d")
+                Button("Tasarım") { store.togglePanel(.design) }
+                    .keyboardShortcut("e", modifiers: [.command, .shift])
+                    .disabled(store.selectedProject == nil)
+                Button("Git Geçmişi") { store.toggleHistory() }
+                    .keyboardShortcut("y")
+                    .disabled(store.selectedProject == nil)
+                Button("Sekmeleri Yan Yana Göster") { store.toggleSplit() }
+                    .keyboardShortcut("\\")
+                    .disabled((store.selectedProject?.sessions.count ?? 0) < 2)
+                Divider()
+                Button("Yazıyı Büyüt") { store.preferences.fontSize += 1 }
+                    .keyboardShortcut("+")
+                Button("Yazıyı Küçült") { store.preferences.fontSize -= 1 }
+                    .keyboardShortcut("-")
+                Divider()
+                // Hesap sırası ⌘1…⌘9 ile eşleşir; seçili projenin yeni sekmeleri o hesapla açılır.
+                ForEach(Array(store.accounts.prefix(9).enumerated()), id: \.element.id) { index, account in
+                    Button("Hesap: \(account.name)") {
+                        if let project = store.selectedProject { store.setAccount(account.id, for: project.id) }
+                    }
+                    .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")))
+                    .disabled(store.selectedProject == nil)
+                }
+            }
+            CommandGroup(replacing: .help) { HelpMenuButton() }
+            CommandGroup(replacing: .newItem) {
+                Button("Yeni Claude Sekmesi") { store.addSession(.claude) }
+                    .keyboardShortcut("t")
+                    .disabled(store.selectedProject == nil)
+                Button("Yeni Terminal Sekmesi") { store.addSession(.shell) }
+                    .keyboardShortcut("t", modifiers: [.command, .option])
+                    .disabled(store.selectedProject == nil)
+                Button("Yeni Görev (Ayrı Worktree)…") { store.isNamingWorktree = true }
+                    .keyboardShortcut("t", modifiers: [.command, .shift])
+                    .disabled(store.selectedProject == nil)
+                Button("Komut Paleti") { store.isPaletteOpen.toggle() }
+                    .keyboardShortcut("k")
+                Divider()
+                Button("Proje Ekle…") { store.isPickingProject = true }
+                    .keyboardShortcut("o")
+            }
+        }
+
+        Window("Kokpit Yardımı", id: "help") {
+            HelpView()
+                .environment(\.locale, Locale(identifier: "tr"))
+                .tint(Surface.accent)
+                .preferredColorScheme(colorScheme)
+        }
+        .defaultSize(width: 920, height: 640)
+
+        Settings {
+            TabView(selection: $settingsTab) {
+                Tab("Genel", image: "kp-settings", value: SettingsTab.general.rawValue) { GeneralSettingsView(store: store) }
+                Tab("Hesaplar", image: "kp-accounts", value: SettingsTab.accounts.rawValue) { AccountsSettingsView(store: store) }
+                Tab("İstemler", image: "kp-prompts", value: SettingsTab.prompts.rawValue) { PromptsSettingsView(store: store) }
+                Tab("Tarayıcı", image: "kp-browser", value: SettingsTab.browser.rawValue) { BrowserSettingsView(store: store) }
+                Tab("Telefon", image: "kp-phone", value: SettingsTab.phone.rawValue) { RemoteSettingsView(store: store, remote: services.remote) }
+            }
+            .tint(Surface.accent)
+            .preferredColorScheme(colorScheme)
+        }
+
+        MenuBarExtra(isInserted: Binding { store.preferences.showsMenuBarIcon } set: { store.preferences.showsMenuBarIcon = $0 }) {
+            MenuBarContent(store: store, usage: services.usage, sleep: services.sleep)
+        } label: {
+            // Bekleyen oturum varsa sayısı simgenin yanında görünür.
+            let waiting = store.waitingCount
+            Image(waiting > 0 ? "kp-waiting" : "kp-cockpit")
+            if waiting > 0 { Text("\(waiting)") }
+        }
+    }
+}
+
+/// Menü çubuğu simgesinin menüsü: bekleyen ve çalışan oturumlar, hesap limitleri.
+private struct MenuBarContent: View {
+    let store: WorkspaceStore
+    let usage: UsageMonitor
+    let sleep: SleepLock
+    @Environment(\.openWindow) private var openWindow
+
+    private func show(_ sessionID: Session.ID?) {
+        openWindow(id: "main")
+        NSApp.activate()
+        if let sessionID { store.reveal(sessionID) }
+    }
+
+    var body: some View {
+        let entries = store.statusEntries
+        let waiting = entries.filter { if case .waiting = $0.status { true } else { false } }
+        let working = entries.filter { $0.status == .working }
+        if waiting.isEmpty && working.isEmpty {
+            Text("Çalışan ya da bekleyen oturum yok")
+        }
+        if !waiting.isEmpty {
+            Section("Seni bekliyor") {
+                ForEach(waiting) { entry in
+                    Button("\(entry.project.name) · \(store.title(for: entry.session))", systemImage: "exclamationmark.circle") { show(entry.session.id) }
+                }
+            }
+        }
+        if !working.isEmpty {
+            Section("Çalışıyor") {
+                ForEach(working) { entry in
+                    Button("\(entry.project.name) · \(store.title(for: entry.session))", systemImage: "circle.dotted") { show(entry.session.id) }
+                }
+            }
+        }
+        Section("Yerel limit ölçümleri") {
+            ForEach(store.accounts) { account in
+                if let limit = usage.limits[account.id] {
+                    let now = usage.refreshedAt
+                    let parts = limit.all.compactMap { item -> String? in
+                        guard let window = item.window, window.isCurrent(at: now) else { return nil }
+                        return "\(item.label) %\(window.percent)"
+                    }
+                    let stamp = limit.fetchedAt.formatted(date: .abbreviated, time: .shortened)
+                    Text("\(account.name) · " + (parts.isEmpty ? "sıfırlandı" : parts.joined(separator: " · ")) + " (\(stamp))")
+                } else {
+                    Text("\(account.name) · ölçüm yok")
+                }
+            }
+        }
+        Section("Uyku kilidi (⌃⌥⌘U)") {
+            Toggle("Mac'i hiç uyutma", isOn: Binding { sleep.isOn == true } set: { on in Task { await sleep.set(on) } })
+                .disabled(sleep.isChanging || sleep.isOn == nil)
+            if let failure = sleep.failure { Text(failure) }
+        }
+        Divider()
+        Button("Kokpit'i Göster") { show(nil) }
+        Button("Kokpit'ten Çık") { NSApp.terminate(nil) }
+            .keyboardShortcut("q")
+    }
+}

@@ -1,0 +1,238 @@
+import CoreImage
+import CoreImage.CIFilterBuiltins
+import Foundation
+import Network
+import OSLog
+
+
+enum RemoteNetwork {
+    static func verifiedAddress(status: Data, tunnelAddresses: Set<String>) -> String? {
+        guard let info = try? JSONSerialization.jsonObject(with: status) as? [String: Any],
+              info["BackendState"] as? String == "Running",
+              let node = info["Self"] as? [String: Any], node["Online"] as? Bool == true,
+              let ips = node["TailscaleIPs"] as? [String] else { return nil }
+        return ips.first { isTailscale($0) && tunnelAddresses.contains($0) }
+    }
+
+    static func tailscaleAddress() async -> String? {
+        await Task.detached(priority: .utility) {
+            let paths = ["/Applications/Tailscale.app/Contents/MacOS/Tailscale",
+                         "/opt/homebrew/bin/tailscale", "/usr/local/bin/tailscale"]
+            guard let path = paths.first(where: { FileManager.default.isExecutableFile(atPath: $0) }) else { return nil }
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: path)
+            process.arguments = ["status", "--json", "--peers=false"]
+            let pipe = Pipe()
+            process.standardOutput = pipe
+            process.standardError = FileHandle.nullDevice
+            process.standardInput = FileHandle.nullDevice
+            do { try process.run() } catch { return nil }
+            DispatchQueue.global().asyncAfter(deadline: .now() + 4) {
+                if process.isRunning { process.terminate() }
+            }
+            let status = pipe.fileHandleForReading.readDataToEndOfFile()
+            process.waitUntilExit()
+            guard process.terminationStatus == 0 else { return nil }
+            return verifiedAddress(status: status, tunnelAddresses: tunnelAddresses())
+        }.value
+    }
+
+    private static func tunnelAddresses() -> Set<String> {
+        var result = Set<String>()
+        var list: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&list) == 0, let first = list else { return [] }
+        defer { freeifaddrs(list) }
+        for pointer in sequence(first: first, next: { $0.pointee.ifa_next }) {
+            guard String(cString: pointer.pointee.ifa_name).hasPrefix("utun"),
+                  pointer.pointee.ifa_flags & UInt32(IFF_UP) != 0,
+                  let address = pointer.pointee.ifa_addr, address.pointee.sa_family == UInt8(AF_INET) else { continue }
+            var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+            guard getnameinfo(address, socklen_t(address.pointee.sa_len), &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST) == 0 else { continue }
+            let text = String(decoding: host.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
+            result.insert(text)
+        }
+        return result
+    }
+
+    static func isTailscale(_ address: String) -> Bool { RemotePairing.isTailnetIPv4(address) }
+}
+
+/// Eşleştirme anahtarı. Yalnızca bu kullanıcının okuyabildiği bir dosyada durur; Kokpit'in durum dosyasına yazılmaz.
+enum RemoteToken {
+    static func fileURL(workspace: URL) -> URL { workspace.deletingLastPathComponent().appending(path: "remote-token") }
+
+    static func generate() -> String {
+        let bytes = (0..<32).map { _ in UInt8.random(in: .min ... .max) }
+        return Data(bytes).base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+    }
+
+    static func load(from url: URL) -> String? {
+        guard let data = PrivateFile.read(url), let token = String(data: data, encoding: .utf8),
+              RemotePairing.validToken(token) else { return nil }
+        return token
+    }
+
+    @discardableResult
+    static func save(_ token: String, to url: URL) -> Bool {
+        guard RemotePairing.validToken(token) else { return false }
+        do {
+            try PrivateFile.write(Data(token.utf8), to: url)
+            return load(from: url) == token
+        } catch { return false }
+    }
+
+    /// Süresi sabit karşılaştırma: yanıt süresinden anahtar hakkında bilgi sızmasın.
+    static func matches(_ candidate: String, _ token: String) -> Bool {
+        let a = Array(candidate.utf8), b = Array(token.utf8)
+        var difference = UInt8(a.count == b.count ? 0 : 1)
+        for index in 0..<max(a.count, b.count) { difference |= (index < a.count ? a[index] : 0) ^ (index < b.count ? b[index] : 0) }
+        return difference == 0
+    }
+}
+
+enum RemoteQR {
+    static func image(for text: String, scale: CGFloat = 6) -> CGImage? {
+        let filter = CIFilter.qrCodeGenerator()
+        filter.message = Data(text.utf8)
+        filter.correctionLevel = "M"
+        guard let output = filter.outputImage?.transformed(by: CGAffineTransform(scaleX: scale, y: scale)) else { return nil }
+        return CIContext().createCGImage(output, from: output.extent)
+    }
+}
+
+/// Uzaktan erişimin açılıp kapanması, eşleştirme anahtarı ve sunucu. Tercih kapalıyken hiçbir şey dinlemez ve çıktı yakalanmaz.
+@MainActor
+@Observable
+final class RemoteAccess {
+    private let store: WorkspaceStore
+    private let usage: UsageMonitor
+    private let tokenURL: URL
+    private let tapBase: String
+    private var server: RemoteServer?
+    private var tap: TerminalTap?
+    private var watcher: Task<Void, Never>?
+    private let addressProvider: @Sendable () async -> String?
+    private var token: String?
+    /// Dinlenen adresler; boşsa sunucu kapalı.
+    private(set) var addresses: [String] = []
+    private(set) var tailscale: String?
+    private(set) var failure: String?
+    var clientCount: Int { server?.clientCount ?? 0 }
+    var port: UInt16 = RemoteProtocol.defaultPort
+
+    init(store: WorkspaceStore, usage: UsageMonitor, workspace: URL, temporary: URL,
+         addressProvider: @escaping @Sendable () async -> String? = { await RemoteNetwork.tailscaleAddress() }) {
+        self.addressProvider = addressProvider
+        self.store = store
+        self.usage = usage
+        tokenURL = RemoteToken.fileURL(workspace: workspace)
+        tapBase = temporary.appending(path: "tap").path(percentEncoded: false)
+        if let index = ProcessInfo.processInfo.arguments.firstIndex(of: "-remoteport"), ProcessInfo.processInfo.arguments.indices.contains(index + 1),
+           let value = UInt16(ProcessInfo.processInfo.arguments[index + 1]) { port = value }
+    }
+
+    var pairing: RemotePairing? {
+        guard let token, let host = tailscale else { return nil }
+        return RemotePairing(host: host, port: port, token: token)
+    }
+
+    /// Tercihe göre sunucuyu açar ya da kapatır.
+    func apply() {
+        if store.preferences.remoteAccess { start() } else if watcher != nil { stop() }
+    }
+
+    private func start() {
+        guard watcher == nil else { return }
+        if let existing = RemoteToken.load(from: tokenURL) {
+            token = existing
+        } else {
+            let fresh = RemoteToken.generate()
+            guard !FileManager.default.fileExists(atPath: tokenURL.path),
+                  RemoteToken.save(fresh, to: tokenURL) else { storageFailed(); return }
+            token = fresh
+        }
+        failure = nil
+        watcher = Task { [weak self, addressProvider] in
+            while !Task.isCancelled {
+                let address = await addressProvider()
+                guard !Task.isCancelled, let self else { return }
+                self.updateAddress(address)
+                try? await Task.sleep(for: .seconds(10))
+            }
+        }
+    }
+
+    private func storageFailed() {
+        stop()
+        store.preferences.remoteAccess = false
+        failure = "Eşleştirme anahtarı güvenle okunamadı veya kaydedilemedi. Erişim kapalı. Dosya izinlerini kontrol et veya eşleştirmeyi sıfırla."
+    }
+
+    private func updateAddress(_ address: String?) {
+        guard let token, store.preferences.remoteAccess else { stop(); return }
+        if let address, tailscale == address, server?.isListening(on: address) == true { return }
+        disconnect()
+        guard let address, RemoteNetwork.isTailscale(address) else {
+            failure = "Tailscale doğrulanamadı. Mac’te Tailscale ve komut satırı aracını kontrol et."
+            return
+        }
+        let server = RemoteServer(store: store, usage: usage, token: token)
+        do { try server.listen(host: address, port: port) } catch {
+            failure = error.localizedDescription
+            return
+        }
+        failure = nil
+        tailscale = address
+        addresses = [address]
+        self.server = server
+        let tap = TerminalTap(base: tapBase) { [weak server] sessionID, data in
+            // Parçalar sırayla işlenmek zorundadır; ana kuyruk sırayı korur.
+            DispatchQueue.main.async { MainActor.assumeIsolated { server?.output(sessionID, data) } }
+        }
+        self.tap = tap
+        TerminalPane.onViewCreated = { [weak server] sessionID, view in
+            tap.attach(sessionID)
+            view.setHostLogging(directory: tap.directory(for: sessionID))
+            server?.reset(sessionID)
+        }
+        // Zaten açık sekmeler de bağlanır; onların o ana kadarki çıktısı yoktur, yeni çıktıyla birlikte dolar.
+        for (sessionID, view) in TerminalPane.views {
+            tap.attach(sessionID)
+            view.setHostLogging(directory: tap.directory(for: sessionID))
+        }
+        server.observe()
+    }
+
+    /// Sekme kapandı: yakalanan çıktısı silinir.
+    func forget(_ sessionID: UUID) {
+        tap?.detach(sessionID)
+        server?.forget(sessionID)
+    }
+
+    func stop() {
+        watcher?.cancel()
+        watcher = nil
+        token = nil
+        disconnect()
+    }
+
+    private func disconnect() {
+        if let tap {
+            TerminalPane.onViewCreated = nil
+            for view in TerminalPane.views.values { view.setHostLogging(directory: nil) }
+            tap.stop()
+            self.tap = nil
+        }
+        server?.stop()
+        server = nil
+        addresses = []
+        tailscale = nil
+        failure = nil
+    }
+
+    func resetPairing() {
+        stop()
+        guard RemoteToken.save(RemoteToken.generate(), to: tokenURL) else { storageFailed(); return }
+        apply()
+    }
+}

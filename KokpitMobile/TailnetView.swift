@@ -1,0 +1,71 @@
+import SwiftUI
+
+/// Kokpit'in içindeki Tailscale: açma/kapama, giriş ve durum.
+struct TailnetView: View {
+    let client: RemoteClient
+    @Environment(\.openURL) private var openURL
+    @State private var confirmsForget = false
+
+    private var tailnet: Tailnet { client.tailnet }
+
+    static func summary(_ tailnet: Tailnet) -> String {
+        guard tailnet.isEnabled else { return "Tailscale uygulaması" }
+        switch tailnet.state {
+        case .off, .starting: return "Başlatılıyor…"
+        case .needsLogin: return "Giriş gerekiyor"
+        case .needsApproval: return "Onay bekliyor"
+        case .running: return "Kokpit'in içinde, bağlı"
+        case .failed: return "Çalışmıyor"
+        }
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle(isOn: Binding(get: { tailnet.isEnabled }, set: { client.setEmbeddedTailnet($0) })) {
+                    Label("Kokpit içinde çalıştır", image: "kp-network")
+                }
+            } footer: {
+                Text("Açtığında Kokpit ağa “kokpit-iphone” adıyla katılır. Kapalıyken iPhone’daki Tailscale uygulaması kullanılır. Her iki durumda da Mac’te Tailscale açık olmalı.")
+            }
+            if tailnet.isEnabled {
+                Section("Durum") {
+                    switch tailnet.state {
+                    case .off, .starting:
+                        Label("Başlatılıyor…", systemImage: "hourglass").foregroundStyle(Surface.muted)
+                    case .needsLogin(let url):
+                        Label("Tailscale hesabınla giriş yapman gerekiyor.", systemImage: "person.badge.key")
+                        Button("Tailscale'e giriş yap") { openURL(url) }
+                        Button("Giriş bağlantısını kopyala") { UIPasteboard.general.url = url }
+                        Text("Tarayıcıda giriş yaptıktan sonra Kokpit’e dön. Bağlantı otomatik kurulur.")
+                            .font(.footnote).foregroundStyle(Surface.muted)
+                    case .needsApproval:
+                        Label("Giriş yapıldı; ağın yöneticisi bu cihazı Tailscale yönetim panelinden onaylamalı.", systemImage: "checkmark.shield")
+                            .foregroundStyle(Surface.waiting)
+                    case .running(let address):
+                        Label("Tailscale ağına bağlı", image: "kp-done").foregroundStyle(Surface.done)
+                        LabeledContent("Bu cihazın adresi") { Text(address).font(.footnote.monospaced()).textSelection(.enabled) }
+                    case .failed(let reason):
+                        Label(reason, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
+                        Button("Yeniden dene") { tailnet.startIfEnabled() }
+                    }
+                }
+                Section {
+                    Button("Bu telefonun Tailscale kimliğini sil…", role: .destructive) { confirmsForget = true }
+                } footer: {
+                    Text("Kimlik yalnızca bu telefonda durur ve yedeğe girmez. Sildikten sonra cihazı Tailscale yönetim panelinden de kaldır.")
+                }
+            }
+        }
+        .scrollContentBackground(.hidden).background(Surface.panel)
+        .navigationTitle("Tailscale")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .confirmationDialog("Tailscale kimliği silinsin mi?", isPresented: $confirmsForget, titleVisibility: .visible) {
+            Button("Sil", role: .destructive) { tailnet.forget() }
+            Button("Vazgeç", role: .cancel) {}
+        } message: {
+            Text("Kokpit'in içindeki Tailscale yeniden giriş ister. Cihaz, yönetim panelinden kaldırılana kadar ağda listelenmeye devam eder.")
+        }
+    }
+}

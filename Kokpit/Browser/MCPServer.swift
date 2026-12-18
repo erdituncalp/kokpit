@@ -1,0 +1,228 @@
+import Foundation
+import Network
+import OSLog
+
+struct HTTPRequest: Equatable, Sendable {
+    var method: String
+    var path: String
+    var headers: [String: String]
+    var body: Data
+
+    enum Parsed: Equatable, Sendable {
+        case incomplete
+        case invalid
+        case request(HTTPRequest)
+    }
+
+    static func parse(_ data: Data) -> Parsed {
+        guard let headerEnd = data.firstRange(of: Data("\r\n\r\n".utf8)) else { return data.count > 65_536 ? .invalid : .incomplete }
+        guard let head = String(data: data[data.startIndex..<headerEnd.lowerBound], encoding: .utf8) else { return .invalid }
+        var lines = head.components(separatedBy: "\r\n")
+        let requestLine = lines.removeFirst().split(separator: " ")
+        guard requestLine.count == 3 else { return .invalid }
+        var headers: [String: String] = [:]
+        for line in lines {
+            guard let colon = line.firstIndex(of: ":") else { return .invalid }
+            headers[line[..<colon].lowercased()] = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
+        }
+        let length = Int(headers["content-length"] ?? "0") ?? -1
+        guard length >= 0, length <= 4 << 20 else { return .invalid }
+        let bodyStart = headerEnd.upperBound
+        guard data.endIndex - bodyStart >= length else { return .incomplete }
+        return .request(HTTPRequest(method: String(requestLine[0]), path: String(requestLine[1]), headers: headers, body: Data(data[bodyStart..<(bodyStart + length)])))
+    }
+}
+
+/// MCP'nin JSON-RPC katmanı; ağdan bağımsız olduğu için ayrı sınanır.
+@MainActor
+enum MCPProtocol {
+    static let serverName = "kokpit-browser"
+
+    static var tools: [[String: Any]] {
+        func tool(_ name: String, _ description: String, _ properties: [String: Any] = [:], required: [String] = []) -> [String: Any] {
+            ["name": name, "description": description, "inputSchema": ["type": "object", "properties": properties, "required": required]]
+        }
+        let selector: [String: Any] = ["type": "string", "description": "CSS selector of the element"]
+        return [
+            tool("navigate", "Open an http(s) URL in the Kokpit in-app browser pane next to this terminal and wait for it to load. The other tools act on the selected browser tab.",
+                 ["url": ["type": "string"], "new_tab": ["type": "boolean", "description": "Open the URL in a new browser tab instead of replacing the current page"]], required: ["url"]),
+            tool("read_page", "Return the URL, title and visible text of the page currently open in the in-app browser."),
+            tool("screenshot", "Take a PNG screenshot of the page currently open in the in-app browser."),
+            tool("click", "Click the first element matching a CSS selector in the in-app browser.", ["selector": selector], required: ["selector"]),
+            tool("type_text", "Set the value of an input or textarea matching a CSS selector; optionally submit its form.",
+                 ["selector": selector, "text": ["type": "string"], "submit": ["type": "boolean"]], required: ["selector", "text"]),
+            tool("console_messages", "Return console errors and warnings captured from the page in the in-app browser."),
+        ]
+    }
+
+    /// Yanıt gerektirmeyen iletide (bildirim) `nil` döner.
+    static func response(to message: [String: Any], call: @MainActor (String, [String: Any]) async -> ToolOutput) async -> [String: Any]? {
+        guard let method = message["method"] as? String else { return error(id: message["id"], code: -32600, "Invalid Request") }
+        guard let id = message["id"] else { return nil }
+        let params = message["params"] as? [String: Any] ?? [:]
+        switch method {
+        case "initialize":
+            return result(id, [
+                "protocolVersion": params["protocolVersion"] as? String ?? "2025-03-26",
+                "capabilities": ["tools": [String: Any]()],
+                "serverInfo": ["name": serverName, "version": "0.1.0"],
+            ])
+        case "ping":
+            return result(id, [:])
+        case "tools/list":
+            return result(id, ["tools": tools])
+        case "tools/call":
+            guard let name = params["name"] as? String else { return error(id: id, code: -32602, "Missing tool name") }
+            switch await call(name, params["arguments"] as? [String: Any] ?? [:]) {
+            case .text(let text):
+                return result(id, ["content": [["type": "text", "text": text]], "isError": false])
+            case .image(let data):
+                return result(id, ["content": [["type": "image", "data": data.base64EncodedString(), "mimeType": "image/png"]], "isError": false])
+            case .failure(let text):
+                return result(id, ["content": [["type": "text", "text": text]], "isError": true])
+            }
+        default:
+            return error(id: id, code: -32601, "Method not found")
+        }
+    }
+
+    private static func result(_ id: Any, _ value: [String: Any]) -> [String: Any] {
+        ["jsonrpc": "2.0", "id": id, "result": value]
+    }
+
+    private static func error(id: Any?, code: Int, _ text: String) -> [String: Any] {
+        ["jsonrpc": "2.0", "id": id ?? NSNull(), "error": ["code": code, "message": text]]
+    }
+}
+
+/// Claude'un dahili tarayıcıyı kullanabilmesi için yerel MCP sunucusu.
+/// Yalnızca bu makineden (127.0.0.1) ve oturuma ve hesaba bağlı anahtarla erişilir.
+@MainActor
+final class MCPServer {
+    private let listener: NWListener
+    private let directory: URL
+    private let call: @MainActor (Session.ID, Account.ID, String, [String: Any]) async -> ToolOutput
+    private let port: UInt16
+    private struct Grant {
+        let account: Account.ID
+        let file: URL
+        let token: String
+    }
+    private var configs: [Session.ID: Grant] = [:]
+    private let log = Logger(subsystem: "app.kokpit", category: "mcp")
+
+    struct NoPort: Error {}
+
+    init(directory: URL, call: @escaping @MainActor (Session.ID, Account.ID, String, [String: Any]) async -> ToolOutput) throws {
+        self.directory = directory
+        self.call = call
+        // Kapı önceden seçilir: dinleyici hazır olmadan açılan ilk sekme de adresi bilsin.
+        guard let port = Self.freeLoopbackPort(), let endpointPort = NWEndpoint.Port(rawValue: port) else { throw NoPort() }
+        self.port = port
+        let parameters = NWParameters.tcp
+        parameters.allowLocalEndpointReuse = true
+        parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: endpointPort)
+        listener = try NWListener(using: parameters)
+        let log = log
+        listener.stateUpdateHandler = { state in
+            if case .failed(let error) = state { log.error("MCP dinleyicisi durdu: \(error.localizedDescription, privacy: .public)") }
+        }
+        listener.newConnectionHandler = { [weak self] connection in
+            MainActor.assumeIsolated {
+                connection.start(queue: .main)
+                self?.receive(connection, buffer: Data())
+            }
+        }
+        listener.start(queue: .main)
+    }
+
+    /// Oturuma özel `--mcp-config` dosyasını yazar; yazılamazsa `nil`.
+    func writeConfig(for sessionID: Session.ID, account: Account.ID) -> String? {
+        if let grant = configs[sessionID], grant.account == account, FileManager.default.fileExists(atPath: grant.file.path) {
+            return grant.file.path(percentEncoded: false)
+        }
+        revoke(sessionID)
+        let token = RemoteToken.generate()
+        let config: [String: Any] = ["mcpServers": [MCPProtocol.serverName: [
+            "type": "http",
+            "url": "http://127.0.0.1:\(port)/mcp",
+            "headers": ["Authorization": "Bearer \(token)", "X-Kokpit-Session": sessionID.uuidString],
+        ]]]
+        let file = directory.appending(path: "mcp-\(sessionID.uuidString).json")
+        do {
+            try PrivateFile.write(JSONSerialization.data(withJSONObject: config), to: file, privateDirectory: true)
+            configs[sessionID] = Grant(account: account, file: file, token: token)
+            return file.path(percentEncoded: false)
+        } catch {
+            log.error("MCP ayarı yazılamadı: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
+    }
+
+    func stop() {
+        listener.cancel()
+        for id in Array(configs.keys) { revoke(id) }
+    }
+
+    func revoke(_ sessionID: Session.ID) {
+        if let grant = configs.removeValue(forKey: sessionID) {
+            try? FileManager.default.removeItem(at: grant.file)
+        }
+    }
+
+    private static func freeLoopbackPort() -> UInt16? {
+        let descriptor = socket(AF_INET, SOCK_STREAM, 0)
+        guard descriptor >= 0 else { return nil }
+        defer { close(descriptor) }
+        var address = sockaddr_in()
+        address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        address.sin_family = sa_family_t(AF_INET)
+        address.sin_addr.s_addr = inet_addr("127.0.0.1")
+        var length = socklen_t(MemoryLayout<sockaddr_in>.size)
+        let isBound = withUnsafeMutablePointer(to: &address) { pointer in
+            pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(descriptor, $0, length) == 0 && getsockname(descriptor, $0, &length) == 0 }
+        }
+        return isBound ? UInt16(bigEndian: address.sin_port) : nil
+    }
+
+    private func receive(_ connection: NWConnection, buffer: Data) {
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 1 << 20) { [weak self] data, _, isComplete, error in
+            MainActor.assumeIsolated {
+                guard let self else { return connection.cancel() }
+                var buffer = buffer
+                if let data { buffer.append(data) }
+                switch HTTPRequest.parse(buffer) {
+                case .incomplete:
+                    if isComplete || error != nil { connection.cancel() } else { self.receive(connection, buffer: buffer) }
+                case .invalid:
+                    self.send(connection, status: "400 Bad Request", body: Data())
+                case .request(let request):
+                    Task { @MainActor in
+                        let (status, body) = await self.handle(request)
+                        self.send(connection, status: status, body: body)
+                    }
+                }
+            }
+        }
+    }
+
+    func handle(_ request: HTTPRequest) async -> (String, Data) {
+        // Tarayıcıdan gelen istekler Origin taşır; yerel araçlar taşımaz.
+        guard request.headers["origin"] == nil else { return ("403 Forbidden", Data()) }
+        guard let sessionID = request.headers["x-kokpit-session"].flatMap(UUID.init(uuidString:)),
+              let grant = configs[sessionID], let authorization = request.headers["authorization"],
+              RemoteToken.matches(authorization, "Bearer " + grant.token) else { return ("401 Unauthorized", Data()) }
+        guard request.path == "/mcp" else { return ("404 Not Found", Data()) }
+        guard request.method == "POST" else { return ("405 Method Not Allowed", Data()) }
+        guard let message = try? JSONSerialization.jsonObject(with: request.body) as? [String: Any] else { return ("400 Bad Request", Data()) }
+        let call = call
+        guard let response = await MCPProtocol.response(to: message, call: { await call(sessionID, grant.account, $0, $1) }) else { return ("202 Accepted", Data()) }
+        return ("200 OK", (try? JSONSerialization.data(withJSONObject: response)) ?? Data())
+    }
+
+    private func send(_ connection: NWConnection, status: String, body: Data) {
+        var data = Data("HTTP/1.1 \(status)\r\nContent-Type: application/json\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n".utf8)
+        data.append(body)
+        connection.send(content: data, completion: .contentProcessed { _ in connection.cancel() })
+    }
+}

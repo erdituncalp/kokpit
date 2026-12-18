@@ -1,0 +1,247 @@
+import AppKit
+import SwiftTerm
+import SwiftUI
+
+struct TerminalPane: NSViewRepresentable {
+    let sessionID: Session.ID
+    let kind: Session.Kind
+    let hook: HookContext?
+    let directory: String
+    let configDir: String?
+    let launch: ClaudeLaunch
+    let mcpConfigPath: String?
+    let fontSize: Double
+    var startupCommand: String?
+    var keepScrollback = false
+    /// Claude sekmesi istem önerisi açık başlatılsın mı; yalnızca süreç başlarken okunur.
+    var promptSuggestions = false
+    /// Çıktıdaki yerel adres (localhost) ⌘-tıklanınca çağrılır; dahili tarayıcıda açar.
+    var onLocalLink: ((URL) -> Void)?
+    /// Yeni Claude sekmesine komut satırından verilen ilk istem.
+    var initialPrompt: String?
+    /// Çıktıdaki dosya yolu ⌘-tıklanınca çağrılır.
+    var onFileLink: ((FileLink) -> Void)?
+    let isActive: Bool
+    let focusToken: Int
+    let pendingInput: InputRequest?
+    let onInputConsumed: (InputRequest) -> Void
+    let onTitle: (String) -> Void
+    let onExit: (WorkspaceStore.Exit) -> Void
+
+    /// Görünüme göre değişen zemin; SwiftUI yüzeyleri bunu kullanır.
+    static let background = NSColor(name: nil) { appearance in
+        TerminalTheme.background(dark: appearance.bestMatch(from: [.darkAqua, .aqua]) != .aqua)
+    }
+
+    static let scrollbackMarker = "önceki oturumun çıktısı (salt okunur)"
+
+    /// Açık terminal görünümleri; çıktıyı kaydetmek için. Görünüm kaldırılınca kayıt silinir.
+    @MainActor static var views: [Session.ID: KokpitTerminalView] = [:]
+    /// Sekmelerin sütun ve satır sayısı; uzaktaki telefon ekranı aynı ölçüyle kurar.
+    @MainActor static var sizes: [Session.ID: (cols: Int, rows: Int)] = [:]
+    /// Sekmenin bir hücresinin boyutu (yazı tipine göre).
+    @MainActor static func cellSize(of sessionID: Session.ID) -> CGSize? {
+        guard let view = views[sessionID], let size = sizes[sessionID], size.cols > 0, size.rows > 0 else { return nil }
+        let optimal = view.getOptimalFrameSize().size
+        guard optimal.width > 0, optimal.height > 0 else { return nil }
+        return CGSize(width: optimal.width / CGFloat(size.cols), height: optimal.height / CGFloat(size.rows))
+    }
+
+    /// Tam `fit` kadar hücreyi alan görünüm boyutu. Yarım hücrelik pay sayının aşağı ya da yukarı yuvarlanmasını önler;
+    /// boyut yalnızca `fit` ve hücreye bağlıdır ki her güncellemede aynı çıksın (sütun sayısı oynamasın).
+    static func size(for fit: TerminalFit, cell: CGSize) -> CGSize {
+        CGSize(width: (CGFloat(fit.cols) + 0.5) * cell.width, height: (CGFloat(fit.rows) + 0.5) * cell.height)
+    }
+
+    /// Yeni bir terminal görünümü kurulunca, süreç başlamadan önce çağrılır (uzaktan erişim çıktıyı buradan bağlar).
+    @MainActor static var onViewCreated: ((Session.ID, KokpitTerminalView) -> Void)?
+
+    /// Sekmenin ekrandaki ve geçmişindeki metni. Kütüphane tamponu doğrudan vermediği için geçici bir "tümünü seç"
+    /// ile okunur; kullanıcının o anki bir seçimi varsa bozmamak için okunmaz.
+    @MainActor static func text(of sessionID: Session.ID) -> String? {
+        guard let view = views[sessionID], view.getSelection() == nil else { return nil }
+        view.selectAll()
+        let text = view.getSelection()
+        view.selectNone()
+        return text
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onTitle: onTitle, onExit: onExit)
+    }
+
+    func makeNSView(context: Context) -> KokpitTerminalView {
+        let view = KokpitTerminalView(frame: .zero)
+        view.processDelegate = context.coordinator
+        view.font = .monospacedSystemFont(ofSize: fontSize, weight: .regular)
+        context.coordinator.fontSize = fontSize
+        applyTheme(to: view, dark: context.environment.colorScheme == .dark, coordinator: context.coordinator)
+        view.onLocalLink = onLocalLink
+        view.onFileLink = onFileLink
+        view.directory = directory
+        Self.views[sessionID] = view
+        context.coordinator.sessionID = sessionID
+        Self.onViewCreated?(sessionID, view)
+
+        // Önceki açılıştan kalan çıktı, süreç başlamadan önce soluk olarak geri yazılır.
+        if kind == .shell, keepScrollback, let previous = Scrollback.load(sessionID) {
+            // Önceki açılışların ayırıcı satırları birikmesin diye atılır.
+            let body = previous.replacingOccurrences(of: "\u{1B}", with: "")
+                .split(separator: "\n", omittingEmptySubsequences: false)
+                .filter { !$0.contains(Self.scrollbackMarker) }
+                .joined(separator: "\r\n")
+            view.feed(text: "\u{1B}[2m" + body + "\r\n── \(Self.scrollbackMarker) ──\u{1B}[0m\r\n")
+        }
+
+        let env = ProcessEnvironment.make(
+            from: ProcessInfo.processInfo.environment,
+            configDir: configDir,
+            sessionID: sessionID,
+            hook: kind == .claude ? hook : nil,
+            promptSuggestions: kind == .claude && promptSuggestions
+        )
+        let shell = ProcessEnvironment.shell(from: env)
+        view.startProcess(
+            executable: shell,
+            args: ProcessEnvironment.arguments(for: kind, shell: shell, settingsPath: hook?.settingsPath, launch: launch, mcpConfigPath: mcpConfigPath,
+                                               prompt: kind == .claude ? initialPrompt : nil),
+            environment: env.map { "\($0.key)=\($0.value)" },
+            execName: nil,
+            currentDirectory: directory
+        )
+        if kind == .shell, let command = startupCommand?.trimmingCharacters(in: .whitespacesAndNewlines), !command.isEmpty {
+            // Kabuk hazır olduktan sonra yazılır; komut kullanıcının bu sekme için kaydettiği açılış komutudur.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak view] in
+                view?.send(txt: command.replacingOccurrences(of: "\n", with: " ") + "\r")
+            }
+        }
+        return view
+    }
+
+    private func applyTheme(to view: KokpitTerminalView, dark: Bool, coordinator: Coordinator) {
+        view.nativeBackgroundColor = TerminalTheme.background(dark: dark)
+        view.nativeForegroundColor = TerminalTheme.foreground(dark: dark)
+        view.installColors(TerminalTheme.palette(dark: dark))
+        coordinator.isDark = dark
+    }
+
+    func updateNSView(_ view: KokpitTerminalView, context: Context) {
+        let coordinator = context.coordinator
+        coordinator.onTitle = onTitle
+        coordinator.onExit = onExit
+        view.onLocalLink = onLocalLink
+        view.onFileLink = onFileLink
+        let dark = context.environment.colorScheme == .dark
+        if coordinator.isDark != dark { applyTheme(to: view, dark: dark, coordinator: coordinator) }
+        // Odak yalnızca sekme etkinleştiği anda alınır; her güncellemede alınırsa başka denetimlerden odağı çalar.
+        if isActive, !coordinator.wasActive || coordinator.focusToken != focusToken {
+            DispatchQueue.main.async { view.window?.makeFirstResponder(view) }
+        }
+        coordinator.wasActive = isActive
+        coordinator.focusToken = focusToken
+        if coordinator.fontSize != fontSize {
+            view.font = .monospacedSystemFont(ofSize: fontSize, weight: .regular)
+            coordinator.fontSize = fontSize
+        }
+        // İstek depodan bir sonraki turda silinir; arada gelen güncelleme aynı metni ikinci kez göndermesin.
+        if let pendingInput, pendingInput.id != coordinator.sentInput {
+            coordinator.sentInput = pendingInput.id
+            // Yapıştırma kipinde gönderilir: metindeki satır sonları Return sayılmaz, yani hiçbir şey kendiliğinden gönderilmez.
+            let text = pendingInput.text.replacingOccurrences(of: "\u{1B}", with: "")
+            if pendingInput.raw {
+                view.send(txt: pendingInput.text)
+            } else if pendingInput.submit {
+                // Komut yazılır, Return ayrı gönderilir: aynı anda gelirse Claude Code bunu yapıştırma sayıp satır sonu ekler.
+                // Çok satırlı istem yapıştırma kipinde yazılır; satırları korunur.
+                if text.contains("\n"), !pendingInput.keepsDraft {
+                    view.send(txt: "\u{1B}[200~" + text + "\u{1B}[201~")
+                } else {
+                    view.send(txt: (pendingInput.keepsDraft ? InputRequest.stashKey : "") + text.replacingOccurrences(of: "\n", with: " "))
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak view] in view?.send(txt: "\r") }
+            } else {
+                view.send(txt: "\u{1B}[200~" + text + "\u{1B}[201~")
+            }
+            let consumed = onInputConsumed
+            // Sıradaki istek Return gönderilmeden yazılırsa iki metin birleşirdi.
+            DispatchQueue.main.asyncAfter(deadline: .now() + (pendingInput.submit && !pendingInput.raw ? 0.45 : 0)) { consumed(pendingInput) }
+        }
+    }
+
+    static func dismantleNSView(_ view: KokpitTerminalView, coordinator: Coordinator) {
+        if let id = views.first(where: { $0.value === view })?.key {
+            views[id] = nil
+            sizes[id] = nil
+        }
+        view.processDelegate = nil
+        view.terminate()
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, LocalProcessTerminalViewDelegate {
+        var onTitle: (String) -> Void
+        var onExit: (WorkspaceStore.Exit) -> Void
+        var sentInput: UUID?
+        var sessionID: Session.ID?
+        var wasActive = false
+        var focusToken = 0
+        var fontSize = 13.0
+        var isDark: Bool?
+
+        init(onTitle: @escaping (String) -> Void, onExit: @escaping (WorkspaceStore.Exit) -> Void) {
+            self.onTitle = onTitle
+            self.onExit = onExit
+        }
+
+        func sizeChanged(source: LocalProcessTerminalView, newCols: Int, newRows: Int) {
+            if let sessionID { TerminalPane.sizes[sessionID] = (newCols, newRows) }
+        }
+
+        func setTerminalTitle(source: LocalProcessTerminalView, title: String) {
+            onTitle(title)
+        }
+
+        func hostCurrentDirectoryUpdate(source: TerminalView, directory: String?) {}
+
+        func processTerminated(source: TerminalView, exitCode: Int32?) {
+            onExit(exitCode.map { .code($0) } ?? .unknown)
+        }
+
+        func processFailedToStart(source: TerminalView, error: LocalProcessError) {
+            onExit(.failedToStart)
+        }
+    }
+}
+
+/// Yerel adresleri (localhost) dahili tarayıcıya yönlendiren terminal görünümü; diğer bağlantılar kütüphanenin
+/// kendi denetiminden geçip sistemde açılır.
+final class KokpitTerminalView: LocalProcessTerminalView {
+    var onLocalLink: ((URL) -> Void)?
+    var onFileLink: ((FileLink) -> Void)?
+    /// Göreli dosya yollarının çözüleceği klasör.
+    var directory = ""
+
+    static func localURL(from link: String) -> URL? {
+        guard let url = URL(string: link), let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              let host = url.host()?.lowercased() else { return nil }
+        let isLocal = host == "localhost" || host == "127.0.0.1" || host == "::1" || host.hasSuffix(".localhost")
+        return isLocal ? url : nil
+    }
+
+    override func requestOpenLink(source: TerminalView, request: TerminalLinkRequest) {
+        if let onLocalLink, let url = Self.localURL(from: request.link) {
+            onLocalLink(url)
+            return
+        }
+        // Var olan bir dosyanın yolu editörde açılır; kütüphanenin denetimi yerel dosyaları açmayabilir.
+        if let onFileLink, let file = FileLink.resolve(request.link, directory: directory) {
+            onFileLink(file)
+            return
+        }
+        super.requestOpenLink(source: source, request: request)
+    }
+
+    override func pointerShowsHand(overLink link: String, isExplicit: Bool) -> Bool {
+        FileLink.resolve(link, directory: directory) != nil || super.pointerShowsHand(overLink: link, isExplicit: isExplicit)
+    }
+}
