@@ -192,6 +192,18 @@ final class BrowserController: NSObject, Identifiable, WKNavigationDelegate, WKU
 
     // MARK: Claude'un araçları
 
+    /// WebKit engellenen bir isteği bazen didFail yerine about:blank ile tamamlar.
+    func navigationResult(target: URL, loadedURL: URL?, title: String?) -> ToolOutput {
+        guard let loadedURL, let scheme = loadedURL.scheme?.lowercased(), ["http", "https"].contains(scheme),
+              loadedURL.host()?.isEmpty == false else {
+            let message = "Tarayıcı istenen web sayfasını yükleyemedi."
+            loadError = LoadError(message: message, address: target.absoluteString)
+            if !isEditingAddress { addressText = target.absoluteString }
+            return .failure("Açılamadı: \(target.absoluteString)\n\(message)")
+        }
+        return .text("Açıldı: \(loadedURL.absoluteString)\nBaşlık: \(title ?? "")")
+    }
+
     func runTool(_ name: String, arguments: [String: Any]) async -> ToolOutput {
         guard allowsClaude else { return .failure("Kullanıcı tarayıcının kontrolünü aldı. Devam etmeden önce kullanıcıya sor.") }
         lastClaudeUse = Date()
@@ -215,7 +227,7 @@ final class BrowserController: NSObject, Identifiable, WKNavigationDelegate, WKU
                 case .timedOut: return .text("Yükleme 20 saniyede bitmedi; sayfa kısmen açılmış olabilir: \(webView.url?.absoluteString ?? text)")
                 }
             }
-            return .text("Açıldı: \(webView.url?.absoluteString ?? text)\nBaşlık: \(webView.title ?? "")")
+            return navigationResult(target: target, loadedURL: webView.url, title: webView.title)
         case "read_page":
             let result = await script("return document.body ? document.body.innerText : ''")
             guard case .value(let text, _) = result else { return .failure(result.problem) }

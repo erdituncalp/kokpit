@@ -363,12 +363,34 @@ struct RemoteTerminalRegressionTests {
 struct BrowserRegressionTests {
     @Test func acilamayanSayfaClaudeaHataOlarakDoner() async {
         let tab = BrowserController(account: Account(name: "Varsayılan"))
-        // 1 numaralı kapıda sunucu yok.
+        defer { tab.teardown() }
+        // WebKit bu kapıyı engelleyebilir veya bağlantı hatası bildirebilir.
         let output = await tab.runTool("navigate", arguments: ["url": "http://127.0.0.1:1/"])
         guard case .failure(let message) = output else { return #expect(Bool(false), "Hata beklenirdi: \(output)") }
         #expect(message.contains("127.0.0.1:1"))
         #expect(tab.loadError != nil)
-        tab.teardown()
+    }
+
+    @Test func bosSayfaBasariSayilmazVeYonlendirmeKorunur() throws {
+        let tab = BrowserController(account: Account(name: "Deneme"))
+        defer { tab.teardown() }
+        let target = try #require(URL(string: "http://example.invalid/"))
+        let redirected = try #require(URL(string: "https://example.invalid/home"))
+        guard case .text(let text) = tab.navigationResult(target: target, loadedURL: redirected, title: "Home") else {
+            Issue.record("Geçerli yönlendirme kabul edilmedi")
+            return
+        }
+        #expect(text.contains(redirected.absoluteString))
+        #expect(tab.loadError == nil)
+        for url in [URL(string: "about:blank"), nil] {
+            guard case .failure(let message) = tab.navigationResult(target: target, loadedURL: url, title: nil) else {
+                Issue.record("Boş sayfa başarı olarak bildirildi")
+                return
+            }
+            #expect(message.contains(target.absoluteString))
+            #expect(tab.loadError?.address == target.absoluteString)
+            #expect(tab.addressText == target.absoluteString)
+        }
     }
 
     @Test func adresAlaniSiteAdiniGosterir() {
