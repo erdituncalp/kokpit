@@ -108,6 +108,36 @@ struct HistoryPane: View {
     private static let laneWidth: CGFloat = 10
 
     var body: some View {
+        historyWithAlerts
+            .confirmationDialog(confirmation?.title ?? "", isPresented: showsConfirmation, presenting: confirmation) { item in
+                Button(item.action, role: item.isDestructive ? .destructive : nil) {
+                    Task { await perform(item) }
+                }
+            } message: { item in
+                Text(item.message)
+            }
+            .sheet(item: $shownFile) { file in
+                if let detail = model.detail {
+                    CommitDiffSheet(file: file, detail: detail, directory: directory)
+                }
+            }
+    }
+
+    private var showsConfirmation: Binding<Bool> {
+        Binding(get: { confirmation != nil }, set: { if !$0 { confirmation = nil } })
+    }
+
+    private func perform(_ item: Confirmation) async {
+        switch item {
+        case .dropStash(let stash): await model.dropStash(stash)
+        case .deleteTag(let ref): await model.deleteTag(ref)
+        case .pushTag(let ref): await model.pushTag(ref)
+        case .removeWorktree(let tree): await model.removeWorktree(tree)
+        case .rebase(let ref, _): await model.rebase(onto: ref)
+        }
+    }
+
+    private var historyContent: some View {
         Group {
             if model.isRepository {
                 GeometryReader { geometry in
@@ -152,62 +182,48 @@ struct HistoryPane: View {
             if CommandLine.arguments.contains("-mergeeditor"), mergeFile == nil, let path = model.conflict?.files.last { mergeFile = MergeFile(path: path) }
         }
         .onChange(of: model.scope) { Task { await model.reload() } }
-        .confirmationDialog("Bu commit silinsin mi?", isPresented: Binding { model.pendingDrop != nil } set: { if !$0 { model.pendingDrop = nil } },
-                            presenting: model.pendingDrop) { commit in
-            Button("Commit'i sil", role: .destructive) { Task { await model.drop(commit) } }
-            Button("Vazgeç", role: .cancel) {}
-        } message: { commit in
-            Text("\(commit.shortID) · \(commit.subject)\n\nCommit ve getirdiği değişiklikler \(model.headBranch?.name ?? "bu") dalının geçmişinden çıkarılır; sonraki commit'ler yeniden yazılır. Sonraki commit'ler buna dayanıyorsa işlem yapılmaz.")
-        }
-        .confirmationDialog(model.pendingBranchDeletion?.ref.kind == .remote ? "Dal uzak depodan silinsin mi?" : "Dal silinsin mi?",
-                            isPresented: Binding { model.pendingBranchDeletion != nil } set: { if !$0 { model.pendingBranchDeletion = nil } },
-                            presenting: model.pendingBranchDeletion) { deletion in
-            let isRemote = deletion.ref.kind == .remote
-            Button(deletion.unique > 0 ? "Yine de sil" : (isRemote ? "Uzak depodan sil" : "Dalı sil"), role: .destructive) { Task { await model.deleteBranch(deletion.ref) } }
-            Button("Vazgeç", role: .cancel) {}
-        } message: { deletion in
-            Text(Self.deletionMessage(deletion))
-        }
-        .alert("Değişiklikleri stash'le", isPresented: $asksStash) {
-            TextField("İleti (isteğe bağlı)", text: $stashMessage)
-            Button("Stash'le") { Task { await model.saveStash(message: stashMessage, includeUntracked: false) } }
-            Button("Yeni dosyalarla birlikte stash'le") { Task { await model.saveStash(message: stashMessage, includeUntracked: true) } }
-            Button("Vazgeç", role: .cancel) {}
-        } message: {
-            Text("Kaydedilmemiş değişiklikler bir kenara alınır ve çalışma kopyası temizlenir. Sonradan Stash'ler bölümünden geri uygularsın. Git'in izlemediği yeni dosyalar yalnızca ikinci seçenekle alınır.")
-        }
-        .alert(tagTarget?.commit.map { "\($0.shortID) commit'ine etiket ekle" } ?? "HEAD'e etiket ekle", isPresented: Binding { tagTarget != nil } set: { if !$0 { tagTarget = nil } },
-               presenting: tagTarget) { target in
-            TextField("Etiket adı (ör. v1.2.0)", text: $tagName)
-            TextField("Açıklama (isteğe bağlı)", text: $tagMessage)
-            Button("Etiketi oluştur") { Task { await model.createTag(tagName, at: target.commit, message: tagMessage) } }
-                .disabled(tagName.trimmingCharacters(in: .whitespaces).isEmpty)
-            Button("Vazgeç", role: .cancel) {}
-        } message: { target in
-            Text("\(target.commit?.subject ?? "Üzerinde olduğun commit") etiketlenir. Açıklama yazarsan açıklamalı (annotated) etiket olur. Etiket yalnızca bu Mac'te oluşur; uzak depoya ayrıca gönderirsin.")
-        }
-        .confirmationDialog(confirmation?.title ?? "", isPresented: Binding { confirmation != nil } set: { if !$0 { confirmation = nil } },
-                            presenting: confirmation) { item in
-            Button(item.action, role: item.isDestructive ? .destructive : nil) {
-                Task {
-                    switch item {
-                    case .dropStash(let stash): await model.dropStash(stash)
-                    case .deleteTag(let ref): await model.deleteTag(ref)
-                    case .pushTag(let ref): await model.pushTag(ref)
-                    case .removeWorktree(let tree): await model.removeWorktree(tree)
-                    case .rebase(let ref, _): await model.rebase(onto: ref)
-                    }
-                }
+    }
+
+    private var historyWithDeletionDialogs: some View {
+        historyContent
+            .confirmationDialog("Bu commit silinsin mi?", isPresented: Binding { model.pendingDrop != nil } set: { if !$0 { model.pendingDrop = nil } },
+                                presenting: model.pendingDrop) { commit in
+                Button("Commit'i sil", role: .destructive) { Task { await model.drop(commit) } }
+                Button("Vazgeç", role: .cancel) {}
+            } message: { commit in
+                Text("\(commit.shortID) · \(commit.subject)\n\nCommit ve getirdiği değişiklikler \(model.headBranch?.name ?? "bu") dalının geçmişinden çıkarılır; sonraki commit'ler yeniden yazılır. Sonraki commit'ler buna dayanıyorsa işlem yapılmaz.")
             }
-            Button("Vazgeç", role: .cancel) {}
-        } message: { item in
-            Text(item.message)
-        }
-        .sheet(item: $shownFile) { file in
-            if let detail = model.detail {
-                CommitDiffSheet(file: file, detail: detail, directory: directory)
+            .confirmationDialog(model.pendingBranchDeletion?.ref.kind == .remote ? "Dal uzak depodan silinsin mi?" : "Dal silinsin mi?",
+                                isPresented: Binding { model.pendingBranchDeletion != nil } set: { if !$0 { model.pendingBranchDeletion = nil } },
+                                presenting: model.pendingBranchDeletion) { deletion in
+                let isRemote = deletion.ref.kind == .remote
+                Button(deletion.unique > 0 ? "Yine de sil" : (isRemote ? "Uzak depodan sil" : "Dalı sil"), role: .destructive) { Task { await model.deleteBranch(deletion.ref) } }
+                Button("Vazgeç", role: .cancel) {}
+            } message: { deletion in
+                Text(Self.deletionMessage(deletion))
             }
-        }
+    }
+
+    private var historyWithAlerts: some View {
+        historyWithDeletionDialogs
+            .alert("Değişiklikleri stash'le", isPresented: $asksStash) {
+                TextField("İleti (isteğe bağlı)", text: $stashMessage)
+                Button("Stash'le") { Task { await model.saveStash(message: stashMessage, includeUntracked: false) } }
+                Button("Yeni dosyalarla birlikte stash'le") { Task { await model.saveStash(message: stashMessage, includeUntracked: true) } }
+                Button("Vazgeç", role: .cancel) {}
+            } message: {
+                Text("Kaydedilmemiş değişiklikler bir kenara alınır ve çalışma kopyası temizlenir. Sonradan Stash'ler bölümünden geri uygularsın. Git'in izlemediği yeni dosyalar yalnızca ikinci seçenekle alınır.")
+            }
+            .alert(tagTarget?.commit.map { "\($0.shortID) commit'ine etiket ekle" } ?? "HEAD'e etiket ekle", isPresented: Binding { tagTarget != nil } set: { if !$0 { tagTarget = nil } },
+                   presenting: tagTarget) { target in
+                TextField("Etiket adı (ör. v1.2.0)", text: $tagName)
+                TextField("Açıklama (isteğe bağlı)", text: $tagMessage)
+                Button("Etiketi oluştur") { Task { await model.createTag(tagName, at: target.commit, message: tagMessage) } }
+                    .disabled(tagName.trimmingCharacters(in: .whitespaces).isEmpty)
+                Button("Vazgeç", role: .cancel) {}
+            } message: { target in
+                Text("\(target.commit?.subject ?? "Üzerinde olduğun commit") etiketlenir. Açıklama yazarsan açıklamalı (annotated) etiket olur. Etiket yalnızca bu Mac'te oluşur; uzak depoya ayrıca gönderirsin.")
+            }
     }
 
     /// Dar alanda sütunları sıkıştırmak yerine tek bir sütunu tam genişlikte göster.
