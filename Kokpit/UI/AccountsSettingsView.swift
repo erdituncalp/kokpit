@@ -10,6 +10,9 @@ struct AccountsSettingsView: View {
     }
 
     @AppStorage(LiveLimits.preference) private var liveUsageEnabled = false
+    @State private var removal: Account?
+    @State private var clearingBrowserData = false
+    @State private var removalError = ""
     @State private var newName = ""
     @State private var source = Source.newDirectory
     @State private var shareSettings = false
@@ -58,8 +61,8 @@ struct AccountsSettingsView: View {
                     }
                     if !account.isDefault {
                         let inUse = store.sessionCount(using: account.id)
-                        Button("Listeden kaldır", role: .destructive) { store.removeAccount(account.id) }
-                            .disabled(inUse > 0)
+                        Button("Listeden kaldır…", role: .destructive) { removal = account }
+                            .disabled(inUse > 0 || clearingBrowserData)
                         Text(inUse > 0
                             ? "Bu hesapla açık \(inUse) sekme var; önce onları kapat."
                             : "Yalnızca listeden çıkar. Klasör ve içindeki giriş bilgisi yerinde kalır.")
@@ -108,6 +111,36 @@ struct AccountsSettingsView: View {
                 Button("Hesabı ekle", action: add)
                     .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty || (source == .existingDirectory && existingPath == nil))
             }
+        }
+        .confirmationDialog("Hesabı listeden kaldır", isPresented: Binding(
+            get: { removal != nil }, set: { if !$0 { removal = nil } }
+        ), presenting: removal) { account in
+            Button("Yalnızca listeden kaldır", role: .destructive) {
+                if !store.removeAccount(account.id) { removalError = "Hesap listeden kaldırılamadı." }
+            }
+            Button("Tarayıcı verilerini temizle ve kaldır", role: .destructive) {
+                clearingBrowserData = true
+                Task {
+                    defer { clearingBrowserData = false }
+                    guard store.sessionCount(using: account.id) == 0,
+                          await CookieStore.clearBrowserData(for: account) else {
+                        removalError = "Tarayıcı verileri temizlenemedi. Hesap listede duruyor."
+                        return
+                    }
+                    if !store.removeAccount(account.id) {
+                        removalError = "Tarayıcı verileri temizlendi. Hesabı kaldırmak için açık sekmelerini kapat."
+                    }
+                }
+            }
+        } message: { _ in
+            Text("Tarayıcı temizliği bu hesabın Kokpit’teki site verilerini ve oturumlarını siler. Claude hesap klasörü ve kaynak tarayıcı korunur.")
+        }
+        .alert("Hesap kaldırma", isPresented: Binding(
+            get: { !removalError.isEmpty }, set: { if !$0 { removalError = "" } }
+        )) {
+            Button("Tamam", role: .cancel) {}
+        } message: {
+            Text(removalError)
         }
         .formStyle(.grouped)
         .frame(width: 604, height: 620)

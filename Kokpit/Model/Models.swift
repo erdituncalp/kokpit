@@ -182,6 +182,7 @@ struct Preferences: Codable, Equatable, Sendable {
     var appearance = Appearance.dark
     /// Terminal sekmelerinin son çıktısı diske yazılıp yeniden açılışta geri gösterilsin mi.
     var keepScrollback = false
+    var recordsClaudeTurns = false
     /// Bir hesabın limiti bu yüzdeyi geçince başka hesapla devam etme önerilir.
     /// Limit dolarken başka hesapla devam etme önerilsin mi. Geçiş her zaman kullanıcının tıklamasıyla olur.
     var suggestSwitch = true
@@ -219,6 +220,7 @@ extension Preferences {
             notifyWhenDone: try container.decodeIfPresent(Bool.self, forKey: .notifyWhenDone) ?? defaults.notifyWhenDone,
             appearance: try container.decodeIfPresent(Appearance.self, forKey: .appearance) ?? defaults.appearance,
             keepScrollback: try container.decodeIfPresent(Bool.self, forKey: .keepScrollback) ?? defaults.keepScrollback,
+            recordsClaudeTurns: try container.decodeIfPresent(Bool.self, forKey: .recordsClaudeTurns) ?? defaults.recordsClaudeTurns,
             suggestSwitch: try container.decodeIfPresent(Bool.self, forKey: .suggestSwitch) ?? defaults.suggestSwitch,
             switchThreshold: try container.decodeIfPresent(Int.self, forKey: .switchThreshold) ?? defaults.switchThreshold,
             switchMovesProject: try container.decodeIfPresent(Bool.self, forKey: .switchMovesProject) ?? defaults.switchMovesProject,

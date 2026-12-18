@@ -22,9 +22,12 @@ struct ChangesPane: View {
     @State private var pullRequestTitle = ""
     @State private var pullRequestBody = ""
 
-    private var sessionTurns: [Turn] { session.flatMap { turns.turns[$0.id] } ?? [] }
+    private var sessionTurns: [Turn] {
+        guard store.preferences.recordsClaudeTurns else { return [] }
+        return session.flatMap { turns.turns[$0.id] } ?? []
+    }
     private var turnRange: (from: String, to: String?)? {
-        guard let session, let turnID else { return nil }
+        guard store.preferences.recordsClaudeTurns, let session, let turnID else { return nil }
         return turns.range(of: turnID, in: session.id)
     }
     private var isWorking: Bool { session.map { store.status(of: $0.id) == .working } ?? false }
@@ -160,7 +163,7 @@ struct ChangesPane: View {
                         .foregroundStyle(model.errorMessage == nil ? Color.secondary : Color.red)
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    if let undone, undone.directory == directory, model.errorMessage == nil {
+                    if store.preferences.recordsClaudeTurns, let undone, undone.directory == directory, model.errorMessage == nil {
                         Button("Geri almayı geri al") { redo(undone.tree) }
                             .controlSize(.small)
                             .disabled(isBusy || isWorking)

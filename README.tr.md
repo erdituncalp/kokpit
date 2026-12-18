@@ -108,4 +108,4 @@ bileşenlerini kurman gerekmez.
 Hata bildirirken sürüm, işletim sistemi ve kurgu verilerle tekrarlama adımlarını
 ekle. Terminal geçmişi, hesap bilgileri, çerez veya eşleştirme kodu paylaşma.
 
-[Katkı rehberi](CONTRIBUTING.md) · [Özel güvenlik bildirimi](SECURITY.md) · [Bağımlılık incelemesi](README.md#dependency-review) · [MIT](LICENSE) · [Üçüncü taraf lisansları](THIRD_PARTY_NOTICES)
+[Katkı rehberi](CONTRIBUTING.md) · [Özel güvenlik bildirimi](SECURITY.md) · [Bağımlılık incelemesi](README.md#dependency-review) · [MIT](LICENSE) · [Üçüncü taraf lisansları](THIRD_PARTY_NOTICES) · [Yol haritası](ROADMAP.md) · [Davranış kuralları](CODE_OF_CONDUCT.md)

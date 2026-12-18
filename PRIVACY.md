@@ -14,6 +14,16 @@ Yeni hesap klasörleri varsayılan olarak bağımsız oluşturulur. **Ayarlar �
 
 **Canlı limit sorgusu** yeni kurulumlarda kapalıdır. Kapalıyken Kokpit son yerel ölçümü gösterir. Açarsan Claude Code üzerinden yaklaşık beş dakikada bir `/usage` çalıştırarak kullanım bilgilerini yeniler. Bu işlem internet bağlantısı kullanır.
 
+## Claude tur geçmişi
+
+**Ayarlar → Genel → Tur bazında dosya değişikliklerini kaydet** varsayılan olarak kapalıdır.
+Açıldığında Kokpit, karşılaştırma ve geri alma için commit edilmemiş içerikleri projenin
+yerel Git nesne deposuna yazabilir. Tur listesi uygulama kapanınca sıfırlanır. Git nesneleri
+daha uzun süre kalabilir. Ayarı kapatmak yeni tur kayıtlarını durdurur.
+
+Kokpit, .env dosyalarını ve yaygın anahtar dosyalarını görüntü dışında bırakır. Projeye
+özel gizli dosyaları Git ile izlemeye alma ve .gitignore içine ekle.
+
 ## Tarayıcı ve çerezler
 
 Kokpit’in tarayıcı verileri hesap başına ayrılır. Aynı hesabı kullanan projeler aynı WebKit verilerini paylaşır. Bir projenin tarayıcısını o projeye atanmış hesap belirler. Farklı hesapla açılan bir Claude sekmesi, Kokpit’in yerel tarayıcı araçları üzerinden proje tarayıcısını yönetemez. Bu denetim kabukta çalışan komutları yalıtmaz.
@@ -21,6 +31,10 @@ Kokpit’in tarayıcı verileri hesap başına ayrılır. Aynı hesabı kullanan
 **Ayarlar → Tarayıcı** bölümünde hedef hesabı ve siteleri kontrol et. Site seçimi alt alan adlarını gruplayabilir. Aktarılan çerezler oturum açma yetkisi verebilir. Chrome aktarımı sırasında geçici bir veritabanı kopyası oluşturulur ve işlem sonunda silinmeye çalışılır. Safari için Tam Disk Erişimi verirsen bu izin terminal komutlarını da etkileyebilir. Aktarımdan sonra gerekmiyorsa izni kaldır.
 
 **Aktarılanları sil** yeni aktarımlarda alan adı, yol ve çerez adı eşleşen kayıtları siler. Aynı kimlikle yenilenen çerez de silinir. Eski sürümlerde yalnızca site adları kaydedildiği için onayda belirtilen eski sitelerdeki tüm çerezler silinir. Bu işlem kaynak tarayıcıyı, diğer hesapları veya sitelerin yerel depolamasını temizlemez. Oturumu kesin olarak sonlandırmak için ilgili hizmetten çıkış yap.
+
+Hesabı kaldırırken **Tarayıcı verilerini temizle ve kaldır** seçeneği o hesabın
+Kokpit çerezlerini ve site verilerini temizler. Claude hesap klasörü ve kaynak
+tarayıcıdaki veriler korunur.
 
 ## Telefondan erişim
 

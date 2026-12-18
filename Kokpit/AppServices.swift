@@ -35,7 +35,8 @@ final class AppServices {
                 case .userPromptSubmit:
                     Self.refreshSummary(of: event.sessionID, in: store, after: .seconds(8))
                     // Tur başlamadan önceki dosyalar: "bu turda ne değişti" ve geri alma için.
-                    if let project = store.project(containing: event.sessionID),
+                    if store.preferences.recordsClaudeTurns,
+                       let project = store.project(containing: event.sessionID),
                        let session = project.sessions.first(where: { $0.id == event.sessionID }) {
                         let directory = store.directory(of: session, in: project)
                         Task { await turns.record(sessionID: event.sessionID, directory: directory) }

@@ -65,6 +65,18 @@ struct GitSafetyTests {
         #expect(read(path, "ic/is.txt") == "is\n")
     }
 
+    @Test func turGoruntusuHassasDosyalariAtlar() async throws {
+        let path = try await makeRepository()
+        try write("normal", path, "README.md")
+        try write("sahte", path, "alt/.ENV.local")
+        try write("sahte", path, "tracked.key")
+        _ = await git(["add", "--", "tracked.key"], path)
+        let tree = try #require(await GitService.snapshot(in: path))
+        let files = await git(["ls-tree", "-r", "--name-only", tree], path)
+        #expect(files.ok)
+        #expect(Set(files.stdout.split(whereSeparator: \.isNewline)) == ["README.md", "a.txt"])
+    }
+
     @Test func cakismaVarkenCommitVeYeniIslemReddedilir() async throws {
         let path = try await makeRepository()
         _ = await git(["switch", "-c", "yan"], path)

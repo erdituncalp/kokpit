@@ -53,6 +53,8 @@ struct GeneralSettingsView: View {
                     ForEach(SessionViewMode.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                Toggle("Tur bazında dosya değişikliklerini kaydet", isOn: $store.preferences.recordsClaudeTurns)
+                    .help("Geri alma için dosya içerikleri projenin yerel Git nesne deposunda saklanabilir.")
                 Toggle("Sonraki istemi öner", isOn: $store.preferences.promptSuggestions)
             } header: {
                 Text("Claude sekmeleri")
