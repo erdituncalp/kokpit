@@ -1,15 +1,51 @@
-# Kokpit
+<p align="center">
+  <img src="Kokpit/Assets.xcassets/AppIcon.appiconset/icon_128.png" width="84" alt="">
+</p>
 
-Kokpit is a macOS workspace for terminals, Claude Code sessions and Git worktrees.
-This source preview targets **macOS 26 or later**. The interface is in Turkish.
-You can use the shell and Git panels without a Claude account.
-The iPhone companion is experimental and requires a separate device build.
-Update both apps together for the TLS connection. The Mac needs Tailscale
-and its CLI for phone access. See [privacy and pairing](PRIVACY.md).
+<h1 align="center">Kokpit</h1>
 
-[English setup](#macos-quick-start) · [Türkçe kurulum](#macos-kurulumu) · [Dependency review](#dependency-review) · [Gizlilik ve erişim](PRIVACY.md)
+<p align="center">
+  <strong>Run Claude Code, review the diff and preview your app in one Mac window.</strong>
+</p>
 
-[Try the demo](#try-the-demo) · [İlk deneme](#ilk-deneme) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+<p align="center">
+  <a href="#macos-quick-start">Build from source</a> ·
+  <a href="#watch-the-workflow">12-second tour</a> ·
+  <a href="README.tr.md">Türkçe</a> ·
+  <a href="docs/releases/v0.1.0.md">Release notes</a>
+</p>
+
+[![Kokpit on macOS showing a Claude Code session and a local hiking app preview alongside the project sidebar](docs/media/browser.png)](docs/media/browser.png)
+
+**macOS 26+** · **Native SwiftUI app** · **Turkish interface** · **MIT**
+
+Kokpit keeps terminals and Claude Code sessions together by project. Your dev server
+can stay visible while you ask Claude for a change, inspect the lines it touched
+and open localhost right beside the code. The shell and Git tools work without
+a Claude account.
+
+## Watch the workflow
+
+In *Patika*, a fictional trail guide, the task is to add elevation and a save
+button to a route card. Watch the prompt turn into a diff, check the tests in
+a second terminal and open the finished card.
+
+![Four steps in Kokpit. Enter a request, inspect the RouteCard diff, run tests beside the session and preview the result in the built-in browser.](docs/media/kokpit.gif)
+
+*Captured in an isolated copy of Kokpit. Projects, identities, usage limits and
+terminal output are demo data. The Git diff and local web page come from the
+sample project shown here.* [View stills](#inside-the-workspace)
+
+## Inside the workspace
+
+| [![Split terminals](docs/media/split.png)](docs/media/split.png) | [![File and line changes](docs/media/changes.png)](docs/media/changes.png) | [![Branch graph and commit details](docs/media/history.png)](docs/media/history.png) |
+| --- | --- | --- |
+| **Split** · <kbd>⌘</kbd> <kbd>&#92;</kbd><br>Keep a test runner next to a conversation. | **Review** · <kbd>⌘</kbd> <kbd>D</kbd><br>Inspect a file or the changes from one Claude turn. | **History** · <kbd>⌘</kbd> <kbd>Y</kbd><br>Follow a branch and inspect a commit. |
+
+- **Work in parallel.** Open a task in its own Git worktree with **⇧⌘T**. Use **⌘K** to find an open tab, a previous conversation or a saved prompt.
+- **Keep accounts distinct.** Choose a default Claude account per project or a different account for a tab. Colored indicators identify the account in use.
+- **Preview a change.** Open the browser with **⌘B**. Select an element to send its context to Claude, or take back control of the page.
+- **Pick up where you left off.** Reopen project tabs and resume Claude conversations. Shell tabs start new processes. Optional saved output is read-only.
 
 ## macOS quick start
 
@@ -19,7 +55,8 @@ XcodeGen. Open Xcode once to finish installing its tools. The test scripts use
 developer account or a Claude login. Install and sign in to Claude Code separately
 to use Claude sessions.
 
-From the repository root, install XcodeGen if needed, then generate the project.
+Clone the repository or unpack the source. From its root, install XcodeGen if
+needed and generate the project.
 
 ```sh
 brew install xcodegen
@@ -43,9 +80,10 @@ Xcode can share local data with an existing installation.
 
 ## Try the demo
 
-From the source directory, run `./Examples/create-demo.sh`. It prints the path
+Run `./Examples/create-demo.sh` from the source directory. It prints the path
 of a new temporary Git repository with a task counter and a local baseline
-commit. It uses a fictional author and has no remote.
+commit. This exercise is separate from the Patika tour. It uses a fictional
+author and has no remote.
 
 1. In Kokpit, press **⌘O**, then **⇧⌘G** and paste the printed path. Open the folder.
 2. Press **⌥⌘T** and run `./count.sh`. It should print `2`.
@@ -53,59 +91,31 @@ commit. It uses a fictional author and has no remote.
    again. The result should be `3`.
 4. Press **⌘D** for **Değişiklikler** and select `tasks.txt`. You should see
    one added line. In the terminal, `git diff -- tasks.txt` shows the same change.
-5. Optional with Claude Code installed and signed in, press **⌘T**. Ask
+5. If you have Claude Code installed and signed in, press **⌘T**. Ask
    “Explain how count.sh counts tasks without changing any files.”
    This uses your Claude account and may consume usage.
 
 For a fresh copy, run the script again. Remove the demo project from the
 sidebar and delete its temporary folder in Finder when finished.
 
-## macOS kurulumu
+## Before using real projects
 
-macOS 26 veya üzeri, macOS 26 veya daha yeni bir SDK içeren tam Xcode, Git
-ve XcodeGen gerekir. Xcode’u ilk kez açıp araçların kurulumunu tamamlayın.
-Mac hedefini derlemek için iOS bileşenlerini kurmanız gerekmez.
+Terminal recording, sharing settings with a new account, live limit checks and
+phone access start off on a fresh install. Projects using the same account share
+browser data. Importing a cookie can give a Claude session access to a signed-in
+site. Review [data storage and deletion](PRIVACY.md) before importing anything.
 
-1. XcodeGen kurulu değilse `brew install xcodegen` çalıştırın.
-2. Depo kökünde `./setup.sh` çalıştırın. Betik Xcode projesini üretir ve
-   sabitlenmiş paketleri indirir.
-3. `open Kokpit.xcodeproj` komutuyla projeyi açın. **Kokpit** şemasını ve
-   **My Mac** hedefini seçip **⌘B** ile derleyin.
-4. Xcode **SwiftTermBuildInfoPlugin** için onay isterse derleme uyarısını açın.
-   [Eklentiyi ve kod üreticisini](#dependency-review) inceleyin. Sürüme
-   güveniyorsanız SwiftTerm eklentisini etkinleştirip tekrar derleyin.
-5. **⌘R** ile başlatın. **⌘O** ile bir proje klasörü açın. Kabuk için
-   **+** yanındaki oktan **Terminal** seçin. Claude Code kuruluysa
-   **⌘T** ile Claude oturumu açabilirsiniz.
+The **experimental iPhone companion** can send terminal commands to your Mac.
+It needs a separate build, Tailscale on the Mac with its CLI, and access to the
+same tailnet on the phone. Update both apps together for TLS compatibility.
+The Mac build does not require the iPhone framework.
 
-Mac testlerini standart Xcode doğrulamasıyla çalıştırmak için
-`./setup.sh --test` kullanın. Betik geçici bir test kullanıcısı klasörü ve
-çalışma alanı oluşturur. Uygulamayı normal başlatmak mevcut Kokpit verilerini
-kullanabilir. Kurulu sürümü değiştirmeden deneme yapmak için test komutunu
-ayrı bir kaynak kopyasında çalıştırın.
+## Community
 
-## İlk deneme
+[Contributing](CONTRIBUTING.md) · [Private security reports](SECURITY.md) · [macOS checks](.github/workflows/macos.yml) · [Preview notes](docs/releases/v0.1.0.md)
 
-Kaynak klasöründe `./Examples/create-demo.sh` çalıştırın. Betik geçici bir Git
-deposu oluşturur ve yolunu yazdırır. İlk commit için kurgu bir kimlik kullanır.
-Kendi projeniz ve Git ayarlarınız değişmez.
-
-1. Kokpit’te **⌘O** ve ardından **⇧⌘G** tuşlarına basın. Yazdırılan yolu yapıştırıp klasörü açın.
-2. **⌥⌘T** ile terminal açın. `./count.sh` komutu iki açık görev için `2` yazdırır.
-3. `printf '%s\n' '[ ] Write a test' >> tasks.txt` komutunu bir kez çalıştırın.
-   `./count.sh` artık `3` yazdırır.
-4. **⌘D** ile **Değişiklikler** panelini açıp `tasks.txt` dosyasını seçin.
-   Eklenen tek satırı terminalde `git diff -- tasks.txt` ile karşılaştırın.
-5. Claude Code kuruluysa ve giriş yaptıysanız **⌘T** ile bir oturum açıp
-   “Dosyaları değiştirmeden count.sh görevleri nasıl sayıyor, açıkla” diye
-   sorabilirsiniz. Bu isteğin hesabınızın limitinden düşebileceğini unutmayın.
-
-Bitince örneği kenar çubuğundan kaldırıp geçici klasörü Finder’dan silebilirsiniz.
-Her çalıştırmada yeni bir örnek oluşturulur.
-
-İlk önizleme Mac kaynak koduna odaklanıyor. iPhone desteği deneysel.
-Telefon bağlantısı için Mac’te Tailscale ve komut satırı aracı gerekir.
-TLS uyumluluğu için iki uygulamayı birlikte güncelleyin.
+For a bug report, include the commit, OS version and a minimal example.
+Leave out raw terminal output, cookies, pairing codes and account details.
 
 ## Dependency review
 
