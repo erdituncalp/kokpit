@@ -144,4 +144,4 @@ It generates `SwiftTermBuildInfo.swift` and `SwiftTermTerminfo.swift` at build t
 
 ## License
 
-[MIT](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES)
+[MIT](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES) · [Roadmap](ROADMAP.md) · [Code of conduct](CODE_OF_CONDUCT.md)

@@ -242,6 +242,19 @@ enum GitService {
 
     // MARK: Tur anlık görüntüleri
 
+    private static let sensitiveSnapshotNames = [
+        ".env", ".env.*", ".envrc", ".netrc", ".npmrc", ".pypirc", "*.pem", "*.key",
+        "*.p12", "*.pfx", "id_rsa*", "id_ed25519*", "credentials.json", "secrets.json"
+    ]
+
+    private static func excludesFromSnapshot(_ path: String) -> Bool {
+        path.split(separator: "/").contains { component in
+            sensitiveSnapshotNames.contains { pattern in
+                fnmatch(pattern, component.lowercased(), 0) == 0
+            }
+        }
+    }
+
     /// Çalışma kopyasının o anki halini (izlenmeyen dosyalar dahil, .gitignore'a uyarak) bir git ağacı olarak yazar ve
     /// kimliğini döner. Geçici bir dizin dosyası kullanır: çalışma kopyasına, gerçek dizine, dallara dokunmaz; yalnızca
     /// deponun nesne deposuna başıboş nesneler ekler (git bunları zamanla kendisi temizler).
@@ -255,7 +268,15 @@ enum GitService {
         try? FileManager.default.copyItem(at: real, to: temporary)
         defer { try? FileManager.default.removeItem(at: temporary) }
         let environment = ["GIT_INDEX_FILE": temporary.path(percentEncoded: false)]
-        guard await run(["add", "-A"], in: directory, environment: environment).ok else { return nil }
+        let excluded = sensitiveSnapshotNames.flatMap { pattern in
+            [":(top,glob,icase)**/\(pattern)", ":(top,glob,icase)**/\(pattern)/**"]
+        }
+        // Çalışma dosyasını okumadan kopyalanan dizindeki hassas kayıtları da çıkar.
+        guard await run(["rm", "--cached", "-qrf", "--ignore-unmatch", "--"] + excluded,
+                        in: directory, environment: environment).ok else { return nil }
+        let exclusions = excluded.map { $0.replacingOccurrences(of: ":(top,", with: ":(exclude,top,") }
+        guard await run(["add", "-A", "--", ":/"] + exclusions,
+                        in: directory, environment: environment).ok else { return nil }
         let tree = await run(["write-tree"], in: directory, environment: environment)
         let id = tree.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
         return tree.ok && !id.isEmpty ? id : nil
@@ -295,7 +316,7 @@ enum GitService {
     /// gelir, sonradan eklenen dosyalar silinir. `current` çağrıdan hemen önce alınmış anlık görüntüdür; yalnızca ikisi
     /// arasında farklı olan dosyalara dokunulur. Gerçek dizin ve dallar değişmez.
     static func restore(to tree: String, from current: String, in directory: String) async throws(GitFailure) {
-        let files = await changes(from: tree, to: current, in: directory)
+        let files = await changes(from: tree, to: current, in: directory).filter { !excludesFromSnapshot($0.path) }
         guard !files.isEmpty else { return }
         // Yol depo dışına çıkamaz.
         guard files.allSatisfy({ !$0.path.hasPrefix("/") && !$0.path.split(separator: "/").contains("..") }) else {

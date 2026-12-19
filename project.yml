@@ -51,6 +51,8 @@ targets:
       path: KokpitMobile/Info.plist
       properties:
         CFBundleDisplayName: Kokpit
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         NSCameraUsageDescription: Mac'teki Kokpit'in gösterdiği eşleştirme kodunu taramak için.
         NSLocalNetworkUsageDescription: Mac'teki Kokpit'e bağlanmak için.

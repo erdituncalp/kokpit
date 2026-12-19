@@ -7,10 +7,10 @@ set -euo pipefail
 COMMIT=6e39932dde8ba75d13a79281cb0792d78e74e79f
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-WORK="${TMPDIR:-/tmp}/kokpit-tailscalekit"
 command -v go >/dev/null || { echo "Go bulunamadı. https://go.dev/dl adresinden kur ve yeniden dene." >&2; exit 1; }
 
-rm -rf "$WORK"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/kokpit-tailscalekit.XXXXXXXX")"
+trap 'rm -rf -- "$WORK"' EXIT
 git clone --quiet https://github.com/tailscale/libtailscale.git "$WORK"
 git -C "$WORK" checkout --quiet "$COMMIT"
 # Anthropic anahtarı derleme araçlarının ortamına taşınmaz.

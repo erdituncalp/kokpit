@@ -1,0 +1,14 @@
+name: Feature request
+description: Suggest a change to Kokpit
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: What are you trying to do?
+      description: Describe the workflow and where you get stuck. Use fictional examples.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested behavior

@@ -327,6 +327,18 @@ enum CookieStore {
         return entries.count
     }
 
+    static func clearBrowserData(for account: Account, defaults: UserDefaults = .standard) async -> Bool {
+        guard !account.isDefault else { return false }
+        let store = BrowserController.dataStore(for: account)
+        let types = WKWebsiteDataStore.allWebsiteDataTypes()
+        await store.removeData(ofTypes: types, modifiedSince: .distantPast)
+        guard await store.dataRecords(ofTypes: types).isEmpty,
+              await store.httpCookieStore.allCookies().isEmpty else { return false }
+        defaults.removeObject(forKey: legacyKey(account))
+        defaults.removeObject(forKey: indexKey(account))
+        return true
+    }
+
     static func removeImported(for account: Account, in store: WKWebsiteDataStore? = nil, defaults: UserDefaults = .standard) async {
         let target = (store ?? BrowserController.dataStore(for: account)).httpCookieStore
         let legacy = legacySites(for: account, defaults: defaults)
