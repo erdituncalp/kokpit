@@ -352,6 +352,31 @@ final class RemoteServer {
             goToSleep(for: client)
         case .attach(let id, let session, let name, let data):
             attach(data, name: name, to: session ?? store.activeSession?.id, request: id, from: client)
+        case .changes(let projectID, let sessionID):
+            guard let directory = directory(of: projectID, session: sessionID) else {
+                send(.changes(project: projectID, session: sessionID, result: RemoteChanges()), to: client)
+                return
+            }
+            Task { [weak self, weak client] in
+                let result = await GitService.changes(in: directory)
+                guard let self, let client, !self.isStopped, self.clients[ObjectIdentifier(client)] === client else { return }
+                self.send(.changes(project: projectID, session: sessionID, result: Self.remote(result)), to: client)
+            }
+        case .fileDiff(let projectID, let sessionID, let path):
+            guard let directory = directory(of: projectID, session: sessionID) else { return }
+            Task { [weak self, weak client] in
+                // Yalnızca o an değişmiş görünen dosya: istek başka bir dosyanın içeriğini okutamaz.
+                let changes = await GitService.changes(in: directory)
+                guard let file = changes.files.first(where: { $0.path == path }) else { return }
+                let lines = await GitService.diff(of: file, in: directory)
+                guard let self, let client, !self.isStopped, self.clients[ObjectIdentifier(client)] === client else { return }
+                let (kept, truncated) = Self.limit(lines)
+                self.send(.fileDiff(project: projectID, path: path, lines: kept, truncated: truncated), to: client)
+            }
+        case .restartSession(let sessionID):
+            guard let project = store.project(containing: sessionID), let session = project.sessions.first(where: { $0.id == sessionID }),
+                  session.kind == .claude, store.isRunning(sessionID), store.status(of: sessionID) != .working else { return }
+            store.restart(sessionID)
         case .listMacs:
             Task { [weak self, weak client, peers] in
                 let macs = await peers()
@@ -359,6 +384,45 @@ final class RemoteServer {
                 self.send(.macs(macs), to: client)
             }
         }
+    }
+
+    // MARK: Değişiklikler
+
+    /// İstenen projenin ya da sekmenin (ayrı çalışma kopyası olabilir) klasörü; proje bilinmiyorsa `nil`.
+    private func directory(of projectID: UUID, session sessionID: UUID?) -> String? {
+        guard let project = store.projects.first(where: { $0.id == projectID }) else { return nil }
+        if let sessionID, let session = project.sessions.first(where: { $0.id == sessionID }) {
+            return store.directory(of: session, in: project)
+        }
+        return project.path
+    }
+
+    static func remote(_ set: ChangeSet) -> RemoteChanges {
+        RemoteChanges(isRepository: set.isRepository, branch: set.branch, files: set.files.map {
+            RemoteChange(path: $0.path, status: $0.status, oldPath: $0.oldPath, added: $0.added, removed: $0.removed)
+        })
+    }
+
+    /// Diff iletisi soketin sınırına sığsın diye kısaltılır: satır ve toplam boyut sınırı.
+    static let diffByteLimit = 2 * 1024 * 1024
+
+    static func limit(_ lines: [DiffLine]) -> ([RemoteDiffLine], Bool) {
+        var result: [RemoteDiffLine] = []
+        var bytes = 0
+        for line in lines {
+            let text = line.text.count > 4000 ? String(line.text.prefix(4000)) + "…" : line.text
+            bytes += text.utf8.count + 24
+            guard bytes <= diffByteLimit else { return (result, true) }
+            let kind: RemoteDiffLine.Kind = switch line.kind {
+            case .header: .header
+            case .hunk: .hunk
+            case .added: .added
+            case .removed: .removed
+            case .context: .context
+            }
+            result.append(RemoteDiffLine(kind: kind, text: text))
+        }
+        return (result, false)
     }
 
     // MARK: Paylaşılan dosyalar
@@ -552,6 +616,7 @@ final class RemoteServer {
                 remote.suggestion = store.suggestions[session.id]
                 remote.isRunning = store.isRunning(session.id)
                 remote.acceptsCommands = store.canSendCommand(to: session.id)
+                if session.kind == .claude, session.worktreePath == nil { remote.conversationID = store.conversationID(of: session) }
                 return remote
             })
         }

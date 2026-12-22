@@ -36,6 +36,8 @@ final class WorkspaceStore {
     }
     /// Uzak projelerde seçili sekme; Mac'teki seçimi değiştirmez.
     var remoteSessionSelection: [RemoteProjectLink.ID: UUID] = [:]
+    /// Değişiklikler paneli açık uzak projeler.
+    var remoteChangesShown: Set<RemoteProjectLink.ID> = []
     /// Kenar çubuğunda sekmeleri gizlenen uzak projeler.
     var collapsedRemotes: Set<RemoteProjectLink.ID> = []
     /// Yerel proje görünümünün önünde başka bir şey (genel bakış ya da uzak proje) var mı.
@@ -493,13 +495,60 @@ final class WorkspaceStore {
     func refreshRemoteProjects(host: String, projects: [RemoteProject]) {
         var changed = false
         for index in state.remoteProjects.indices where state.remoteProjects[index].host == host {
-            guard let project = projects.first(where: { $0.id == state.remoteProjects[index].projectID }),
-                  project.name != state.remoteProjects[index].name || project.path != state.remoteProjects[index].path else { continue }
+            guard let project = projects.first(where: { $0.id == state.remoteProjects[index].projectID }) else { continue }
+            let conversations = project.sessions.filter { $0.isRunning && $0.isClaude }.compactMap(\.conversationID)
+            let current = state.remoteProjects[index]
+            guard project.name != current.name || project.path != current.path || conversations != (current.conversations ?? []) else { continue }
             state.remoteProjects[index].name = project.name
             state.remoteProjects[index].path = project.path
+            state.remoteProjects[index].conversations = conversations
             changed = true
         }
         if changed { save() }
+    }
+
+    /// Bağlantı yokken uzak projeye bu Mac'teki kopyadan devam eder: aynı klasör yerel proje olarak açılır ve o Mac'te
+    /// açık olan Claude konuşmaları burada sürdürülür. Klasör bu Mac'te yoksa `nil`.
+    @discardableResult
+    func continueLocally(_ linkID: RemoteProjectLink.ID) -> Project.ID? {
+        guard let index = state.remoteProjects.firstIndex(where: { $0.id == linkID }) else { return nil }
+        let link = state.remoteProjects[index]
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: link.path, isDirectory: &isDirectory), isDirectory.boolValue else { return nil }
+        let projectID = addProject(at: URL(filePath: link.path))
+        state.remoteProjects[index].localProjectID = projectID
+        let conversations = link.conversations ?? []
+        if conversations.isEmpty {
+            addSession(.claude, to: projectID)
+        } else {
+            for conversation in conversations { addSession(.claude, to: projectID, conversationID: conversation) }
+        }
+        selectProject(projectID)
+        save()
+        return projectID
+    }
+
+    /// Bu Mac'te sürdürülen yerel sekmeler kapanır; konuşmalar o Mac'te sürer. Kapatılan Claude sekmelerinin konuşmaları döner.
+    @discardableResult
+    func returnToRemote(_ linkID: RemoteProjectLink.ID) -> [String] {
+        guard let index = state.remoteProjects.firstIndex(where: { $0.id == linkID }) else { return [] }
+        var conversations: [String] = []
+        if let localID = state.remoteProjects[index].localProjectID, let project = state.projects.first(where: { $0.id == localID }) {
+            for session in project.sessions {
+                if session.kind == .claude { conversations.append(conversationID(of: session)) }
+                closeSession(session.id)
+            }
+        }
+        state.remoteProjects[index].localProjectID = nil
+        selectedRemoteID = linkID
+        save()
+        return conversations
+    }
+
+    /// Bu Mac'te devam edilen yerel projede hâlâ çalışan sekme var mı.
+    func hasLocalContinuation(_ link: RemoteProjectLink) -> Bool {
+        guard let localID = link.localProjectID, let project = state.projects.first(where: { $0.id == localID }) else { return false }
+        return project.sessions.contains { isRunning($0.id) }
     }
 
     /// Eşleştirmesi kaldırılan Mac'in projeleri kenar çubuğundan çıkar.

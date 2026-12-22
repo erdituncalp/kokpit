@@ -289,6 +289,8 @@ final class RemoteClient {
             finishAttach(id, error.map(AttachmentSender.Outcome.rejected) ?? .sent)
         case .macs(let macs):
             nearby = macs
+        case .changes, .fileDiff:
+            break
         }
     }
 
