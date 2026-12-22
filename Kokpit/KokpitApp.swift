@@ -25,7 +25,7 @@ struct KokpitApp: App {
 
     var body: some Scene {
         Window("Kokpit", id: "main") {
-            ContentView(store: store, browsers: services.browsers, usage: services.usage, turns: services.turns, sleep: services.sleep)
+            ContentView(store: store, browsers: services.browsers, usage: services.usage, turns: services.turns, sleep: services.sleep, macs: services.macs)
                 .environment(\.locale, Locale(identifier: "tr"))
                 .frame(minWidth: 760, minHeight: 440)
                 .modifier(HelpLauncher())
@@ -119,6 +119,7 @@ struct KokpitApp: App {
                 Tab("İstemler", image: "kp-prompts", value: SettingsTab.prompts.rawValue) { PromptsSettingsView(store: store) }
                 Tab("Tarayıcı", image: "kp-browser", value: SettingsTab.browser.rawValue) { BrowserSettingsView(store: store) }
                 Tab("Telefon", image: "kp-phone", value: SettingsTab.phone.rawValue) { RemoteSettingsView(store: store, remote: services.remote) }
+                Tab("Uzak Mac'ler", systemImage: "desktopcomputer", value: SettingsTab.macs.rawValue) { RemoteMacsSettingsView(store: store, macs: services.macs) }
             }
             .tint(Surface.accent)
             .preferredColorScheme(colorScheme)

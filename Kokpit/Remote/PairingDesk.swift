@@ -186,7 +186,7 @@ final class PairingDesk {
     static func ask(device: String, answer: @escaping @MainActor (Bool) -> Void) -> (() -> Void) {
         let alert = NSAlert()
         alert.messageText = "“\(device)” bu Mac’e bağlanmak istiyor"
-        alert.informativeText = "İzin verirsen bu telefon Mac’teki sekmeleri görebilir ve terminalde komut çalıştırabilir. İsteği sen göndermediysen reddet."
+        alert.informativeText = "İzin verirsen bu cihaz Mac’teki sekmeleri görebilir ve terminalde komut çalıştırabilir. İsteği sen göndermediysen reddet."
         alert.addButton(withTitle: "İzin Ver")
         alert.addButton(withTitle: "Reddet")
         alert.buttons.last?.keyEquivalent = "\u{1b}"

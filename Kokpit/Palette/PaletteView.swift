@@ -287,7 +287,7 @@ struct PaletteView: View {
     }
 
     private var promptItems: [PaletteItem] {
-        guard store.activeSession != nil, !store.showsOverview else { return [] }
+        guard store.activeSession != nil, !store.coversProject else { return [] }
         return store.prompts.map {
             PaletteItem(id: "p-\($0.id)", group: .prompts, title: $0.title, subtitle: $0.text, hint: "etkin sekmeye yazar", action: .insertPrompt($0.text))
         }

@@ -246,5 +246,5 @@ struct BrowserImportBanner: View {
 }
 
 enum SettingsTab: String {
-    case general, accounts, prompts, browser, phone
+    case general, accounts, prompts, browser, phone, macs
 }

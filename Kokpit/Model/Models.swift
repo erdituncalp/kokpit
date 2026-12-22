@@ -229,6 +229,9 @@ struct Preferences: Codable, Equatable, Sendable {
     /// Tailscale ağındaki telefonlar QR kod olmadan eşleştirme isteyebilsin mi; her istek Mac'te onaylanır. Varsayılan
     /// kapalı: açıkken ağdaki herkes bu Mac'e onay penceresi açtırabilir.
     var pairingRequests = false
+    /// Başka bir Mac'teki Kokpit'e bağlanıp oradaki projeleri bu pencerede açabilsin mi (Ayarlar › Uzak Mac'ler).
+    /// Varsayılan kapalı: kapalıyken hiçbir Mac'e bağlanılmaz.
+    var remoteMacs = false
     /// Görünümü hiç seçilmemiş Claude sekmelerinin açıldığı görünüm.
     var claudeView = SessionViewMode.terminal
     /// Claude sekmeleri, Claude Code'un sonraki istem önerisi açık olarak başlatılsın mı. Açıkken Claude Code her turdan
@@ -268,6 +271,7 @@ extension Preferences {
             editor: try container.decodeIfPresent(Editor.self, forKey: .editor) ?? defaults.editor,
             remoteAccess: try container.decodeIfPresent(Bool.self, forKey: .remoteAccess) ?? defaults.remoteAccess,
             pairingRequests: try container.decodeIfPresent(Bool.self, forKey: .pairingRequests) ?? defaults.pairingRequests,
+            remoteMacs: try container.decodeIfPresent(Bool.self, forKey: .remoteMacs) ?? defaults.remoteMacs,
             claudeView: try container.decodeIfPresent(SessionViewMode.self, forKey: .claudeView) ?? defaults.claudeView,
             promptSuggestions: try container.decodeIfPresent(Bool.self, forKey: .promptSuggestions) ?? defaults.promptSuggestions,
             claudeRunsPageScripts: try container.decodeIfPresent(Bool.self, forKey: .claudeRunsPageScripts) ?? defaults.claudeRunsPageScripts,
@@ -284,6 +288,19 @@ struct WorkspaceState: Codable, Equatable, Sendable {
     var accounts: [Account] = []
     var prompts: [SavedPrompt] = []
     var preferences = Preferences()
+    /// Kenar çubuğuna eklenen, başka bir Mac'te çalışan projeler.
+    var remoteProjects: [RemoteProjectLink] = []
+}
+
+/// Başka bir Mac'teki Kokpit projesine bağlantı. Proje orada çalışır; bu Mac yalnızca sekmelerini gösterir ve yönetir.
+struct RemoteProjectLink: Identifiable, Codable, Hashable, Sendable {
+    /// Projenin bulunduğu Mac'in Tailscale adresi.
+    var host: String
+    /// Projenin o Mac'teki kimliği.
+    var projectID: UUID
+    var name: String
+    var path: String
+    var id: String { "\(host)/\(projectID.uuidString)" }
 }
 
 struct SavedPrompt: Identifiable, Codable, Hashable, Sendable {
@@ -301,5 +318,6 @@ extension WorkspaceState {
         accounts = try container.decodeIfPresent([Account].self, forKey: .accounts) ?? []
         prompts = try container.decodeIfPresent([SavedPrompt].self, forKey: .prompts) ?? []
         preferences = try container.decodeIfPresent(Preferences.self, forKey: .preferences) ?? Preferences()
+        remoteProjects = try container.decodeIfPresent([RemoteProjectLink].self, forKey: .remoteProjects) ?? []
     }
 }

@@ -7,29 +7,34 @@ struct ContentView: View {
     let usage: UsageMonitor
     let turns: TurnLog
     let sleep: SleepLock
+    let macs: RemoteMacs
 
     var body: some View {
         NavigationSplitView {
-            SidebarView(store: store, usage: usage)
+            SidebarView(store: store, usage: usage, macs: macs)
                 .navigationSplitViewColumnWidth(min: 216, ideal: 254, max: 360)
         } detail: {
             ZStack {
                 // Proje görünümü Genel bakış açıkken de ağaçta kalır; yoksa terminallerin süreçleri sonlanırdı.
                 if let project = store.selectedProject {
                     ProjectView(store: store, browsers: browsers, usage: usage, turns: turns, project: project)
-                        .opacity(store.showsOverview ? 0 : 1)
-                        .allowsHitTesting(!store.showsOverview)
-                        .accessibilityHidden(store.showsOverview)
-                } else if !store.showsOverview {
+                        .opacity(store.coversProject ? 0 : 1)
+                        .allowsHitTesting(!store.coversProject)
+                        .accessibilityHidden(store.coversProject)
+                } else if !store.coversProject {
                     LaunchView(store: store, project: nil)
                 }
                 if store.showsOverview {
                     OverviewView(store: store, usage: usage)
                         .background { Surface.panel.ignoresSafeArea() }
                 }
+                if let link = store.selectedRemote {
+                    RemoteProjectView(store: store, macs: macs, link: link)
+                }
             }
-            .navigationTitle(store.showsOverview ? "Genel bakış" : store.selectedProject?.name ?? "Kokpit")
-            .navigationSubtitle(store.showsOverview ? "" : store.selectedProject?.path.abbreviatingHome ?? "")
+            .navigationTitle(store.showsOverview ? "Genel bakış" : store.selectedRemote?.name ?? store.selectedProject?.name ?? "Kokpit")
+            .navigationSubtitle(store.showsOverview ? "" : store.selectedRemote.map { macs.name(of: $0.host) }
+                                ?? store.selectedProject?.path.abbreviatingHome ?? "")
             // Uyku kilidi projeden bağımsızdır; Genel bakışta ve proje seçili değilken de görünür.
             .toolbar {
                 ToolbarItem(placement: .primaryAction) { SleepLockButton(lock: sleep) }
@@ -341,7 +346,7 @@ private struct ProjectView: View {
         // Terminal zemini başlık çubuğunun ve kenar çubuğunun altına kadar uzanır; denetimler onun üstünde yüzer.
         .background { Surface.terminal.ignoresSafeArea() }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { availableHeight = $0 }
-        .toolbarBackgroundVisibility(store.showsOverview ? .automatic : .hidden, for: .windowToolbar)
+        .toolbarBackgroundVisibility(store.coversProject ? .automatic : .hidden, for: .windowToolbar)
         // Model ve token sayıları sekme seçilince ve Claude her tur bitirdiğinde yeniden okunur.
         .task(id: store.activeSession.map { "\($0.id)|\(store.status(of: $0.id))" }) {
             guard let session = store.activeSession, session.kind == .claude else { return }
@@ -352,7 +357,7 @@ private struct ProjectView: View {
         .onChange(of: store.splitSession?.id, initial: true) { _, id in
             if let id { store.ensureStarted(id) }
         }
-        .toolbar(removing: store.showsOverview ? nil : .title)
+        .toolbar(removing: store.coversProject ? nil : .title)
         .task(id: activeDirectory) { await branch.watch(activeDirectory) }
         // Claude limit hatasıyla durduysa ölçümü beklemeden görülür: etkin sekmenin kaydının sonuna birkaç saniyede bir bakılır.
         .task(id: "\(store.activeSession?.id.uuidString ?? "")|\(store.preferences.suggestSwitch)") {
@@ -399,7 +404,7 @@ private struct ProjectView: View {
             Text(branch.failure ?? "")
         }
         .toolbar {
-            if !store.showsOverview {
+            if !store.coversProject {
                 // Başlık elle çizilir ki dal göstergesi adın solunda değil sağında dursun.
                 ToolbarItem(placement: .navigation) {
                     VStack(alignment: .leading, spacing: 0) {
@@ -520,7 +525,7 @@ private struct ProjectView: View {
                         initialPrompt: store.initialPrompts[live.session.id],
                         onFileLink: { $0.open(with: store.preferences.editor) },
                         // Palet ya da Genel bakış açıkken terminal klavye odağını almaz; kapanınca geri alır.
-                        isActive: isActive && !store.isPaletteOpen && !store.showsOverview && store.view(of: live.session) == .terminal,
+                        isActive: isActive && !store.isPaletteOpen && !store.coversProject && store.view(of: live.session) == .terminal,
                         isVisible: (isActive || isSplit) && store.view(of: live.session) == .terminal,
                         focusToken: store.focusToken,
                         pendingInput: store.inputRequests[live.session.id],
