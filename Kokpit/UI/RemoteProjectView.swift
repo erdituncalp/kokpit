@@ -285,6 +285,7 @@ final class RemoteTerminalView: TerminalView, TerminalViewDelegate {
     override init(frame: CGRect) {
         super.init(frame: frame)
         terminalDelegate = self
+        registerForDraggedTypes(KokpitTerminalView.dropTypes)
     }
 
     @available(*, unavailable)
@@ -316,7 +317,15 @@ final class RemoteTerminalView: TerminalView, TerminalViewDelegate {
 
     // MARK: TerminalViewDelegate
 
-    func send(source: TerminalView, data: ArraySlice<UInt8>) { onInput?(Data(data)) }
+    func send(source: TerminalView, data: ArraySlice<UInt8>) {
+        // Claude Code panodaki görüntüyü ⌃V ile alır, ama sekme o Mac'te çalıştığı için oranın panosunu okurdu.
+        // Buradaki panoda dosya ya da görüntü varsa önce o Mac'e gönderilir.
+        if Array(data) == [0x16], let uploads = Self.uploads(from: .general) {
+            upload(uploads)
+            return
+        }
+        onInput?(Data(data))
+    }
     func sizeChanged(source: TerminalView, newCols: Int, newRows: Int) {
         size = (newCols, newRows)
         onSize?(newCols, newRows)
@@ -335,6 +344,121 @@ final class RemoteTerminalView: TerminalView, TerminalViewDelegate {
     }
     func iTermContent(source: TerminalView, content: ArraySlice<UInt8>) {}
     func rangeChanged(source: TerminalView, startY: Int, endY: Int) {}
+
+    // MARK: Dosya gönderme
+
+    /// Sekme o Mac'te çalışır; buradaki dosyanın yolu orada anlamsızdır. Yapıştırılan ya da bırakılan dosyalar ve
+    /// görüntüler o Mac'e gönderilir, orada kaydedilip yolları istem satırına yazılır.
+    override func paste(_ sender: Any) {
+        guard let uploads = Self.uploads(from: .general) else {
+            super.paste(sender)
+            return
+        }
+        upload(uploads)
+    }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        sender.draggingPasteboard.availableType(from: KokpitTerminalView.dropTypes) != nil ? .copy : []
+    }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        draggingEntered(sender)
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        let pasteboard = sender.draggingPasteboard
+        window?.makeFirstResponder(self)
+        if let promises = pasteboard.readObjects(forClasses: [NSFilePromiseReceiver.self]) as? [NSFilePromiseReceiver], !promises.isEmpty,
+           pasteboard.availableType(from: [.fileURL]) == nil {
+            receive(promises)
+            return true
+        }
+        guard let uploads = Self.uploads(from: pasteboard, prefersText: false) else { return false }
+        upload(uploads)
+        return true
+    }
+
+    /// Panodaki dosyalar ya da görüntü; yalnızca yazı varsa (`prefersText` iken yazı da varsa) `nil`, yazı olarak yapıştırılır.
+    /// Finder dosyayla birlikte adını da yazı olarak koyar; bu yüzden önce dosyalara bakılır.
+    private static func uploads(from pasteboard: NSPasteboard, prefersText: Bool = true) -> RemoteUpload.Batch? {
+        if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL], !urls.isEmpty {
+            return RemoteUpload.read(urls)
+        }
+        if prefersText, pasteboard.availableType(from: [.string]) != nil { return nil }
+        guard pasteboard.availableType(from: [.png, .tiff]) != nil, let data = NSImage(pasteboard: pasteboard)?.pngData else { return nil }
+        return RemoteUpload.Batch(items: [.init(name: "gorsel.png", data: data)], skipped: [])
+    }
+
+    /// Söz verilen dosyalar (ekran görüntüsü önizlemesi, Fotoğraflar) önce buraya yazılır, sonra gönderilir.
+    private func receive(_ promises: [NSFilePromiseReceiver]) {
+        let destination = KokpitTerminalView.dropDirectory.appending(path: UUID().uuidString)
+        try? FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
+        let queue = OperationQueue()
+        let group = DispatchGroup()
+        let lock = NSLock()
+        nonisolated(unsafe) var received: [URL] = []
+        for promise in promises {
+            group.enter()
+            promise.receivePromisedFiles(atDestination: destination, options: [:], operationQueue: queue) { url, error in
+                if error == nil { lock.withLock { received.append(url) } }
+                group.leave()
+            }
+        }
+        group.notify(queue: .main) { [weak self] in
+            let urls = lock.withLock { received.sorted { $0.lastPathComponent < $1.lastPathComponent } }
+            MainActor.assumeIsolated { self?.upload(RemoteUpload.read(urls)) }
+        }
+    }
+
+    /// Dosyalar sırayla gönderilir ki yolları istem satırına bırakılış sırasıyla yazılsın; sorun olursa toplu söylenir.
+    private func upload(_ batch: RemoteUpload.Batch) {
+        guard let connection else { return }
+        let session = sessionID
+        var problems = batch.skipped.map(RemoteUpload.skippedText)
+        Task { @MainActor [weak self, weak connection] in
+            for item in batch.items {
+                guard let connection else { break }
+                if let error = await connection.attach(item.data, name: item.name, to: session) { problems.append(error) }
+            }
+            guard let self, !problems.isEmpty else { return }
+            let alert = NSAlert()
+            alert.messageText = "Dosya gönderilemedi"
+            alert.informativeText = problems.joined(separator: "\n")
+            if let window = self.window { alert.beginSheetModal(for: window, completionHandler: nil) } else { alert.runModal() }
+        }
+    }
+}
+
+/// Uzak sekmeye gönderilecek dosyalar.
+enum RemoteUpload {
+    struct Item: Equatable {
+        var name: String
+        var data: Data
+    }
+
+    struct Batch: Equatable {
+        var items: [Item]
+        /// Gönderilemeyecek dosyaların adları: klasör, sınırdan büyük ya da okunamayan.
+        var skipped: [String]
+    }
+
+    nonisolated static func skippedText(_ name: String) -> String {
+        "\(name) gönderilemedi: klasörler gönderilmez, dosya en fazla \(RemoteProtocol.attachmentLimit / 1_048_576) MB olabilir."
+    }
+
+    nonisolated static func read(_ urls: [URL]) -> Batch {
+        var batch = Batch(items: [], skipped: [])
+        for url in urls where url.isFileURL {
+            let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
+            guard values?.isRegularFile == true, let size = values?.fileSize, size > 0, size <= RemoteProtocol.attachmentLimit,
+                  let data = try? Data(contentsOf: url) else {
+                batch.skipped.append(url.lastPathComponent)
+                continue
+            }
+            batch.items.append(Item(name: url.lastPathComponent, data: data))
+        }
+        return batch
+    }
 }
 
 /// Uzak projenin değişiklikleri: liste ve diff o Mac'te hesaplanır, burada salt okunur gösterilir.

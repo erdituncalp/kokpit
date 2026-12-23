@@ -39,6 +39,7 @@ final class RemoteMacConnection {
     @ObservationIgnored private var fits: [UUID: (cols: Int, rows: Int)] = [:]
     @ObservationIgnored private var changeWaiters: [String: [CheckedContinuation<RemoteChanges?, Never>]] = [:]
     @ObservationIgnored private var diffWaiters: [String: [CheckedContinuation<(lines: [RemoteDiffLine], truncated: Bool)?, Never>]] = [:]
+    @ObservationIgnored private var attachWaiters: [UUID: CheckedContinuation<String?, Never>] = [:]
 
     init(pairing: RemoteMacs.Saved) {
         self.pairing = pairing
@@ -109,6 +110,7 @@ final class RemoteMacConnection {
     private func failWaiters() {
         for key in Array(changeWaiters.keys) { finishChanges(key, nil) }
         for key in Array(diffWaiters.keys) { finishDiff(key, nil) }
+        for id in Array(attachWaiters.keys) { finishAttach(id, "Bağlantı koptu; dosya gönderilemedi.") }
     }
 
     private func lost(_ reason: String) {
@@ -170,7 +172,9 @@ final class RemoteMacConnection {
             finishChanges(Self.key(project, session), result)
         case .fileDiff(let project, let path, let lines, let truncated):
             finishDiff("\(project.uuidString)|\(path)", (lines, truncated))
-        case .notice, .transcript, .chat, .sleeping, .attached, .macs:
+        case .attached(let id, let error):
+            finishAttach(id, error)
+        case .notice, .transcript, .chat, .sleeping, .macs:
             break
         }
     }
@@ -248,6 +252,34 @@ final class RemoteMacConnection {
 
     private func finishDiff(_ key: String, _ result: (lines: [RemoteDiffLine], truncated: Bool)?) {
         diffWaiters.removeValue(forKey: key)?.forEach { $0.resume(returning: result) }
+    }
+
+    // MARK: Dosyalar
+
+    /// Dosyayı o Mac'e gönderir; Mac kaydedip yolunu sekmenin istem satırına yazar (telefondan paylaşmadaki gibi).
+    /// Gönderildiyse `nil`, gönderilemediyse nedeni.
+    func attach(_ data: Data, name: String, to session: UUID) async -> String? {
+        guard !data.isEmpty, data.count <= RemoteProtocol.attachmentLimit else {
+            return "\(name) gönderilemedi: en fazla \(RemoteProtocol.attachmentLimit / 1_048_576) MB olabilir."
+        }
+        guard phase == .connected else { return "\(name) gönderilemedi: \(self.name) bağlı değil." }
+        let id = UUID()
+        return await withCheckedContinuation { continuation in
+            attachWaiters[id] = continuation
+            guard send(.attach(id: id, session: session, name: name, data: data)) else {
+                finishAttach(id, "\(name) gönderilemedi: \(self.name) bağlı değil.")
+                return
+            }
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(40))
+                guard let self else { return }
+                self.finishAttach(id, "\(name) gönderilemedi: \(self.name) yanıt vermedi.")
+            }
+        }
+    }
+
+    private func finishAttach(_ id: UUID, _ error: String?) {
+        attachWaiters.removeValue(forKey: id)?.resume(returning: error)
     }
 
     @discardableResult

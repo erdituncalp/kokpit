@@ -261,6 +261,7 @@ enum HelpContent {
                 .init(title: "Projeler ve sekmeler", items: [
                     "Kenar çubuğundaki **+** menüsünde eşleşmiş Mac'ler listelenir; o Mac'in projelerinden istediklerini işaretle. Yalnızca seçtiğin projeler listede durur ve Mac'in adıyla görünür.",
                     "Uzak projenin sekme çubuğundaki **+** o Mac'te yeni Claude ya da terminal sekmesi açar, **×** sekmeyi orada kapatır. Bir sekmeyi izlerken o Mac'teki terminal bu pencerenin boyutuna uyar.",
+                    "Uzak sekmeye bırakılan ya da yapıştırılan (⌘V, Claude'da ⌃V) dosyalar ve görüntüler o Mac'e gönderilir; orada kaydedilip yolları istem satırına yazılır. Dosya başına sınır 5 MB, klasörler gönderilmez.",
                     "Değişiklikler düğmesi o Mac'teki çalışma kopyasının değişikliklerini ve diff'ini gösterir; salt okunurdur, commit o Mac'te yapılır.",
                     "Listeden kaldırmak yalnızca bu Mac'teki kısayolu siler; o Mac'teki proje ve sekmeleri çalışmayı sürdürür.",
                 ]),
