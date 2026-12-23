@@ -4441,6 +4441,22 @@ struct ReplayBufferTests {
         ReplayBuffer.track(Data("\u{1B}[4h\u{1B}[?1006".utf8), into: &modes)
         #expect(modes.isEmpty)
     }
+
+    @Test func alternatifEkranAnlikIzlenir() {
+        var buffer = ReplayBuffer(limit: 64)
+        #expect(!buffer.isAlternateScreen)
+        buffer.append(Data("$ vim\n\u{1B}[?1049h".utf8))
+        #expect(buffer.isAlternateScreen)
+        // Tampon kırpılsa da şimdiki durum kalır.
+        for index in 0..<20 { buffer.append(Data("\u{1B}[H kare \(index)\n".utf8)) }
+        #expect(buffer.isAlternateScreen)
+        buffer.append(Data("\u{1B}[?1049l$ ".utf8))
+        #expect(!buffer.isAlternateScreen)
+        buffer.append(Data("\u{1B}[?47h".utf8))
+        #expect(buffer.isAlternateScreen)
+        buffer.append(Data("\u{1B}c".utf8))
+        #expect(!buffer.isAlternateScreen)
+    }
 }
 
 @Suite("Bekleyen soru")

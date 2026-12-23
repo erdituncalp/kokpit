@@ -247,6 +247,42 @@ final class KokpitTerminalView: LocalProcessTerminalView {
         return isLocal ? url : nil
     }
 
+    /// Yeniden çizim isteği sürüyor; arka arkaya gelen istekler tek bir çizime düşer.
+    private var repaintPending = false
+    private var lastRepaint = ContinuousClock.now - .seconds(10)
+
+    /// Sonradan bağlanan izleyici (telefon, başka Mac) yalnızca son çıktıyı alır. Tam ekran programlar (Claude Code'un tam
+    /// ekran görünümü, vim) yalnızca değişen yerleri çizdiği için bu çıktı ekranın çoğunu taşımaz ve izleyici boş ekran görür.
+    /// Programın ekranı baştan çizmesi için terminal bir satır kısaltılıp hemen `size()` boyutuna döner; iki boyut
+    /// değişikliğini gören program her şeyi yeniden çizer.
+    func repaintForViewer(size: @escaping @MainActor () -> (cols: Int, rows: Int)?) {
+        guard !repaintPending, ContinuousClock.now - lastRepaint > .seconds(1), let process, process.running else { return }
+        let fd = process.childfd
+        var current = winsize()
+        guard fd >= 0, ioctl(fd, TIOCGWINSZ, &current) == 0, current.ws_row > 2 else { return }
+        repaintPending = true
+        lastRepaint = .now
+        var smaller = current
+        smaller.ws_row -= 1
+        _ = ioctl(fd, TIOCSWINSZ, &smaller)
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(150)) { [weak self] in
+            guard let self else { return }
+            repaintPending = false
+            guard let process = self.process, process.running, process.childfd >= 0 else { return }
+            // Arada pencere ya da izleyicinin boyutu değişmiş olabilir: terminalin şimdiki boyutuna dönülür.
+            var restored = winsize()
+            _ = ioctl(process.childfd, TIOCGWINSZ, &restored)
+            if let size = size(), size.cols > 0, size.rows > 0 {
+                restored.ws_row = UInt16(clamping: size.rows)
+                restored.ws_col = UInt16(clamping: size.cols)
+            } else {
+                restored.ws_row = current.ws_row
+                restored.ws_col = current.ws_col
+            }
+            _ = ioctl(process.childfd, TIOCSWINSZ, &restored)
+        }
+    }
+
     override func requestOpenLink(source: TerminalView, request: TerminalLinkRequest) {
         if let onLocalLink, let url = Self.localURL(from: request.link) {
             onLocalLink(url)

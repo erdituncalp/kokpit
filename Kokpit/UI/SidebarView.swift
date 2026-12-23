@@ -158,7 +158,9 @@ struct SidebarView: View {
     @ViewBuilder
     private func remoteProject(_ link: RemoteProjectLink) -> some View {
         let connection = macs.connection(for: link.host)
-        let project = connection?.isConnected == true ? connection?.snapshot.projects.first { $0.id == link.projectID } : nil
+        // Bağlantı yeniden kurulurken son bilinen sekmeler kalır; uzak proje ekranı da son halini gösterir.
+        let isAvailable = connection?.isConnected == true || connection?.isReconnecting == true
+        let project = isAvailable ? connection?.snapshot.projects.first { $0.id == link.projectID } : nil
         let sessions = project?.sessions.filter(\.isRunning) ?? []
         if sessions.isEmpty {
             remoteRow(link, connection: connection, sessions: sessions)
@@ -166,10 +168,16 @@ struct SidebarView: View {
             DisclosureGroup(isExpanded: Binding { !store.collapsedRemotes.contains(link.id) } set: { expanded in
                 if expanded { store.collapsedRemotes.remove(link.id) } else { store.collapsedRemotes.insert(link.id) }
             }) {
+                // Yerel sekme satırlarıyla aynı düzen: solda sekme türü, sağda durum. Durum simgesi solda olsaydı boşta
+                // (simgesiz) sekmenin adı sola kayardı.
                 ForEach(sessions) { session in
-                    Label {
-                        Text(session.title.isEmpty ? (session.isClaude ? "Claude" : "Terminal") : session.title).lineLimit(1)
-                    } icon: {
+                    HStack {
+                        Label {
+                            Text(session.title.isEmpty ? (session.isClaude ? "Claude" : "Terminal") : session.title).lineLimit(1)
+                        } icon: {
+                            Glyph((session.isClaude ? Session.Kind.claude : .shell).glyph, 15).foregroundStyle(.secondary)
+                        }
+                        Spacer()
                         StatusIcon(status: session.sessionStatus)
                     }
                     .tag(Item.remoteSession(link.id, session.id))

@@ -209,6 +209,12 @@ final class RemoteServer {
     private func sendReplay(of session: UUID, to client: Client) {
         let size = TerminalPane.sizes[session]
         send(.output(session: session, data: buffers[session]?.replay ?? Data(), reset: true, cols: size?.cols ?? 0, rows: size?.rows ?? 0), to: client)
+        // Saklanan çıktı tam ekran programın ekranını taşımayabilir; program ekranı baştan çizer, izleyici boş ekran görmez.
+        // Düz kabukta gerek yok: satırlar zaten saklanan çıktıda. Claude sekmesi her durumda yeniden çizilir; satır içi
+        // görünümü de saklanan çıktının ortasından başlayınca yarım kalabilir.
+        let isClaude = store.project(containing: session)?.sessions.first { $0.id == session }?.kind == .claude
+        guard isClaude || buffers[session]?.isAlternateScreen == true else { return }
+        TerminalPane.views[session]?.repaintForViewer { TerminalPane.sizes[session] }
     }
 
     private func updateCount() {
