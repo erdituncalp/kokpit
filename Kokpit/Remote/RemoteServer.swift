@@ -50,6 +50,8 @@ final class RemoteServer {
     @ObservationIgnored private var fitOrder = 0
     @ObservationIgnored private var activity: (any NSObjectProtocol)?
     @ObservationIgnored private let macName = Host.current().localizedName ?? "Mac"
+    /// Mac'in Tailscale adı; değişince bağlı telefonlara yeni durum gider.
+    var tailnetName: String?
     /// Ağdaki diğer Mac'ler; testlerde sahtesi verilir.
     @ObservationIgnored var peers: @Sendable () async -> [RemotePeer] = { await RemoteNetwork.macPeers() }
     static let departureGrace = Duration.seconds(8)
@@ -620,7 +622,7 @@ final class RemoteServer {
                 return remote
             })
         }
-        return RemoteSnapshot(macName: macName, power: sleepLock.map { RemotePower(keepAwake: $0.isOn, isChanging: $0.isChanging) },
+        return RemoteSnapshot(macName: macName, tailnetName: tailnetName, power: sleepLock.map { RemotePower(keepAwake: $0.isOn, isChanging: $0.isChanging) },
                               projects: projects, accounts: accounts,
                               selectedProjectID: store.selectedProject?.id, models: ClaudeOption.models, efforts: ClaudeOption.efforts)
     }

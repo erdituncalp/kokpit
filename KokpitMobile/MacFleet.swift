@@ -154,6 +154,7 @@ final class MacFleet {
     /// Eklentinin göstereceği Mac'ler ve sekmeleri ortak klasöre yazılır.
     private func publish() {
         guard !isDemo else { return }
+        let known = Dictionary(ShareBox.loadMacs().map { ($0.host, $0.tailnetName) }, uniquingKeysWith: { first, _ in first })
         let macs = clients.compactMap { client -> ShareBox.Mac? in
             guard let host = client.pairing?.host else { return nil }
             let targets = client.snapshot.projects.flatMap { project in
@@ -161,7 +162,10 @@ final class MacFleet {
                     ShareBox.Target(session: $0.id, project: project.name, title: $0.title, isClaude: $0.isClaude, isWorking: $0.status == .working)
                 }
             }
-            return ShareBox.Mac(host: host, name: client.snapshot.macName.isEmpty ? host : client.snapshot.macName, targets: targets)
+            // Bağlı olmayan Mac'in durumu boştur; bilinen ad silinmez.
+            let tailnetName = client.snapshot.tailnetName ?? known[host] ?? nil
+            return ShareBox.Mac(host: host, name: client.snapshot.macName.isEmpty ? host : client.snapshot.macName, targets: targets,
+                                tailnetName: tailnetName)
         }
         ShareBox.saveMacs(macs)
     }
