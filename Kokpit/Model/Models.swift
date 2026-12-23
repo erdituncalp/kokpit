@@ -240,6 +240,10 @@ struct Preferences: Codable, Equatable, Sendable {
     /// Claude sekmeleri, Claude Code'un sonraki istem önerisi açık olarak başlatılsın mı. Açıkken Claude Code her turdan
     /// sonra öneri için küçük bir ek istek yapar; öneri istem kutusunda ipucu olarak görünür.
     var promptSuggestions = true
+    /// Claude sekmeleri, Claude Code'a terminalin resim çizebildiği söylenerek başlatılsın mı. Claude Code resimleri
+    /// yalnızca tanıdığı terminallerde çizer; terminal Kitty grafik protokolünü desteklese de adını bilmiyor. Varsayılan
+    /// kapalı: resimler yalnızca tam ekran çizicide (`/tui fullscreen`) görünür ve çıktıda yer kaplar.
+    var terminalImages = false
     /// Claude dahili tarayıcıda yerel sunucu dışındaki sitelerde de JavaScript çalıştırabilsin mi. Varsayılan kapalı: betik,
     /// oturum açık bir sitede kullanıcının adına istek gönderebilir ve sayfanın sakladığı verileri okuyabilir.
     var claudeRunsPageScripts = false
@@ -278,6 +282,7 @@ extension Preferences {
             syncthingStatus: try container.decodeIfPresent(Bool.self, forKey: .syncthingStatus) ?? defaults.syncthingStatus,
             claudeView: try container.decodeIfPresent(SessionViewMode.self, forKey: .claudeView) ?? defaults.claudeView,
             promptSuggestions: try container.decodeIfPresent(Bool.self, forKey: .promptSuggestions) ?? defaults.promptSuggestions,
+            terminalImages: try container.decodeIfPresent(Bool.self, forKey: .terminalImages) ?? defaults.terminalImages,
             claudeRunsPageScripts: try container.decodeIfPresent(Bool.self, forKey: .claudeRunsPageScripts) ?? defaults.claudeRunsPageScripts,
             relaunchShortcut: try container.decodeIfPresent(Bool.self, forKey: .relaunchShortcut) ?? defaults.relaunchShortcut,
             metalRenderer: try container.decodeIfPresent(Bool.self, forKey: .metalRenderer) ?? defaults.metalRenderer

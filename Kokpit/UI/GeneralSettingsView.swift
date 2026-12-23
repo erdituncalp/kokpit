@@ -65,10 +65,12 @@ struct GeneralSettingsView: View {
                 Toggle("Tur bazında dosya değişikliklerini kaydet", isOn: $store.preferences.recordsClaudeTurns)
                     .help("Geri alma için dosya içerikleri projenin yerel Git nesne deposunda saklanabilir.")
                 Toggle("Sonraki istemi öner", isOn: $store.preferences.promptSuggestions)
+                Toggle("Resimleri terminalde göster", isOn: $store.preferences.terminalImages)
+                    .help("Okunan resimler ve tarayıcı ekran görüntüleri sohbette resim olarak çizilir. Yalnızca tam ekran çizicide (/tui fullscreen) görünür.")
             } header: {
                 Text("Claude sekmeleri")
             } footer: {
-                Text("Sekme kendi görünümünü hatırlar. İstem önerileri yeni oturumlarda ikinci turdan itibaren görünür ve ek kullanım harcar. Giriş boşken Return öneriyi gönderir.")
+                Text("Sekme kendi görünümünü hatırlar. İstem önerileri yeni oturumlarda ikinci turdan itibaren görünür ve ek kullanım harcar. Giriş boşken Return öneriyi gönderir. Resimler yeni açılan sekmelerde ve yalnızca Claude Code'un tam ekran çizicisinde (/tui fullscreen) görünür.")
             }
             Section {
                 Toggle("Bir oturum izin ya da yanıt beklediğinde", isOn: $store.preferences.notifyWhenWaiting)

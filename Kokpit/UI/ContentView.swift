@@ -508,6 +508,7 @@ private struct ProjectView: View {
                         keepScrollback: store.preferences.keepScrollback,
                         usesMetal: store.preferences.metalRenderer,
                         promptSuggestions: store.preferences.promptSuggestions,
+                        terminalImages: store.preferences.terminalImages,
                         onLocalLink: { url in
                             store.setSidePanel(.browser, for: live.project.id)
                             let tabs = browsers.tabs(for: live.project, account: store.account(for: live.project)) {

@@ -17,6 +17,8 @@ struct TerminalPane: NSViewRepresentable {
     var usesMetal = false
     /// Claude sekmesi istem önerisi açık başlatılsın mı; yalnızca süreç başlarken okunur.
     var promptSuggestions = false
+    /// Claude sekmesine terminalin resim çizebildiği söylensin mi; yalnızca süreç başlarken okunur.
+    var terminalImages = false
     /// Çıktıdaki yerel adres (localhost) ⌘-tıklanınca çağrılır; dahili tarayıcıda açar.
     var onLocalLink: ((URL) -> Void)?
     /// Yeni Claude sekmesine komut satırından verilen ilk istem.
@@ -104,7 +106,8 @@ struct TerminalPane: NSViewRepresentable {
             configDir: configDir,
             sessionID: sessionID,
             hook: kind == .claude ? hook : nil,
-            promptSuggestions: kind == .claude && promptSuggestions
+            promptSuggestions: kind == .claude && promptSuggestions,
+            terminalImages: kind == .claude && terminalImages
         )
         let shell = ProcessEnvironment.shell(from: env)
         view.startProcess(
