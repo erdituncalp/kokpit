@@ -253,6 +253,10 @@ struct Preferences: Codable, Equatable, Sendable {
     /// Terminaller ekran kartıyla (Metal) çizilsin mi. Claude çalışırken ekran sürekli yenilenir; işlemciyle çizim bunu
     /// pahalı yapar. Varsayılan kapalı: çizim farklı bir yoldan yapılır ve yazı görünümü az da olsa değişebilir.
     var metalRenderer = false
+    /// Terminaldeki bir dosya yoluna sağ tıklayınca dosyayı açma, Finder'da gösterme ve yolunu kopyalama menüsü çıksın mı.
+    /// Varsayılan kapalı: fareyi izleyen programlarda (Claude Code'un tam ekran görünümü gibi) dosya yolu üzerindeki sağ
+    /// tık programa gitmez, menüyü açar.
+    var fileLinkMenu = false
 }
 
 extension Preferences {
@@ -285,7 +289,8 @@ extension Preferences {
             terminalImages: try container.decodeIfPresent(Bool.self, forKey: .terminalImages) ?? defaults.terminalImages,
             claudeRunsPageScripts: try container.decodeIfPresent(Bool.self, forKey: .claudeRunsPageScripts) ?? defaults.claudeRunsPageScripts,
             relaunchShortcut: try container.decodeIfPresent(Bool.self, forKey: .relaunchShortcut) ?? defaults.relaunchShortcut,
-            metalRenderer: try container.decodeIfPresent(Bool.self, forKey: .metalRenderer) ?? defaults.metalRenderer
+            metalRenderer: try container.decodeIfPresent(Bool.self, forKey: .metalRenderer) ?? defaults.metalRenderer,
+            fileLinkMenu: try container.decodeIfPresent(Bool.self, forKey: .fileLinkMenu) ?? defaults.fileLinkMenu
         )
     }
 }

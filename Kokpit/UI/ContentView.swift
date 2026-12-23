@@ -525,6 +525,8 @@ private struct ProjectView: View {
                         },
                         initialPrompt: store.initialPrompts[live.session.id],
                         onFileLink: { $0.open(with: store.preferences.editor) },
+                        fileLinkMenu: store.preferences.fileLinkMenu,
+                        editor: store.preferences.editor,
                         // Palet ya da Genel bakış açıkken terminal klavye odağını almaz; kapanınca geri alır.
                         isActive: isActive && !store.isPaletteOpen && !store.coversProject && store.view(of: live.session) == .terminal,
                         isVisible: (isActive || isSplit) && store.view(of: live.session) == .terminal,

@@ -496,6 +496,7 @@ enum HelpContent {
                     "**Menü çubuğunda simge göster.**",
                     "**Yazı boyutu:** terminalin yazı boyutu.",
                     "**Dosya bağlantılarını aç:** ⌘-tıklanan dosyaların açılacağı editör.",
+                    "**Dosya yollarında sağ tık menüsü:** terminaldeki bir dosya yoluna sağ tıklayınca dosyayı varsayılan uygulamasında (resim için Önizleme) ya da editörde açma, Finder'da gösterme ve yolunu kopyalama seçenekleri çıkar. Claude Code'un tam ekran görünümünde de çalışır. Başlangıçta kapalıdır.",
                     "**Terminal sekmelerinin çıktısını sakla.**",
                     "**Terminali ekran kartıyla çiz:** Claude çalışırken sürekli yenilenen terminali ekran kartıyla (Metal) çizer, işlemci kullanımını azaltır. Başlangıçta kapalıdır.",
                     "**Resimleri terminalde göster:** Claude'un okuduğu resimler ve tarayıcıdan aldığı ekran görüntüleri sohbette resim olarak çizilir. Yeni açılan Claude sekmelerinde geçerlidir ve resimler yalnızca Claude Code'un tam ekran çizicisinde (`/tui fullscreen`) görünür. Başlangıçta kapalıdır.",

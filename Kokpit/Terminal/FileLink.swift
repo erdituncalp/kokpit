@@ -61,6 +61,13 @@ struct FileLink: Equatable, Sendable {
         }
     }
 
+    /// Dosyayı sistemin bu tür için seçtiği uygulamanın adı (resim için Önizleme); bulunamazsa nil.
+    @MainActor
+    var defaultAppName: String? {
+        guard let app = NSWorkspace.shared.urlForApplication(toOpen: URL(filePath: path)) else { return nil }
+        return FileManager.default.displayName(atPath: app.path(percentEncoded: false)).replacing(/\.app$/, with: "")
+    }
+
     /// `vscode://file/<yol>:<satır>` biçimi; Cursor ve Zed aynı biçimi kullanır.
     func editorURL(scheme: String) -> URL? {
         var components = URLComponents()
