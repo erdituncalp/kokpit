@@ -384,6 +384,9 @@ struct Preferences: Codable, Equatable, Sendable {
     /// Başka bir Mac'teki Kokpit'e bağlanıp oradaki projeleri bu pencerede açabilsin mi (Ayarlar › Uzak Mac'ler).
     /// Varsayılan kapalı: kapalıyken hiçbir Mac'e bağlanılmaz.
     var remoteMacs = false
+    /// Uzak projelerde Syncthing'in eşitleme durumu gösterilsin mi; Syncthing'in yerel arayüzü kendi ayar dosyasındaki
+    /// anahtarla sorulur. Varsayılan kapalı.
+    var syncthingStatus = false
     /// Görünümü hiç seçilmemiş Claude sekmelerinin açıldığı görünüm.
     var claudeView = SessionViewMode.terminal
     /// Claude sekmeleri, Claude Code'un sonraki istem önerisi açık olarak başlatılsın mı. Açıkken Claude Code her turdan
@@ -434,6 +437,7 @@ extension Preferences {
             remoteAccess: try container.decodeIfPresent(Bool.self, forKey: .remoteAccess) ?? defaults.remoteAccess,
             pairingRequests: try container.decodeIfPresent(Bool.self, forKey: .pairingRequests) ?? defaults.pairingRequests,
             remoteMacs: try container.decodeIfPresent(Bool.self, forKey: .remoteMacs) ?? defaults.remoteMacs,
+            syncthingStatus: try container.decodeIfPresent(Bool.self, forKey: .syncthingStatus) ?? defaults.syncthingStatus,
             claudeView: try container.decodeIfPresent(SessionViewMode.self, forKey: .claudeView) ?? defaults.claudeView,
             promptSuggestions: try container.decodeIfPresent(Bool.self, forKey: .promptSuggestions) ?? defaults.promptSuggestions,
             claudeRunsPageScripts: try container.decodeIfPresent(Bool.self, forKey: .claudeRunsPageScripts) ?? defaults.claudeRunsPageScripts,
@@ -466,6 +470,10 @@ struct RemoteProjectLink: Identifiable, Codable, Hashable, Sendable {
     var projectID: UUID
     var name: String
     var path: String
+    /// O Mac'te açık Claude sekmelerinin konuşmaları (son bağlantıdaki); bağlantı kopunca bu Mac'te sürdürülür.
+    var conversations: [String]? = nil
+    /// Bağlantı kopunca bu Mac'te devam edilen yerel proje; eve dönülünce temizlenir.
+    var localProjectID: UUID? = nil
     var id: String { "\(host)/\(projectID.uuidString)" }
 }
 

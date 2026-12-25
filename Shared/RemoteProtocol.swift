@@ -80,6 +80,9 @@ struct RemoteSession: Codable, Equatable, Sendable, Identifiable {
     var acceptsCommands = false
     var cols = 0
     var rows = 0
+    /// Claude sekmesinin konuşma kimliği; sekme projenin kendi klasöründe çalışıyorsa. Başka Mac'te aynı konuşmayı
+    /// sürdürmek için.
+    var conversationID: String? = nil
 
     var isClaude: Bool { kind == "claude" }
 }
@@ -117,6 +120,29 @@ struct RemoteSnapshot: Codable, Equatable, Sendable {
     }
 
     func account(_ id: UUID?) -> RemoteAccount? { accounts.first { $0.id == id } }
+}
+
+/// Değişiklikler paneli: çalışma kopyasında son commit'e göre değişen dosya.
+struct RemoteChange: Codable, Equatable, Sendable, Identifiable {
+    var path: String
+    /// `git status` kodu: M, A, D, R, ?? …
+    var status: String
+    var oldPath: String? = nil
+    var added: Int? = nil
+    var removed: Int? = nil
+    var id: String { path }
+}
+
+struct RemoteChanges: Codable, Equatable, Sendable {
+    var isRepository = false
+    var branch: String?
+    var files: [RemoteChange] = []
+}
+
+struct RemoteDiffLine: Codable, Equatable, Sendable {
+    enum Kind: String, Codable, Sendable { case header, hunk, added, removed, context }
+    var kind: Kind
+    var text: String
 }
 
 /// Konuşma görünümündeki tek bir parça: istem, yanıt metni, araç çağrısının özeti ya da önceki konuşmanın özeti.
@@ -165,6 +191,13 @@ enum ClientMessage: Codable, Equatable, Sendable {
     case attach(id: UUID, session: UUID?, name: String, data: Data)
     /// Tailscale ağındaki diğer Mac'ler istenir; telefon onları eşleştirme listesinde gösterir. Yanıt `ServerMessage.macs`.
     case listMacs
+    /// Projenin (ya da sekmenin çalıştığı klasörün) değişen dosyaları; yanıt `ServerMessage.changes`.
+    case changes(project: UUID, session: UUID?)
+    /// Değişen bir dosyanın diff'i; yalnızca o an değişmiş görünen dosyalar için yanıtlanır. Yanıt `ServerMessage.fileDiff`.
+    case fileDiff(project: UUID, session: UUID?, path: String)
+    /// Claude sekmesini yeniden başlatır; Claude konuşmayı kayıttan sürdürür (konuşma başka Mac'te ilerlediyse).
+    /// Claude çalışırken yok sayılır.
+    case restartSession(session: UUID)
 }
 
 enum ServerMessage: Codable, Equatable, Sendable {
@@ -185,6 +218,9 @@ enum ServerMessage: Codable, Equatable, Sendable {
     case attached(id: UUID, error: String?)
     /// `listMacs` yanıtı: bu Mac'in Tailscale'ine göre ağdaki diğer çevrimiçi Mac'ler.
     case macs([RemotePeer])
+    case changes(project: UUID, session: UUID?, result: RemoteChanges)
+    /// `truncated`: diff çok uzundu, başı gönderildi.
+    case fileDiff(project: UUID, path: String, lines: [RemoteDiffLine], truncated: Bool)
 }
 
 enum RemoteCoding {

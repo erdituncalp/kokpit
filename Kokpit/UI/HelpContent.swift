@@ -257,6 +257,28 @@ enum HelpContent {
                 ]),
             ]),
         HelpTopic(
+            id: "uzak-mac", title: "Uzak Mac'ler", symbol: "desktopcomputer",
+            intro: "Başka bir Mac'te çalışan Kokpit projelerini bu pencerede açarsın: sekmeler o Mac'te çalışır, terminal burada görünür ve klavye oraya gider. Örneğin evdeki Mac'te çalışan Claude oturumlarına dizüstünden devam etmek için.",
+            sections: [
+                .init(title: "Kurulum", items: [
+                    "Bu Mac'te **Ayarlar › Uzak Mac'ler › Başka Mac'lerdeki Kokpit'e bağlan**'ı aç. Varsayılan olarak kapalıdır.",
+                    "Diğer Mac'te **Ayarlar › Telefon**'da **Telefondan erişime izin ver** ve **Telefon kodsuz eşleştirme isteyebilsin** açık olmalı. İki Mac aynı Tailscale ağında olmalı.",
+                    "**Ağdaki Mac'ler** listesinden **Eşleştir**'e bas; diğer Mac'te çıkan pencerede **İzin Ver**'e basınca eşleşir. Onay o Mac'in başında verilir.",
+                ]),
+                .init(title: "Projeler ve sekmeler", items: [
+                    "Kenar çubuğundaki **+** menüsünde eşleşmiş Mac'ler listelenir; o Mac'in projelerinden istediklerini işaretle. Yalnızca seçtiğin projeler listede durur ve Mac'in adıyla görünür.",
+                    "Uzak projenin sekme çubuğundaki **+** o Mac'te yeni Claude ya da terminal sekmesi açar, **×** sekmeyi orada kapatır. Bir sekmeyi izlerken o Mac'teki terminal bu pencerenin boyutuna uyar.",
+                    "Değişiklikler düğmesi o Mac'teki çalışma kopyasının değişikliklerini ve diff'ini gösterir; salt okunurdur, commit o Mac'te yapılır.",
+                    "Listeden kaldırmak yalnızca bu Mac'teki kısayolu siler; o Mac'teki proje ve sekmeleri çalışmayı sürdürür.",
+                ]),
+                .init(title: "Bağlantı kopunca", items: [
+                    "Proje klasörü bu Mac'te de varsa (örneğin Syncthing ile eşitleniyorsa) **Bu Mac'te devam et** çıkar: klasör yerel proje olarak açılır ve o Mac'te açık olan Claude konuşmaları buradaki hesapla sürdürülür. Konuşmaların sürmesi için Claude konuşma kayıtlarının da eşitlenmesi gerekir.",
+                    "Mac geri gelince uzak projede **Eve dön** çıkar: buradaki sekmeler kapanır, o Mac'teki Claude sekmeleri buradaki konuşma kaydıyla yeniden başlar.",
+                    "İki tarafta aynı anda çalışma: iki kopya ayrı ayrı değişir ve eşitleme çakışabilir. Geçişte bir tarafı bırak.",
+                    "**Syncthing eşitleme durumunu göster** açıksa bu ekranlarda eşitlemenin bitip bitmediği yazar; Eve dön eşitleme bitince açılır.",
+                ]),
+            ]),
+        HelpTopic(
             id: "gecmis", title: "Git geçmişi", symbol: "arrow.triangle.pull",
             intro: "Projenin dallarını, commit grafiğini ve her commit'te neyin değiştiğini gösterir; dal değiştirme, fetch, pull, push, merge, rebase, cherry-pick, revert, commit ve dal silme, stash, etiket, çalışma kopyaları ve çakışma çözme de buradan yapılır. ⌘Y ile pencerenin altında açılır; yalnızca git deposu olan klasörlerde çalışır.",
             sections: [
@@ -528,6 +550,9 @@ enum HelpContent {
                 .init(title: "Telefon", items: [
                     "Telefondan erişimi aç ya da kapat, eşleştirme kodunu göster, kodsuz eşleştirme isteklerine izin ver.",
                 ]),
+                .init(title: "Uzak Mac'ler", items: [
+                    "Başka Mac'lerdeki Kokpit'e bağlan, Mac eşleştir ya da eşleştirmeyi kaldır, Syncthing eşitleme durumunu göster.",
+                ]),
             ]),
         HelpTopic(
             id: "dosyalar", title: "Dosyalar", symbol: "doc.text",
@@ -606,6 +631,8 @@ enum HelpContent {
                     "Telefondan erişim açıksa: telefonun ile bu Mac arasındaki bağlantı. Telefon bağlıyken Mac boşta uykuya geçmez.",
                     "Kodsuz eşleştirme açıksa bu Mac, adını ve Tailscale adresini bağlı olduğu yerel ağda (Bonjour) duyurur; aynı ağdaki herkes görebilir. Eşleşmek yine Mac'teki onaya bağlıdır. Ayar kapanınca duyuru da durur.",
                     "Telefondan paylaşılan görseller bu Mac'in geçici klasörüne (`kokpit-birakilan`) kaydedilir.",
+                    "Uzak Mac'ler açıksa bu Mac eşleştiği Mac'lere Tailscale üzerinden bağlanır. Eşleştirme anahtarları `remote-macs` dosyasında, yalnızca senin okuyabileceğin biçimde durur.",
+                    "Syncthing durumu açıksa Kokpit bu Mac'teki Syncthing'in ayar dosyasından arayüz anahtarını okur ve yalnızca bu Mac'teki adresine sorar; anahtar saklanmaz.",
                     "Canlı limit sorgusu açıksa Kokpit hesap limitlerini ağ üzerinden sorgular. Çalıştırdığın araçlar ve tarayıcıdaki sayfalar da ağa erişebilir.",
                 ]),
                 .init(title: "macOS izinleri", items: [

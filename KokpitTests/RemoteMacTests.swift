@@ -92,6 +92,12 @@ struct RemoteMacTests {
         #expect(session.kind == .shell)
         for _ in 0..<100 where connection.snapshot.projects.first?.sessions.isEmpty != false { try await Task.sleep(for: .milliseconds(30)) }
         #expect(connection.snapshot.projects.first?.sessions.map(\.id) == [session.id])
+        // Kabuk sekmesinin konuşması yoktur; Claude sekmesininki başka Mac'te sürdürülebilsin diye gönderilir.
+        #expect(connection.snapshot.projects.first?.sessions.first?.conversationID == nil)
+        let claude = try #require(store.addSession(.claude, to: projectID))
+        for _ in 0..<100 where connection.snapshot.projects.first?.sessions.count != 2 { try await Task.sleep(for: .milliseconds(30)) }
+        #expect(connection.snapshot.session(claude)?.conversationID == claude.uuidString.lowercased())
+        store.closeSession(claude)
 
         #expect(connection.closeSession(session.id))
         for _ in 0..<100 where store.projects.first?.sessions.isEmpty == false { try await Task.sleep(for: .milliseconds(30)) }
@@ -103,5 +109,123 @@ struct RemoteMacTests {
         for _ in 0..<100 { if case .connecting = intruder.phase { try await Task.sleep(for: .milliseconds(30)) } else { break } }
         #expect(!intruder.isConnected)
         #expect(intruder.snapshot.projects.isEmpty)
+    }
+
+    /// Değişiklikler o Mac'te hesaplanır; diff yalnızca değişmiş görünen dosya için verilir.
+    @Test func uzakDegisikliklerOkunur() async throws {
+        func git(_ arguments: String...) throws {
+            let process = Process()
+            process.executableURL = URL(filePath: "/usr/bin/git")
+            process.arguments = ["-C", folder.path(percentEncoded: false)] + arguments
+            process.standardOutput = FileHandle.nullDevice
+            process.standardError = FileHandle.nullDevice
+            try process.run()
+            process.waitUntilExit()
+        }
+        try git("init", "-q", "-b", "main")
+        try "bir\n".write(to: folder.appending(path: "a.txt"), atomically: true, encoding: .utf8)
+        try git("add", "a.txt")
+        try git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "ilk")
+        try "bir\niki\n".write(to: folder.appending(path: "a.txt"), atomically: true, encoding: .utf8)
+
+        let store = WorkspaceStore(fileURL: FileManager.default.temporaryDirectory.appending(path: "ws-\(UUID().uuidString).json"))
+        let projectID = store.addProject(at: folder)
+        let token = RemoteToken.generate()
+        let server = RemoteServer(store: store, usage: UsageMonitor(), token: token)
+        let port = try freeLoopbackPort()
+        try server.listen(host: "127.0.0.1", port: port)
+        defer { server.stop() }
+        try await Task.sleep(for: .milliseconds(200))
+        let connection = RemoteMacConnection(pairing: .init(host: "127.0.0.1", port: port, token: token, name: "Ev"))
+        connection.connect()
+        for _ in 0..<100 where !connection.isConnected { try await Task.sleep(for: .milliseconds(30)) }
+
+        let changes = try #require(await connection.changes(in: projectID, session: nil))
+        #expect(changes.isRepository && changes.branch == "main")
+        #expect(changes.files.map(\.path) == ["a.txt"])
+        #expect(changes.files.first?.added == 1)
+
+        @MainActor final class Box { var answered = false }
+        let outside = Box()
+        let probe = Task { @MainActor in
+            _ = await connection.diff(of: "../gizli.txt", in: projectID, session: nil)
+            outside.answered = true
+        }
+        let diff = try #require(await connection.diff(of: "a.txt", in: projectID, session: nil))
+        #expect(diff.lines.contains(RemoteDiffLine(kind: .added, text: "+iki")) || diff.lines.contains { $0.kind == .added && $0.text.hasSuffix("iki") })
+        #expect(!diff.truncated)
+        // Değişmemiş ya da depo dışındaki dosya için yanıt gelmez.
+        #expect(!outside.answered)
+        connection.stop()
+        await probe.value
+        #expect(await connection.changes(in: projectID, session: nil) == nil)
+    }
+
+    @Test func uzunDiffKisaltilir() {
+        let lines = (0..<20_000).map { DiffLine(id: $0, kind: .added, text: String(repeating: "x", count: 200)) }
+        let (kept, truncated) = RemoteServer.limit(lines)
+        #expect(truncated && kept.count < lines.count)
+        #expect(kept.reduce(0) { $0 + $1.text.utf8.count } <= RemoteServer.diffByteLimit)
+    }
+
+    /// Bağlantı yokken bu Mac'teki kopyada devam edilir; eve dönünce yerel sekmeler kapanır.
+    @Test func baglantiYokkenBuMacteDevamEdilir() throws {
+        let store = WorkspaceStore(fileURL: FileManager.default.temporaryDirectory.appending(path: "ws-\(UUID().uuidString).json"))
+        var api = RemoteProjectLink(host: "100.64.0.7", projectID: UUID(), name: "api", path: folder.path(percentEncoded: false))
+        store.toggleRemoteProject(api)
+        let conversation = UUID().uuidString.lowercased()
+        // O Mac'te açık Claude sekmelerinin konuşmaları hatırlanır; kabuk sekmeleri ve kapalılar alınmaz.
+        var claude = RemoteSession(id: UUID(), kind: "claude", title: "a")
+        claude.isRunning = true
+        claude.conversationID = conversation
+        var shell = RemoteSession(id: UUID(), kind: "shell", title: "b")
+        shell.isRunning = true
+        store.refreshRemoteProjects(host: api.host, projects: [RemoteProject(id: api.projectID, name: "api", path: api.path, sessions: [claude, shell])])
+        #expect(store.remoteProjects.first?.conversations == [conversation])
+
+        let localID = try #require(store.continueLocally(api.id))
+        #expect(store.selectedProject?.id == localID && store.selectedRemoteID == nil)
+        let local = try #require(store.projects.first { $0.id == localID })
+        #expect(local.path == api.path)
+        #expect(local.sessions.map { store.conversationID(of: $0) } == [conversation])
+        #expect(store.remoteProjects.first?.localProjectID == localID)
+
+        #expect(store.returnToRemote(api.id) == [conversation])
+        #expect(store.projects.first { $0.id == localID }?.sessions.isEmpty == true)
+        #expect(store.remoteProjects.first?.localProjectID == nil)
+        #expect(store.selectedRemoteID == api.id)
+
+        // Klasör bu Mac'te yoksa devam edilmez.
+        api = RemoteProjectLink(host: "100.64.0.8", projectID: UUID(), name: "yok", path: "/yok-\(UUID().uuidString)")
+        store.toggleRemoteProject(api)
+        #expect(store.continueLocally(api.id) == nil)
+    }
+
+    @Test func syncthingAyariOkunurVePaylasimBulunur() throws {
+        let config = Data("""
+        <configuration version="37">
+          <folder id="kod" label="Projeler" path="~/Projeler" type="sendreceive"><device id="BEN"></device><device id="EV"></device></folder>
+          <folder id="baska" label="Fotoğraflar" path="/Users/x/Foto" type="sendreceive"><device id="BEN"></device></folder>
+          <gui enabled="true" tls="false"><address>127.0.0.1:8384</address><apikey>anahtar</apikey></gui>
+        </configuration>
+        """.utf8)
+        let parsed = try #require(SyncthingStatus.parse(config, home: "/Users/x"))
+        #expect(parsed.address == "127.0.0.1:8384" && !parsed.tls && parsed.apiKey == "anahtar")
+        #expect(parsed.folders.map(\.path) == ["/Users/x/Projeler", "/Users/x/Foto"])
+        #expect(parsed.folders.first?.devices == ["BEN", "EV"])
+        #expect(SyncthingStatus.parse(Data("<configuration/>".utf8)) == nil)
+
+        // Sembolik bağ üzerinden verilen yol da gerçek paylaşımla eşleşir.
+        let real = folder.appending(path: "gercek/proje")
+        try FileManager.default.createDirectory(at: real, withIntermediateDirectories: true)
+        let link = folder.appending(path: "bag")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: folder.appending(path: "gercek"))
+        var local = parsed
+        local.folders = [.init(id: "k", label: "Gerçek", path: folder.appending(path: "gercek").path(percentEncoded: false), devices: [])]
+        #expect(SyncthingStatus.folders(containing: [link.appending(path: "proje").path(percentEncoded: false)], in: local).map(\.id) == ["k"])
+        #expect(SyncthingStatus.folders(containing: [folder.appending(path: "gercekdegil").path(percentEncoded: false)], in: local).isEmpty)
+
+        let report = SyncthingStatus.Report(folders: ["Projeler"], incoming: 0, outgoing: 3, peerConnected: true, errors: 0)
+        #expect(!report.isUpToDate && report.summary == "Syncthing: 3 öğe gidecek")
     }
 }

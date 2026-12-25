@@ -37,6 +37,8 @@ final class RemoteMacConnection {
     @ObservationIgnored private var handlers: [UUID: (owner: ObjectIdentifier, handle: OutputHandler)] = [:]
     /// Sekmelerin istediği boyut; yeniden bağlanınca Mac'e baştan bildirilir.
     @ObservationIgnored private var fits: [UUID: (cols: Int, rows: Int)] = [:]
+    @ObservationIgnored private var changeWaiters: [String: [CheckedContinuation<RemoteChanges?, Never>]] = [:]
+    @ObservationIgnored private var diffWaiters: [String: [CheckedContinuation<(lines: [RemoteDiffLine], truncated: Bool)?, Never>]] = [:]
 
     init(pairing: RemoteMacs.Saved) {
         self.pairing = pairing
@@ -100,11 +102,18 @@ final class RemoteMacConnection {
         socket = nil
         handlers = [:]
         fits = [:]
+        failWaiters()
         phase = .idle
+    }
+
+    private func failWaiters() {
+        for key in Array(changeWaiters.keys) { finishChanges(key, nil) }
+        for key in Array(diffWaiters.keys) { finishDiff(key, nil) }
     }
 
     private func lost(_ reason: String) {
         heartbeat?.cancel()
+        failWaiters()
         if phase == .connected || lostAt == nil { lostAt = .now }
         phase = .failed(reason)
         failures += 1
@@ -157,6 +166,10 @@ final class RemoteMacConnection {
             onSnapshot?(snapshot)
         case .output(let session, let data, let reset, let cols, let rows):
             handlers[session]?.handle(data, reset, cols, rows)
+        case .changes(let project, let session, let result):
+            finishChanges(Self.key(project, session), result)
+        case .fileDiff(let project, let path, let lines, let truncated):
+            finishDiff("\(project.uuidString)|\(path)", (lines, truncated))
         case .notice, .transcript, .chat, .sleeping, .attached, .macs:
             break
         }
@@ -194,9 +207,58 @@ final class RemoteMacConnection {
         send(.input(session: session, data: data))
     }
 
+    // MARK: Değişiklikler
+
+    private static func key(_ project: UUID, _ session: UUID?) -> String { "\(project.uuidString)|\(session?.uuidString ?? "")" }
+
+    /// Mac'teki projenin (ya da sekmenin klasörünün) değişen dosyaları; Mac yanıt vermezse `nil`.
+    func changes(in project: UUID, session: UUID?) async -> RemoteChanges? {
+        guard phase == .connected else { return nil }
+        let key = Self.key(project, session)
+        return await withCheckedContinuation { continuation in
+            let first = changeWaiters[key] == nil
+            changeWaiters[key, default: []].append(continuation)
+            guard first else { return }
+            guard send(.changes(project: project, session: session)) else { finishChanges(key, nil); return }
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(15))
+                self?.finishChanges(key, nil)
+            }
+        }
+    }
+
+    func diff(of path: String, in project: UUID, session: UUID?) async -> (lines: [RemoteDiffLine], truncated: Bool)? {
+        guard phase == .connected else { return nil }
+        let key = "\(project.uuidString)|\(path)"
+        return await withCheckedContinuation { continuation in
+            let first = diffWaiters[key] == nil
+            diffWaiters[key, default: []].append(continuation)
+            guard first else { return }
+            guard send(.fileDiff(project: project, session: session, path: path)) else { finishDiff(key, nil); return }
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(15))
+                self?.finishDiff(key, nil)
+            }
+        }
+    }
+
+    private func finishChanges(_ key: String, _ result: RemoteChanges?) {
+        changeWaiters.removeValue(forKey: key)?.forEach { $0.resume(returning: result) }
+    }
+
+    private func finishDiff(_ key: String, _ result: (lines: [RemoteDiffLine], truncated: Bool)?) {
+        diffWaiters.removeValue(forKey: key)?.forEach { $0.resume(returning: result) }
+    }
+
     @discardableResult
     func newSession(in project: UUID, kind: String) -> Bool {
         send(.newSession(project: project, kind: kind))
+    }
+
+    /// Claude sekmesini o Mac'te yeniden başlatır; Claude konuşmayı (burada ilerlemiş haliyle) kayıttan sürdürür.
+    @discardableResult
+    func restartSession(_ session: UUID) -> Bool {
+        send(.restartSession(session: session))
     }
 
     @discardableResult
