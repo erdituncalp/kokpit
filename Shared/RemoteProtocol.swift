@@ -326,7 +326,14 @@ struct ReplayBuffer: Sendable {
         return Data(prefix.utf8) + data
     }
 
+    /// Çıktının sonundaki anda geçerli kipler.
+    private(set) var current: [Int: Bool] = [:]
+
+    /// Program şu an alternatif ekranda mı (tam ekran program: Claude Code'un tam ekran görünümü, vim).
+    var isAlternateScreen: Bool { Self.screenModes.contains { current[$0] == true } }
+
     mutating func append(_ chunk: Data) {
+        Self.track(chunk, into: &current)
         data.append(chunk)
         guard data.count > limit else { return }
         var start = data.count - limit
