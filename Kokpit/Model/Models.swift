@@ -413,6 +413,10 @@ struct Preferences: Codable, Equatable, Sendable {
     var sidePanelStart = SidePanelStart.remember
     /// Yeni projede yan panelde ilk gelen sekme. `nil`: seçim ekranı.
     var firstSideTab: SideTab?
+    /// Terminaldeki bir dosya yoluna sağ tıklayınca dosyayı açma, Finder'da gösterme ve yolunu kopyalama menüsü çıksın mı.
+    /// Varsayılan kapalı: fareyi izleyen programlarda (Claude Code'un tam ekran görünümü gibi) dosya yolu üzerindeki sağ
+    /// tık programa gitmez, menüyü açar.
+    var fileLinkMenu = false
 }
 
 extension Preferences {
@@ -451,7 +455,8 @@ extension Preferences {
             relaunchShortcut: try container.decodeIfPresent(Bool.self, forKey: .relaunchShortcut) ?? defaults.relaunchShortcut,
             metalRenderer: try container.decodeIfPresent(Bool.self, forKey: .metalRenderer) ?? defaults.metalRenderer,
             sidePanelStart: (try? container.decodeIfPresent(SidePanelStart.self, forKey: .sidePanelStart)) ?? defaults.sidePanelStart,
-            firstSideTab: (try? container.decodeIfPresent(SideTab.self, forKey: .firstSideTab)) ?? nil
+            firstSideTab: (try? container.decodeIfPresent(SideTab.self, forKey: .firstSideTab)) ?? nil,
+            fileLinkMenu: try container.decodeIfPresent(Bool.self, forKey: .fileLinkMenu) ?? defaults.fileLinkMenu
         )
     }
 }

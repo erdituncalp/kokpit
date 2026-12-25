@@ -524,6 +524,8 @@ private struct ProjectView: View {
                             }
                         },
                         onExternalFileLink: { $0.open(with: store.preferences.editor) },
+                        fileLinkMenu: store.preferences.fileLinkMenu,
+                        editor: store.preferences.editor,
                         // Palet ya da Genel bakış açıkken terminal klavye odağını almaz; kapanınca geri alır.
                         isActive: isShown && isSide == focusesSide && !store.isPaletteOpen && !store.coversProject,
                         isVisible: isShown || isDetached,

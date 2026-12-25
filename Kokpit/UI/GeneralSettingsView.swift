@@ -49,6 +49,8 @@ struct GeneralSettingsView: View {
                     ForEach(Editor.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
                 .help("Dosyalar panelindeki \"Dış editörde aç\" ve ⌥⌘ ile tıklanan yollar bu editörde, biliniyorsa satırında açılır")
+                Toggle("Dosya yollarında sağ tık menüsü", isOn: $store.preferences.fileLinkMenu)
+                    .help("Terminaldeki bir dosya yoluna sağ tıklayınca dosyayı açma, Finder’da gösterme ve yolunu kopyalama seçenekleri çıkar.")
                 Toggle("Terminal sekmelerinin çıktısını sakla", isOn: Binding { store.preferences.keepScrollback } set: { isOn in
                     store.preferences.keepScrollback = isOn
                     if !isOn { deletionFailed = !Scrollback.removeAll() }
