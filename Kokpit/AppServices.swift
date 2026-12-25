@@ -13,6 +13,8 @@ final class AppServices {
     let sleep = SleepLock()
     let updater = Updater()
     let remote: RemoteAccess
+    /// Bu Mac'in bağlandığı başka Mac'lerdeki Kokpit'ler.
+    let macs: RemoteMacs
     private var scrollbackTimer: Timer?
     private var termination: (any DispatchSourceSignal)?
     private let bridge: HookBridge?
@@ -29,6 +31,7 @@ final class AppServices {
         let directory = RuntimeDirectory.make(beside: WorkspaceStore.defaultFileURL)
         remote = RemoteAccess(store: store, usage: usage, workspace: WorkspaceStore.defaultFileURL, temporary: directory, sleepLock: sleep)
         let remote = remote
+        macs = RemoteMacs(store: store, workspace: WorkspaceStore.defaultFileURL)
         do {
             let bridge = try HookBridge(directory: directory)
             bridge.onEvent = { event in
@@ -116,7 +119,7 @@ final class AppServices {
                 store.returnFocus()
                 return nil
             }
-            guard !store.showsOverview, let project = store.selectedProject else { return nil }
+            guard !store.coversProject, let project = store.selectedProject else { return nil }
             let focus = window.firstResponder as? NSView
             if store.visibleSideTab(of: project) == .browser, let page = browsers.existing(for: project.id)?.panelPage, focus?.isDescendant(of: page.webView) == true {
                 SideContext(store: store, browsers: browsers, turns: turns, devices: devices, files: files).close(.page(page), in: project)
@@ -161,6 +164,7 @@ final class AppServices {
         }
 
         remote.apply()
+        macs.apply()
         let notifier = notifier
         notifier.onOpen = { id in
             NSApp.activate()

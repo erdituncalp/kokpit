@@ -210,7 +210,7 @@ final class PairingDesk {
     static func alert(device: String) -> NSAlert {
         let alert = NSAlert()
         alert.messageText = "“\(device)” bu Mac’e bağlanmak istiyor"
-        alert.informativeText = "İzin verirsen bu telefon Mac’teki sekmeleri görebilir ve terminalde komut çalıştırabilir. İsteği sen göndermediysen reddet."
+        alert.informativeText = "İzin verirsen bu cihaz Mac’teki sekmeleri görebilir ve terminalde komut çalıştırabilir. İsteği sen göndermediysen reddet."
         let allow = alert.addButton(withTitle: "İzin Ver")
         let decline = alert.addButton(withTitle: "Reddet")
         alert.layout()

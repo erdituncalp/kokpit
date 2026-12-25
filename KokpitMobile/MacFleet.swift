@@ -87,7 +87,7 @@ final class MacFleet {
             proxy = found
         }
         let requester = PairingRequester()
-        let outcome = await requester.request(host: host, proxy: proxy, onAsking: onAsking)
+        let outcome = await requester.request(host: host, device: UIDevice.current.name, proxy: proxy, onAsking: onAsking)
         if case .approved(let pairing) = outcome {
             if contains(pairing) { return outcome }
             guard pair(pairing) else { return .declined("Eşleştirme Anahtar Zinciri’ne kaydedilemedi.") }

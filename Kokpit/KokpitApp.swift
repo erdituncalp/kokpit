@@ -38,7 +38,7 @@ struct KokpitApp: App {
 
     var body: some Scene {
         Window("Kokpit", id: "main") {
-            ContentView(store: store, browsers: services.browsers, usage: services.usage, turns: services.turns, sleep: services.sleep, devices: services.devices, files: services.files)
+            ContentView(store: store, browsers: services.browsers, usage: services.usage, turns: services.turns, sleep: services.sleep, devices: services.devices, files: services.files, macs: services.macs)
                 .environment(\.locale, Locale(identifier: "tr"))
                 .frame(minWidth: 760, minHeight: 440)
                 .modifier(HelpLauncher())
@@ -157,7 +157,7 @@ struct KokpitApp: App {
                     .disabled(store.selectedProject == nil)
                 Button("Dosya Aç…") { store.quickOpenQuery = store.quickOpenQuery == nil ? "" : nil }
                     .keyboardShortcut("p")
-                    .disabled(store.selectedProject == nil || store.showsOverview)
+                    .disabled(store.selectedProject == nil || store.coversProject)
                 Button("Komut Paleti") { store.isPaletteOpen.toggle() }
                     .keyboardShortcut("k")
                 Divider()
@@ -197,6 +197,7 @@ struct KokpitApp: App {
                 Tab("İstemler", image: "kp-prompts", value: SettingsTab.prompts.rawValue) { PromptsSettingsView(store: store) }
                 Tab("Tarayıcı", image: "kp-browser", value: SettingsTab.browser.rawValue) { BrowserSettingsView(store: store) }
                 Tab("Telefon", image: "kp-phone", value: SettingsTab.phone.rawValue) { RemoteSettingsView(store: store, remote: services.remote) }
+                Tab("Uzak Mac'ler", systemImage: "desktopcomputer", value: SettingsTab.macs.rawValue) { RemoteMacsSettingsView(store: store, macs: services.macs) }
             }
             .tint(Surface.accent)
             .preferredColorScheme(colorScheme)
