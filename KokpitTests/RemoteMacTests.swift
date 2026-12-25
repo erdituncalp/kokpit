@@ -228,4 +228,29 @@ struct RemoteMacTests {
         let report = SyncthingStatus.Report(folders: ["Projeler"], incoming: 0, outgoing: 3, peerConnected: true, errors: 0)
         #expect(!report.isUpToDate && report.summary == "Syncthing: 3 öğe gidecek")
     }
+
+    @Test func tailscaleAdiOkunurVeDogrulanir() throws {
+        let status = Data(#"{"Self":{"DNSName":"Erdi-Mac.tail1234.ts.net.","Online":true}}"#.utf8)
+        #expect(RemoteNetwork.tailnetName(status: status) == "erdi-mac.tail1234.ts.net")
+        #expect(RemoteNetwork.tailnetName(status: Data(#"{"Self":{"DNSName":""}}"#.utf8)) == nil)
+        #expect(RemoteNetwork.tailnetName(status: Data(#"{"Self":{"DNSName":"mac.example.com."}}"#.utf8)) == nil)
+        #expect(!RemotePairing.isTailnetName("ts.net"))
+        #expect(!RemotePairing.isTailnetName("-mac.tail1.ts.net"))
+        #expect(!RemotePairing.isTailnetName("mac evil.tail1.ts.net"))
+        #expect(!RemotePairing.isTailnetName("mac.tail1.ts.net/x"))
+
+        let pairing = RemotePairing(host: "100.100.1.2", port: 47615, token: String(repeating: "a", count: 43))
+        #expect(pairing.hosts(tailnetName: "mac.tail1.ts.net", prefersName: true) == ["mac.tail1.ts.net", "100.100.1.2"])
+        #expect(pairing.hosts(tailnetName: "mac.tail1.ts.net", prefersName: false) == ["100.100.1.2"])
+        #expect(pairing.hosts(tailnetName: nil, prefersName: true) == ["100.100.1.2"])
+        #expect(pairing.hosts(tailnetName: "mac.example.com", prefersName: true) == ["100.100.1.2"])
+
+        // Eski Mac'in durumunda ad yoktur; yeni telefon bunu okuyabilmeli.
+        var snapshot = RemoteSnapshot(macName: "Mac")
+        let old = try #require(RemoteCoding.encode(snapshot))
+        #expect(RemoteCoding.decode(RemoteSnapshot.self, from: old)?.tailnetName == nil)
+        snapshot.tailnetName = "mac.tail1.ts.net"
+        let new = try #require(RemoteCoding.encode(snapshot))
+        #expect(RemoteCoding.decode(RemoteSnapshot.self, from: new)?.tailnetName == "mac.tail1.ts.net")
+    }
 }

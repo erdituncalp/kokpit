@@ -106,6 +106,9 @@ struct RemotePower: Codable, Equatable, Sendable {
 /// Telefonun gösterdiği her şey: projeler, sekmeler ve durumları, hesaplar ve limitleri.
 struct RemoteSnapshot: Codable, Equatable, Sendable {
     var macName = ""
+    /// Mac'in Tailscale adı (`mac.tailnet.ts.net`). Telefon bu adla bağlanınca iOS, Tailscale'in "VPN On Demand"
+    /// ayarıyla VPN'i kendisi açabilir; IP adresiyle bağlanınca açmaz. `nil`: Mac bilmiyor ya da eski sürüm.
+    var tailnetName: String?
     /// Uyku ayarı. `nil`: Mac bu özelliği sunmuyor (eski sürüm); telefon denetimleri göstermez.
     var power: RemotePower?
     var projects: [RemoteProject] = []
@@ -264,6 +267,22 @@ struct RemotePairing: Equatable, Sendable {
             return String(byte) == part
         }), octets[0] == "100", let second = UInt8(octets[1]) else { return false }
         return (64...127).contains(second)
+    }
+
+    /// Tailscale'in MagicDNS adı mı: küçük harf, rakam ve tire içeren etiketler, sonu `.ts.net`.
+    static func isTailnetName(_ value: String) -> Bool {
+        guard value.hasSuffix(".ts.net"), value.utf8.count <= 253 else { return false }
+        let labels = value.split(separator: ".", omittingEmptySubsequences: false)
+        return labels.count >= 4 && labels.allSatisfy { label in
+            (1...63).contains(label.utf8.count) && label.first != "-" && label.last != "-"
+                && label.utf8.allSatisfy { (97...122).contains($0) || (48...57).contains($0) || $0 == 45 }
+        }
+    }
+
+    /// Sırayla denenecek adresler. Ad biliniyorsa ve isteniyorsa önce ad, sonra IP; ad geçersizse yalnızca IP.
+    func hosts(tailnetName: String?, prefersName: Bool) -> [String] {
+        guard prefersName, let tailnetName, Self.isTailnetName(tailnetName) else { return [host] }
+        return [tailnetName, host]
     }
 
     static func validToken(_ value: String) -> Bool {
