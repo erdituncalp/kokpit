@@ -513,6 +513,7 @@ private struct ProjectView: View {
                         keepScrollback: store.preferences.keepScrollback,
                         usesMetal: store.preferences.metalRenderer,
                         promptSuggestions: store.preferences.promptSuggestions,
+                        terminalImages: store.preferences.terminalImages,
                         onLocalLink: { openLocal($0, in: live.project) },
                         initialPrompt: store.initialPrompts[live.session.id],
                         onFileLink: { link in
