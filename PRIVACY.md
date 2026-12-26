@@ -21,6 +21,11 @@ read and write permission for the file's owner only. These permissions do not
 protect against other processes running as the same macOS user. Do not share
 these files when you report a bug.
 
+Claude tabs reach the built-in browser through a server that only listens on this
+Mac. Its address and a separate key for each tab are kept in `run/shared/` with
+the same file permission, so that a conversation Claude moved to the background
+can reconnect after Kokpit restarts. Closing a tab deletes its key.
+
 ## Files panel
 
 Text you edit in the Files panel but have not saved is backed up as plain text in

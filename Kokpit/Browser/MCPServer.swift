@@ -153,27 +153,36 @@ enum MCPProtocol {
 
 /// Claude'un dahili tarayıcıyı kullanabilmesi için yerel MCP sunucusu.
 /// Yalnızca bu makineden (127.0.0.1) ve oturuma ve hesaba bağlı anahtarla erişilir.
+///
+/// Kapı ve anahtarlar açılışlar arasında korunur: Claude'un arka plana aldığı konuşma Kokpit kapanınca da sürer ve
+/// yeniden bağlanırken ilk aldığı adresi ve anahtarı kullanır. Sekme kapanınca anahtarı silinir.
 @MainActor
 final class MCPServer {
     private let listener: NWListener
     private let directory: URL
     private let call: @MainActor (Session.ID, Account.ID, String, [String: Any]) async -> ToolOutput
     private let port: UInt16
-    private struct Grant {
+    private struct Grant: Codable {
         let account: Account.ID
-        let file: URL
-        let token: String
+        var token: String
+    }
+    private struct Saved: Codable {
+        var port: UInt16
+        var grants: [Session.ID: Grant]
     }
     private var configs: [Session.ID: Grant] = [:]
     private let log = Logger(subsystem: "app.kokpit", category: "mcp")
 
     struct NoPort: Error {}
 
-    init(directory: URL, call: @escaping @MainActor (Session.ID, Account.ID, String, [String: Any]) async -> ToolOutput) throws {
+    /// `sessions`: önceki açılıştan kalan anahtarı geçerli sayılacak sekmeler. Ötekilerin anahtarı ve dosyası silinir.
+    init(directory: URL, restoring sessions: Set<Session.ID> = [], call: @escaping @MainActor (Session.ID, Account.ID, String, [String: Any]) async -> ToolOutput) throws {
         self.directory = directory
         self.call = call
         // Kapı önceden seçilir: dinleyici hazır olmadan açılan ilk sekme de adresi bilsin.
-        guard let port = Self.freeLoopbackPort(), let endpointPort = NWEndpoint.Port(rawValue: port) else { throw NoPort() }
+        let saved = PrivateFile.read(Self.stateURL(directory)).flatMap { try? JSONDecoder().decode(Saved.self, from: $0) }
+        let kept = saved.flatMap { Self.isFree($0.port) ? $0.port : nil }
+        guard let port = kept ?? Self.freePort(), let endpointPort = NWEndpoint.Port(rawValue: port) else { throw NoPort() }
         self.port = port
         let parameters = NWParameters.tcp
         parameters.allowLocalEndpointReuse = true
@@ -190,55 +199,114 @@ final class MCPServer {
             }
         }
         listener.start(queue: .main)
+
+        for (id, grant) in saved?.grants ?? [:] where sessions.contains(id) {
+            // Kapıyı başka bir program almışsa anahtarlar ona gönderilmiş olabilir; eskileri geçersiz olur.
+            configs[id] = kept == nil ? Grant(account: grant.account, token: RemoteToken.generate()) : grant
+        }
+        removeOrphans()
+        do {
+            try save()
+            for (id, grant) in configs { try write(grant, for: id) }
+        } catch {
+            log.error("MCP ayarı yazılamadı: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     /// Oturuma özel `--mcp-config` dosyasını yazar; yazılamazsa `nil`.
     func writeConfig(for sessionID: Session.ID, account: Account.ID) -> String? {
-        if let grant = configs[sessionID], grant.account == account, FileManager.default.fileExists(atPath: grant.file.path) {
-            return grant.file.path(percentEncoded: false)
+        let file = configURL(sessionID)
+        if let grant = configs[sessionID], grant.account == account, FileManager.default.fileExists(atPath: file.path) {
+            return file.path(percentEncoded: false)
         }
-        revoke(sessionID)
-        let token = RemoteToken.generate()
-        let config: [String: Any] = ["mcpServers": [MCPProtocol.serverName: [
-            "type": "http",
-            "url": "http://127.0.0.1:\(port)/mcp",
-            "headers": ["Authorization": "Bearer \(token)", "X-Kokpit-Session": sessionID.uuidString],
-        ]]]
-        let file = directory.appending(path: "mcp-\(sessionID.uuidString).json")
+        // Hesap değiştiyse eski hesabın anahtarı geçersiz olur.
+        let grant = configs[sessionID].flatMap { $0.account == account ? $0 : nil } ?? Grant(account: account, token: RemoteToken.generate())
+        configs[sessionID] = grant
         do {
-            try PrivateFile.write(JSONSerialization.data(withJSONObject: config), to: file, privateDirectory: true)
-            configs[sessionID] = Grant(account: account, file: file, token: token)
+            try save()
+            try write(grant, for: sessionID)
             return file.path(percentEncoded: false)
         } catch {
             log.error("MCP ayarı yazılamadı: \(error.localizedDescription, privacy: .public)")
+            revoke(sessionID)
             return nil
         }
     }
 
+    /// Dosyalar ve anahtarlar kalır: arka plandaki konuşmalar sonraki açılışta yeniden bağlanır.
     func stop() {
         listener.cancel()
-        for id in Array(configs.keys) { revoke(id) }
     }
 
     func revoke(_ sessionID: Session.ID) {
-        if let grant = configs.removeValue(forKey: sessionID) {
-            try? FileManager.default.removeItem(at: grant.file)
+        guard configs.removeValue(forKey: sessionID) != nil else { return }
+        try? FileManager.default.removeItem(at: configURL(sessionID))
+        do {
+            try save()
+        } catch {
+            // Eski kayıt silinen anahtarı sonraki açılışta geri getirmesin.
+            try? FileManager.default.removeItem(at: Self.stateURL(directory))
+            log.error("MCP anahtarları yazılamadı: \(error.localizedDescription, privacy: .public)")
         }
     }
 
-    private static func freeLoopbackPort() -> UInt16? {
-        let descriptor = socket(AF_INET, SOCK_STREAM, 0)
-        guard descriptor >= 0 else { return nil }
-        defer { close(descriptor) }
+    private static func stateURL(_ directory: URL) -> URL { directory.appending(path: "browser-server.json") }
+
+    private func configURL(_ sessionID: Session.ID) -> URL { directory.appending(path: "mcp-\(sessionID.uuidString).json") }
+
+    private func save() throws {
+        try PrivateFile.write(JSONEncoder().encode(Saved(port: port, grants: configs)), to: Self.stateURL(directory), privateDirectory: true)
+    }
+
+    private func write(_ grant: Grant, for sessionID: Session.ID) throws {
+        let config: [String: Any] = ["mcpServers": [MCPProtocol.serverName: [
+            "type": "http",
+            "url": "http://127.0.0.1:\(port)/mcp",
+            "headers": ["Authorization": "Bearer \(grant.token)", "X-Kokpit-Session": sessionID.uuidString],
+        ]]]
+        try PrivateFile.write(JSONSerialization.data(withJSONObject: config), to: configURL(sessionID), privateDirectory: true)
+    }
+
+    private func removeOrphans() {
+        let known = Set(configs.keys.map { configURL($0).lastPathComponent })
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: directory.path(percentEncoded: false))) ?? []
+        where name.hasPrefix("mcp-") && name.hasSuffix(".json") && !known.contains(name) {
+            try? FileManager.default.removeItem(at: directory.appending(path: name))
+        }
+    }
+
+    /// Sistemin giden bağlantılara dağıttığı aralığın (49152 ve üstü) altından seçilir: kapı, Kokpit kapalıyken rastgele
+    /// bir bağlantıya gitmesin. Telefon erişiminin kapıları da bu aralığın dışındadır.
+    private static func freePort() -> UInt16? {
+        for _ in 0..<50 {
+            let port = UInt16.random(in: 41_000..<47_000)
+            if isFree(port) { return port }
+        }
+        return nil
+    }
+
+    static func isFree(_ port: UInt16) -> Bool {
         var address = sockaddr_in()
         address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
         address.sin_family = sa_family_t(AF_INET)
+        address.sin_port = port.bigEndian
         address.sin_addr.s_addr = inet_addr("127.0.0.1")
-        var length = socklen_t(MemoryLayout<sockaddr_in>.size)
-        let isBound = withUnsafeMutablePointer(to: &address) { pointer in
-            pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(descriptor, $0, length) == 0 && getsockname(descriptor, $0, &length) == 0 }
+        func attempt(_ body: (Int32, UnsafePointer<sockaddr>, socklen_t) -> Int32) -> Bool {
+            let descriptor = socket(AF_INET, SOCK_STREAM, 0)
+            guard descriptor >= 0 else { return false }
+            defer { close(descriptor) }
+            return withUnsafePointer(to: &address) { pointer in
+                pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { body(descriptor, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) == 0 }
+            }
         }
-        return isBound ? UInt16(bigEndian: address.sin_port) : nil
+        // Bütün adresleri dinleyen bir program varken de bağlanma başarılı olur; önce yanıt veren var mı bakılır.
+        guard !attempt({ connect($0, $1, $2) }) else { return false }
+        return attempt { descriptor, address, length in
+            // Az önce kapanan Kokpit'in bağlantıları kapıyı bir süre dolu gösterir.
+            var reuse: Int32 = 1
+            setsockopt(descriptor, SOL_SOCKET, SO_REUSEADDR, &reuse, socklen_t(MemoryLayout<Int32>.size))
+            return bind(descriptor, address, length)
+        }
     }
 
     private func receive(_ connection: NWConnection, buffer: Data) {

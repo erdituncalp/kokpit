@@ -10,6 +10,8 @@ Sekmeyi kapatmak o sekmenin kaydını siler. Ayarı kapatmak Kokpit’in tüm te
 
 Varsayılan çalışma alanı `~/Library/Application Support/Kokpit/` altındadır. `workspace.json` proje yolları, sekme bilgileri ve tarayıcı adresleri içerebilir. Kokpit çalışma alanını, `scrollback/` içindeki kayıtları ve telefon anahtarını yalnızca dosya sahibine okuma ve yazma izniyle kaydeder. Bu izinler aynı macOS kullanıcısı adına çalışan diğer süreçlere karşı koruma sağlamaz. Hata bildirirken bu dosyaları paylaşma.
 
+Claude sekmeleri dahili tarayıcıya yalnızca bu Mac’i dinleyen bir sunucu üzerinden ulaşır. Sunucunun adresi ve her sekmenin ayrı anahtarı aynı dosya izniyle `run/shared/` içinde tutulur; böylece Claude’un arka plana aldığı konuşma, Kokpit yeniden açılınca bağlanabilir. Sekmeyi kapatmak anahtarını siler.
+
 ## Dosyalar paneli
 
 Dosyalar panelinde düzenleyip kaydetmediğin metin, Kokpit kapansa da kaybolmasın diye çalışma alanının `drafts/` klasörüne düz metin olarak yedeklenir. `.env` gibi gizli dosyalar da buna dahildir. Yedek yalnızca dosya sahibine okuma ve yazma izniyle yazılır; dosyayı kaydedince ya da sekmeyi kaydetmeden kapatınca silinir.

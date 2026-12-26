@@ -30,10 +30,11 @@ final class AppServices {
         performance.start()
         let turns = turns
         let directory = RuntimeDirectory.make(beside: WorkspaceStore.defaultFileURL)
+        let shared = RuntimeDirectory.claimShared(beside: WorkspaceStore.defaultFileURL, fallback: directory)
         remote = RemoteAccess(store: store, usage: usage, workspace: WorkspaceStore.defaultFileURL, temporary: directory, sleepLock: sleep)
         let remote = remote
         do {
-            let bridge = try HookBridge(directory: directory)
+            let bridge = try HookBridge(directory: shared)
             bridge.onEvent = { event in
                 store.apply(event)
                 // Claude başlığı ilk iletiden kısa süre sonra yazar; tur bitince de güncellemiş olabilir.
@@ -69,7 +70,7 @@ final class AppServices {
         let devices = devices
         let files = files
         do {
-            let server = try MCPServer(directory: directory) { sessionID, accountID, name, arguments in
+            let server = try MCPServer(directory: shared, restoring: Set(store.claudeSessions.map(\.session.id))) { sessionID, accountID, name, arguments in
                 guard let project = store.browserProject(for: sessionID, authorizedAccount: accountID) else {
                     return .failure("Tarayıcıya erişmek için proje ve Claude sekmesi aynı hesapta açık olmalı.")
                 }
