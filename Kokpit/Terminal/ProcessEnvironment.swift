@@ -38,11 +38,13 @@ enum ProcessEnvironment {
         case .shell:
             return ["-l", "-i"]
         case .claude:
+            // Süren konuşma ayarlarını başlarken almıştır; `attach` seçenek kabul etmez.
+            if case .attach(let job) = launch { return ["-l", "-i", "-c", "command claude attach \(quoted(job)); exec \(quoted(shell)) -l -i"] }
             let settings = settingsPath.map { " --settings \(quoted($0))" } ?? ""
             let conversation = switch launch {
             case .fresh(let id): " --session-id \(quoted(id))"
             case .resume(let id): " --resume \(quoted(id))"
-            case .plain: ""
+            case .plain, .attach: ""
             }
             let mcp = mcpConfigPath.map { " --mcp-config \(quoted($0))" } ?? ""
             // İstem tek bir argüman olarak geçer; "-" ile başlarsa seçenek sanılmasın diye başına boşluk konur.

@@ -117,6 +117,7 @@ struct TerminalPane: NSViewRepresentable {
             promptSuggestions: kind == .claude && promptSuggestions
         )
         let shell = ProcessEnvironment.shell(from: env)
+        let launch = kind == .claude ? launch.attachingToBackground { BackgroundConversation.job(of: $0, configDir: configDir) } : launch
         view.startProcess(
             executable: shell,
             args: ProcessEnvironment.arguments(for: kind, shell: shell, settingsPath: hook?.settingsPath, launch: launch, mcpConfigPath: mcpConfigPath,

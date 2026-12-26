@@ -34,6 +34,8 @@ enum ClaudeLaunch: Equatable, Sendable {
     /// Yeni konuşma; kimliği uygulama verir ki yeniden açılışta aynı konuşmaya dönülebilsin.
     case fresh(id: String)
     case resume(id: String)
+    /// Konuşma Claude'un arka planında sürüyor; sekme ona bağlanır.
+    case attach(job: String)
     /// Geçmişten açılmış ama dosyası artık bulunmayan konuşma: kimlik vermeden başlat.
     case plain
 
@@ -45,6 +47,12 @@ enum ClaudeLaunch: Equatable, Sendable {
             return isNew ? .fresh(id: conversationID) : .plain
         }
         return exists(own) ? .resume(id: own) : .fresh(id: own)
+    }
+
+    /// Süreç başlarken çağrılır: sürdürülecek konuşma arka planda sürüyorsa ona bağlanmayı seçer.
+    func attachingToBackground(_ job: (String) -> String?) -> ClaudeLaunch {
+        guard case .resume(let id) = self, let job = job(id) else { return self }
+        return .attach(job: job)
     }
 }
 
