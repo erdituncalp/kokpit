@@ -369,7 +369,7 @@ enum GitService {
     /// Çakışan dosyalar `git add` ile çözülmüş sayılır; içindeki işaretlerle (`<<<<<<<`) commit edilmesin.
     private static func requireNoConflicts(in directory: String) async throws(GitFailure) {
         guard let state = await conflictState(in: directory), !state.files.isEmpty else { return }
-        throw GitFailure(message: String(localized: "Çakışması çözülmemiş \(state.files.count) dosya var. Önce Git geçmişi panelinden çöz."))
+        throw GitFailure(message: String(localized: "Conflict'i çözülmemiş \(state.files.count) dosya var. Önce Git alanından çöz."))
     }
 
     /// Yalnızca verilen dosyaları commit eder; diğer değişiklikler çalışma kopyasında kalır.

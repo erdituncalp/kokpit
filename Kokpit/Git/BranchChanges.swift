@@ -29,7 +29,7 @@ extension ChangedFile {
             case .added: String(localized: "Yeni")
             case .deleted: String(localized: "Silindi")
             case .renamed: String(localized: "Taşındı")
-            case .conflicted: String(localized: "Çakıştı")
+            case .conflicted: String(localized: "Conflict")
             }
         }
     }

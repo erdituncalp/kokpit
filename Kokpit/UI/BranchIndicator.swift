@@ -76,22 +76,22 @@ final class BranchWatcher {
         do {
             switch action {
             case .fetch:
-                activity = String(localized: "Uzak depo okunuyor…")
+                activity = String(localized: "Fetch ediliyor…")
                 try await GitService.fetch(in: directory)
             case .pull(let strategy):
-                activity = String(localized: "Çekiliyor…")
+                activity = String(localized: "Pull ediliyor…")
                 try await GitService.pull(strategy, in: directory)
             case .push:
-                activity = String(localized: "Gönderiliyor…")
+                activity = String(localized: "Push ediliyor…")
                 try await GitService.push(in: directory)
             }
         } catch {
             hasConflict = await GitService.conflictState(in: directory) != nil
             if !hasConflict {
                 let title = switch action {
-                case .fetch: String(localized: "Uzak depo okunamadı")
-                case .pull: String(localized: "Çekilemedi")
-                case .push: String(localized: "Gönderilemedi")
+                case .fetch: String(localized: "Fetch yapılamadı")
+                case .pull: String(localized: "Pull yapılamadı")
+                case .push: String(localized: "Push yapılamadı")
                 }
                 failure = (title, error.message)
             }
@@ -107,13 +107,13 @@ final class BranchWatcher {
         defer { isSwitching = false }
         let trees = await GitService.worktrees(in: directory)
         if let tree = trees.first(where: { !$0.isCurrent && $0.branch == ref.name }) {
-            failure = (String(localized: "Dala geçilemedi"), String(localized: "\(ref.name) dalı \(tree.name) çalışma kopyasında açık; aynı dal iki yerde açılamaz."))
+            failure = (String(localized: "Checkout yapılamadı"), String(localized: "\(ref.name) branch'i \(tree.name) worktree'sinde açık; aynı branch iki yerde açılamaz."))
             return
         }
         do throws(GitFailure) {
             try await GitService.switchBranch(to: ref, existing: branches, in: directory)
         } catch {
-            failure = (String(localized: "Dala geçilemedi"), error.message)
+            failure = (String(localized: "Checkout yapılamadı"), error.message)
         }
         await reload(directory)
     }
@@ -130,7 +130,7 @@ struct BranchIndicator: View {
 
     var body: some View {
         Menu {
-            Section(isWorking ? "Claude çalışırken dal değiştirilemez" : "Yerel dallar") {
+            Section(isWorking ? "Claude çalışırken checkout yapılmaz" : "Local branches") {
                 ForEach(watcher.branches) { ref in
                     Toggle(ref.name, isOn: Binding { ref.isHead } set: { _ in
                         if !ref.isHead { Task { await watcher.switchTo(ref, in: directory) } }
@@ -140,7 +140,7 @@ struct BranchIndicator: View {
             }
             Divider()
             Button("Git geçmişini göster", systemImage: "arrow.triangle.pull", action: showHistory)
-            Button("Dal adını kopyala", systemImage: "doc.on.doc") {
+            Button("Branch adını kopyala", systemImage: "doc.on.doc") {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(head.name, forType: .string)
             }
@@ -157,7 +157,7 @@ struct BranchIndicator: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
-        .tip(head.isDetached ? String(localized: "Dal üzerinde değil: \(head.name)") : String(localized: "Dal: \(head.name)"), String(localized: "Yerel dalları listeler ve seçtiğine geçer."))
-        .accessibilityLabel(head.isDetached ? "Dal yok, commit \(head.name)" : "Geçerli dal \(head.name)")
+        .tip(head.isDetached ? String(localized: "Detached HEAD: \(head.name)") : String(localized: "Branch: \(head.name)"), String(localized: "Local branch'leri listeler ve seçtiğine checkout yapar."))
+        .accessibilityLabel(head.isDetached ? "Branch yok, commit \(head.name)" : "Geçerli branch \(head.name)")
     }
 }

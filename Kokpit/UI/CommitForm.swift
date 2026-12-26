@@ -75,16 +75,16 @@ struct CommitForm: View {
                     .background(Surface.terminal, in: .rect(cornerRadius: 8))
                     .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
                 if model.conflict != nil {
-                    Text("Önce çakışmaları çöz.").font(.caption).foregroundStyle(Surface.waiting)
+                    Text("Önce conflict'leri çöz.").font(.caption).foregroundStyle(Surface.waiting)
                 } else if isWorking {
                     Text("Claude çalışıyor; dosyalar hâlâ değişebilir.").font(.caption).foregroundStyle(Surface.waiting)
                 }
                 HStack(spacing: 8) {
                     Button { commit(andPush: false) } label: {
-                        Text(chosen.count == model.uncommitted.count ? "Commit et" : "\(chosen.count) dosyayı commit et").frame(maxWidth: .infinity)
+                        Text(chosen.count == model.uncommitted.count ? "Commit" : "Commit (\(chosen.count) dosya)").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
-                    Button { confirmsPush = true } label: { Text("Commit et ve gönder").frame(maxWidth: .infinity) }
+                    Button { confirmsPush = true } label: { Text("Commit and push").frame(maxWidth: .infinity) }
                         .disabled(model.headBranch == nil)
                 }
                 .controlSize(.large)
@@ -94,11 +94,11 @@ struct CommitForm: View {
             .padding(.horizontal, 14)
             .padding(.bottom, 12)
         }
-        .confirmationDialog("Commit edilip \(model.headBranch?.name ?? "") dalı uzak depoya gönderilsin mi?", isPresented: $confirmsPush) {
-            Button("Commit et ve gönder") { commit(andPush: true) }
+        .confirmationDialog("Commit edilip \(model.headBranch?.name ?? "") branch'i remote'a push edilsin mi?", isPresented: $confirmsPush) {
+            Button("Commit and push") { commit(andPush: true) }
             Button("Vazgeç", role: .cancel) {}
         } message: {
-            Text("Daldaki gönderilmemiş bütün commit'ler gider ve uzak depoda herkese görünür.")
+            Text("Branch'teki push edilmemiş bütün commit'ler gider ve remote'ta herkese görünür.")
         }
         // Form açıkken dosya listesi güncel kalır.
         .task {
@@ -135,7 +135,7 @@ struct CommitFilePane: View {
                 }
                 .help(shown.file.path)
                 Spacer(minLength: 8)
-                Button("Çalışma kopyasına dön") { store.showCommitFile(nil, for: project.id) }
+                Button("Commit edilmemişlere dön") { store.showCommitFile(nil, for: project.id) }
                     .help("Commit edilmemiş değişiklikleri gösterir")
             }
             .padding(.horizontal, 14)

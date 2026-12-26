@@ -50,8 +50,8 @@ struct BottomBar: View {
         .background(Surface.panel)
         .overlay(alignment: .top) { Divider() }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .confirmationDialog("\(watcher.head?.name ?? "") dalı uzak depoya gönderilsin mi?", isPresented: $confirmsPush) {
-            Button(String(localized: "git.push", defaultValue: "Gönder")) { sync(.push) }
+        .confirmationDialog("\(watcher.head?.name ?? "") branch'i remote'a push edilsin mi?", isPresented: $confirmsPush) {
+            Button(String(localized: "Push")) { sync(.push) }
             Button("Vazgeç", role: .cancel) {}
         } message: {
             Text(Self.pushMessage(ahead: watcher.ahead))
@@ -72,7 +72,7 @@ struct BottomBar: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(isGitOpen ? "Git alanını kapat (⌘Y)" : "Git alanını aç: dallar, commit'ler ve commit etme (⌘Y)")
+        .help(isGitOpen ? "Git alanını kapat (⌘Y)" : "Git alanını aç: branch'ler, commit'ler ve commit etme (⌘Y)")
         .accessibilityLabel("Git alanı")
         .accessibilityValue(isGitOpen ? "açık" : "kapalı")
     }
@@ -83,10 +83,10 @@ struct BottomBar: View {
             Text(activity)
         } else {
             HStack(spacing: 4) {
-                syncButton("arrow.down", String(localized: "Çek"), watcher.behind) { sync(.pull(.configured)) }
-                    .help("\(head.name) dalını uzak dalıyla günceller")
-                syncButton("arrow.up", String(localized: "git.push", defaultValue: "Gönder"), watcher.ahead) { confirmsPush = true }
-                    .help("\(head.name) dalını uzak depoya gönderir; göndermeden önce sorar")
+                syncButton("arrow.down", String(localized: "Pull"), watcher.behind) { sync(.pull(.configured)) }
+                    .help("\(head.name) branch'ini remote'taki haliyle günceller")
+                syncButton("arrow.up", String(localized: "Push"), watcher.ahead) { confirmsPush = true }
+                    .help("\(head.name) branch'ini remote'a push eder; önce sorar")
             }
             .disabled(isWorking || watcher.isSwitching)
         }
@@ -117,8 +117,8 @@ struct BottomBar: View {
     }
 
     static func pushMessage(ahead: Int) -> String {
-        let warning = String(localized: "Gönderilen commit'ler uzak depoda herkese görünür.")
-        return ahead > 0 ? String(localized: "\(ahead) commit gönderilecek.") + " " + warning : warning
+        let warning = String(localized: "Push edilen commit'ler remote'ta herkese görünür.")
+        return ahead > 0 ? String(localized: "\(ahead) commit push edilecek.") + " " + warning : warning
     }
 
     // MARK: Oturum

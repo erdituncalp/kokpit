@@ -119,7 +119,7 @@ struct ChangesPane: View {
                 }
                 if !model.changeSet.isRepository {
                     ContentUnavailableView {
-                        Label { Text(model.isLoading ? "Okunuyor…" : "Git deposu bulunamadı") } icon: { Glyph("folder", 32) }
+                        Label { Text(model.isLoading ? "Okunuyor…" : "Git reposu bulunamadı") } icon: { Glyph("folder", 32) }
                     } description: {
                         Text(directory.abbreviatingHome).lineLimit(2).truncationMode(.middle)
                     }
@@ -184,15 +184,15 @@ struct ChangesPane: View {
         .sheet(isPresented: $isOpeningPullRequest) { pullRequestSheet }
         .confirmationDialog(confirmationTitle, isPresented: Binding { confirmation != nil } set: { if !$0 { confirmation = nil } }, presenting: confirmation) { kind in
             switch kind {
-            case .merge: Button("Birleştir") { perform(kind) }
-            case .removeWorktree: Button("Worktree'yi sil", role: .destructive) { perform(kind) }
+            case .merge: Button("Merge") { perform(kind) }
+            case .removeWorktree: Button("Remove worktree", role: .destructive) { perform(kind) }
             case .undoTurn: Button("Geri al", role: .destructive) { perform(kind) }
             }
         } message: { kind in
             switch kind {
-            case .undoTurn: Text("Dosyalar bu istemden önceki haline döner: o andan beri değişen dosyalar eski içeriğine gelir, sonradan eklenenler silinir. Bu arada elle yaptığın değişiklikler de geri alınır. Commit'lere ve dallara dokunulmaz; hemen ardından \"Geri almayı geri al\" ile vazgeçebilirsin.")
-            case .merge: Text("\(worktree?.branch ?? "") dalı \(project.path) klasöründeki dala birleştirilir. Çakışma çıkarsa birleştirme geri alınır.")
-            case .removeWorktree: Text("\(worktree?.path ?? "") klasörü kaldırılır ve sekme kapanır. \(worktree?.branch ?? "") dalı ve commit'leri silinmez.")
+            case .undoTurn: Text("Dosyalar bu istemden önceki haline döner: o andan beri değişen dosyalar eski içeriğine gelir, sonradan eklenenler silinir. Bu arada elle yaptığın değişiklikler de geri alınır. Commit'lere ve branch'lere dokunulmaz; hemen ardından \"Geri almayı geri al\" ile vazgeçebilirsin.")
+            case .merge: Text("\(worktree?.branch ?? "") branch'i \(project.path) klasöründeki branch'e merge edilir. Conflict çıkarsa merge geri alınır.")
+            case .removeWorktree: Text("\(worktree?.path ?? "") klasörü kaldırılır ve sekme kapanır. \(worktree?.branch ?? "") branch'i ve commit'leri silinmez.")
             }
         }
     }
@@ -234,7 +234,7 @@ struct ChangesPane: View {
             HStack(spacing: 2) {
                 scopeButton(.uncommitted, String(localized: "Commit edilmemiş"), count: model.uncommitted.count,
                             help: String(localized: "Son commit'ten beri değişen dosyalar"))
-                scopeButton(.branch, model.base?.isUnpushed == true ? String(localized: "Gönderilmemiş") : String(localized: "Bu dalın tamamı"), count: model.base == nil ? nil : model.branchCount,
+                scopeButton(.branch, model.base?.isUnpushed == true ? String(localized: "Push edilmemiş") : String(localized: "Bu branch'in tamamı"), count: model.base == nil ? nil : model.branchCount,
                             help: branchHelp)
                     .disabled(model.base == nil)
                 scopeButton(.turn, String(localized: "Tek tur"), count: nil, help: turnHelp)
@@ -266,8 +266,8 @@ struct ChangesPane: View {
     }
 
     private var branchHelp: String {
-        guard let base = model.base else { return String(localized: "Karşılaştırılacak bir ana dal ya da uzak depo bulunamadı") }
-        return base.isUnpushed ? String(localized: "\(base.name) dalına henüz gönderilmeyen her şey") : String(localized: "\(base.name) dalından ayrıldığından beri değişen her şey")
+        guard let base = model.base else { return String(localized: "Karşılaştırılacak bir ana branch ya da remote bulunamadı") }
+        return base.isUnpushed ? String(localized: "\(base.name) branch'ine henüz push edilmeyen her şey") : String(localized: "\(base.name) branch'inden ayrıldığından beri değişen her şey")
     }
 
     private var turnHelp: String {
@@ -306,19 +306,19 @@ struct ChangesPane: View {
     private var scopeSentence: Text {
         let range = switch model.scope {
         case .uncommitted: String(localized: "son commit'ten beri değişenler.")
-        case .branch where model.base?.isUnpushed == true: String(localized: "\(model.base?.name ?? "") dalına henüz gönderilmeyen her şey.")
-        case .branch: String(localized: "\(model.base?.name ?? "") dalından ayrıldığından beri değişen her şey.")
+        case .branch where model.base?.isUnpushed == true: String(localized: "\(model.base?.name ?? "") branch'ine henüz push edilmeyen her şey.")
+        case .branch: String(localized: "\(model.base?.name ?? "") branch'inden ayrıldığından beri değişen her şey.")
         case .turn: String(localized: "saat \(shownTurn.map(time) ?? "") isteminden sonra değişenler.")
         }
-        guard let branch = model.changeSet.branch else { return Text("Seçili dal yok (ayrık HEAD); \(range)") }
-        return Text("\(Text(branch).fontWeight(.semibold).foregroundStyle(Surface.accent)) dalında, \(range)")
+        guard let branch = model.changeSet.branch else { return Text("Seçili branch yok (detached HEAD); \(range)") }
+        return Text("\(Text(branch).fontWeight(.semibold).foregroundStyle(Surface.accent)) branch'inde, \(range)")
     }
 
     private var scopeNote: String {
         switch model.scope {
-        case .uncommitted: String(localized: "Bu dalda commit edilmiş olanlar ve diğer dallar burada görünmez.")
-        case .branch: String(localized: "Commit edilenler ve edilmeyenler birlikte. Diğer dallar burada görünmez.")
-        case .turn: String(localized: "Öteki turlar ve diğer dallar burada görünmez.")
+        case .uncommitted: String(localized: "Bu branch'te commit edilmiş olanlar ve diğer branch'ler burada görünmez.")
+        case .branch: String(localized: "Commit edilenler ve edilmeyenler birlikte. Diğer branch'ler burada görünmez.")
+        case .turn: String(localized: "Öteki turlar ve diğer branch'ler burada görünmez.")
         }
     }
 
@@ -327,17 +327,17 @@ struct ChangesPane: View {
         let isUnpushed = model.base?.isUnpushed == true
         ContentUnavailableView {
             Label {
-                Text(model.scope == .uncommitted ? "Commit edilmemiş değişiklik yok" : model.scope == .branch ? (isUnpushed ? "Gönderilmemiş değişiklik yok" : "Bu dalda değişiklik yok") : "Bu turda hiçbir dosya değişmedi")
+                Text(model.scope == .uncommitted ? "Commit edilmemiş değişiklik yok" : model.scope == .branch ? (isUnpushed ? "Push edilmemiş değişiklik yok" : "Bu branch'te değişiklik yok") : "Bu turda hiçbir dosya değişmedi")
             } icon: { Glyph("done", 32).foregroundStyle(Surface.done) }
         } description: {
             if model.scope == .uncommitted {
                 Text(model.branchCount == 0 ? "Dosyalar son commit ile aynı."
-                    : isUnpushed ? "Dosyalar son commit ile aynı. Commit edilmiş ama henüz gönderilmemiş \(model.branchCount) dosya var."
-                    : "Dosyalar son commit ile aynı. Bu dalda daha önce commit edilmiş \(model.branchCount) dosya var.")
+                    : isUnpushed ? "Dosyalar son commit ile aynı. Commit edilmiş ama henüz push edilmemiş \(model.branchCount) dosya var."
+                    : "Dosyalar son commit ile aynı. Bu branch'te daha önce commit edilmiş \(model.branchCount) dosya var.")
             }
         } actions: {
             if model.scope == .uncommitted, model.branchCount > 0 {
-                Button(isUnpushed ? "Gönderilmemişleri göster" : "Bu dalın tamamını göster") { kind = .branch }.buttonStyle(.borderedProminent)
+                Button(isUnpushed ? "Push edilmemişleri göster" : "Bu branch'in tamamını göster") { kind = .branch }.buttonStyle(.borderedProminent)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -541,7 +541,7 @@ struct ChangesPane: View {
         HStack(spacing: 8) {
             if model.scope == .uncommitted {
                 let chosen = files.count { !excluded.contains($0.path) }
-                Button("Commit et…") {
+                Button("Commit…") {
                     message = ""
                     isCommitting = true
                 }
@@ -562,12 +562,12 @@ struct ChangesPane: View {
             Spacer(minLength: 0)
             if worktree != nil, shownTurn == nil {
                 let isClean = model.uncommitted.isEmpty
-                Button("Ana dala birleştir…") { confirmation = .merge }
+                Button("Merge into main branch…") { confirmation = .merge }
                     .disabled(!isClean || isBusy)
-                    .help(isClean ? "Bu dalı proje klasöründeki dala birleştirir" : "Önce değişiklikleri commit et")
-                Button("Worktree'yi sil…", role: .destructive) { confirmation = .removeWorktree }
+                    .help(isClean ? "Bu branch'i proje klasöründeki branch'e merge eder" : "Önce değişiklikleri commit et")
+                Button("Remove worktree…", role: .destructive) { confirmation = .removeWorktree }
                     .disabled(!isClean || isBusy)
-                    .help(isClean ? "Klasörü kaldırır; dal silinmez" : "Commit edilmemiş değişiklik varken silinmez")
+                    .help(isClean ? "Klasörü kaldırır; branch silinmez" : "Commit edilmemiş değişiklik varken kaldırılmaz")
             }
             pullRequestControl
         }
@@ -576,8 +576,8 @@ struct ChangesPane: View {
 
     private var confirmationTitle: String {
         switch confirmation {
-        case .merge: String(localized: "Dal birleştirilsin mi?")
-        case .removeWorktree: String(localized: "Worktree silinsin mi?")
+        case .merge: String(localized: "Branch merge edilsin mi?")
+        case .removeWorktree: String(localized: "Worktree kaldırılsın mı?")
         case .undoTurn: String(localized: "Bu turdaki değişiklikler geri alınsın mı?")
         case nil: ""
         }
@@ -595,24 +595,24 @@ struct ChangesPane: View {
                 .foregroundStyle(pullRequest.failed > 0 ? Color.red : Color.accentColor)
                 .help("Pull request'i tarayıcıda aç")
             } else {
-                Button("PR aç…") {
+                Button("Open PR…") {
                     pullRequestTitle = ""
                     pullRequestBody = ""
                     isOpeningPullRequest = true
                 }
                 .disabled(isBusy)
-                .help("Dalı origin'e gönderir ve GitHub'da pull request açar (gh gerekir)")
+                .help("Branch'i origin'e push eder ve GitHub'da pull request açar (gh gerekir)")
             }
         }
     }
 
     private var pullRequestSheet: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Pull request aç").font(.headline)
+            Text("Open pull request").font(.headline)
             let branch = model.changeSet.branch ?? ""
             Text(model.uncommitted.isEmpty
-                ? "\(branch) dalı origin'e gönderilir ve GitHub'da pull request açılır. Yalnızca commit edilmiş değişiklikler gider. GitHub'ın `gh` aracı ve onun girişi kullanılır."
-                : "\(branch) dalı origin'e gönderilir ve GitHub'da pull request açılır. Yalnızca commit edilmiş değişiklikler gider; commit edilmemiş \(model.uncommitted.count) dosya gitmez. GitHub'ın `gh` aracı ve onun girişi kullanılır.")
+                ? "\(branch) branch'i origin'e push edilir ve GitHub'da pull request açılır. Yalnızca commit edilmiş değişiklikler gider. GitHub'ın `gh` aracı ve onun girişi kullanılır."
+                : "\(branch) branch'i origin'e push edilir ve GitHub'da pull request açılır. Yalnızca commit edilmiş değişiklikler gider; commit edilmemiş \(model.uncommitted.count) dosya gitmez. GitHub'ın `gh` aracı ve onun girişi kullanılır.")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             TextField("Başlık", text: $pullRequestTitle)
@@ -623,7 +623,7 @@ struct ChangesPane: View {
             HStack {
                 Spacer()
                 Button("Vazgeç", role: .cancel) { isOpeningPullRequest = false }
-                Button("Gönder ve PR aç") {
+                Button("Push and open PR") {
                     isOpeningPullRequest = false
                     let title = pullRequestTitle.trimmingCharacters(in: .whitespacesAndNewlines)
                     let body = pullRequestBody
@@ -674,8 +674,8 @@ struct ChangesPane: View {
             let chosen = files.filter { !excluded.contains($0.path) }
             let branch = model.changeSet.branch ?? String(localized: "geçerli")
             Text(chosen.count == files.count
-                ? "\(files.count) dosyadaki bütün değişiklikler \(branch) dalına commit edilir."
-                : "Seçili \(chosen.count) dosya \(branch) dalına commit edilir; diğer \(files.count - chosen.count) dosya olduğu gibi kalır.")
+                ? "\(files.count) dosyadaki bütün değişiklikler \(branch) branch'ine commit edilir."
+                : "Seçili \(chosen.count) dosya \(branch) branch'ine commit edilir; diğer \(files.count - chosen.count) dosya olduğu gibi kalır.")
                 .foregroundStyle(.secondary)
             TextField("Commit iletisi", text: $message, axis: .vertical)
                 .lineLimit(3...8)
@@ -683,7 +683,7 @@ struct ChangesPane: View {
             HStack {
                 Spacer()
                 Button("Vazgeç", role: .cancel) { isCommitting = false }
-                Button("Commit et") {
+                Button("Commit") {
                     isCommitting = false
                     let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
                     let chosen = files.filter { !excluded.contains($0.path) }.map(\.path)
@@ -726,7 +726,7 @@ struct ChangesPane: View {
         switch kind {
         case .undoTurn: break
         case .merge:
-            run(String(localized: "\(worktree.branch) birleştirildi.")) { () async throws(GitFailure) in try await GitService.merge(branch: worktree.branch, into: project.path) }
+            run(String(localized: "\(worktree.branch) merge edildi.")) { () async throws(GitFailure) in try await GitService.merge(branch: worktree.branch, into: project.path) }
         case .removeWorktree:
             // Sekmenin süreci klasörün içinde çalışır; önce sekme kapanır.
             store.closeSession(session.id)

@@ -87,7 +87,7 @@ struct SidePanelTests {
         #expect(BranchWatcher.count("↑", in: "↑2 ↓14") == 2)
         #expect(BranchWatcher.count("↓", in: "↑2 ↓14") == 14)
         #expect(BranchWatcher.count("↑", in: "") == 0)
-        #expect(BottomBar.pushMessage(ahead: 3).hasPrefix("3 commit gönderilecek."))
+        #expect(BottomBar.pushMessage(ahead: 3).hasPrefix("3 commit push edilecek."))
     }
 
     @Test func gitAlanindanSeciliDosyalarCommitEdilir() async throws {

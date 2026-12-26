@@ -71,13 +71,13 @@ struct GitTab: View {
 
     private var bar: some View {
         HStack(spacing: 8) {
-            Picker("Depo", selection: $focused) {
-                Text("Bütün depolar (\(scan.repos.count))").tag(GitRepo.ID?.none)
+            Picker("Repo", selection: $focused) {
+                Text("Bütün repolar (\(scan.repos.count))").tag(GitRepo.ID?.none)
                 Divider()
                 ForEach(scan.repos) { Text($0.relative).tag(GitRepo.ID?.some($0.id)) }
             }
             .fixedSize()
-            .help("Bu klasör bir git deposu değil; altındaki depolar birlikte ya da tek tek gösterilir")
+            .help("Bu klasör bir Git reposu değil; altındaki repolar birlikte ya da tek tek gösterilir")
             if focused == nil {
                 if let notice = model.notice {
                     Text(notice).font(.caption).foregroundStyle(.secondary).lineLimit(2).textSelection(.enabled)
@@ -87,15 +87,15 @@ struct GitTab: View {
                 }
                 Spacer()
                 if model.isLoading || model.isBusy { ProgressView().controlSize(.small) }
-                Button("Tümünü getir", systemImage: "arrow.down.circle") { Task { await model.fetchAll() } }
+                Button("Fetch all", systemImage: "arrow.down.circle") { Task { await model.fetchAll() } }
                     .disabled(model.isBusy)
-                    .help("Bütün depolarda git fetch çalıştırır; çalışma kopyalarına dokunmaz")
+                    .help("Bütün repolarda git fetch çalıştırır; dosyalarına dokunmaz")
                 Button { Task { await model.reload() } } label: { Glyph("refresh", 15) }
                     .accessibilityLabel("Yenile")
                     .help("Yenile")
             } else {
                 Spacer()
-                Button("Bütün depolar", systemImage: "square.stack.3d.up") { focused = nil }
+                Button("Bütün repolar", systemImage: "square.stack.3d.up") { focused = nil }
             }
         }
         .font(.callout)
@@ -139,12 +139,12 @@ struct MultiRepoPane: View {
         }
         .task(id: "\(repos.map(\.id))|\(isWorking)") { await model.load(repos: repos) }
         .onChange(of: model.scope) { Task { await model.reload() } }
-        .confirmationDialog("Bu dala geçilsin mi?", isPresented: Binding { pendingSwitch != nil } set: { if !$0 { pendingSwitch = nil } },
+        .confirmationDialog("Bu branch'e geçilsin mi?", isPresented: Binding { pendingSwitch != nil } set: { if !$0 { pendingSwitch = nil } },
                             presenting: pendingSwitch) { ref in
-            Button("\(ref.repos.count) depoda geç") { Task { await model.switchEverywhere(to: ref) } }
+            Button("Checkout (\(ref.repos.count) repo)") { Task { await model.switchEverywhere(to: ref) } }
             Button("Vazgeç", role: .cancel) {}
         } message: { ref in
-            Text("\(names(of: ref)) depolarının çalışma kopyası \(ref.name) dalına geçer. Zorlama yok: kaydedilmemiş değişikliği ezilecek depoda git reddeder ve o depo olduğu gibi kalır.")
+            Text("\(names(of: ref)) repoları \(ref.name) branch'ine geçer. Zorlama yok: commit edilmemiş değişikliği ezilecek repoda git reddeder ve o repo olduğu gibi kalır.")
         }
         .sheet(item: $shownFile) { file in
             if let detail = model.detail, let item = model.selected {
@@ -161,18 +161,18 @@ struct MultiRepoPane: View {
 
     private var refList: some View {
         VStack(spacing: 0) {
-            TextField("Dal ya da etiket", text: $refFilter)
+            TextField("Branch ya da tag", text: $refFilter)
                 .textFieldStyle(.roundedBorder)
                 .controlSize(.small)
                 .padding(8)
             List(selection: Binding<HistoryModel.Scope?>(get: { model.scope }, set: { if let scope = $0 { model.scope = scope } })) {
                 if refFilter.trimmingCharacters(in: .whitespaces).isEmpty {
-                    Label("HEAD (her deponun geçerli dalı)", systemImage: "location").tag(HistoryModel.Scope.head)
-                    Label("Bütün dallar", systemImage: "arrow.triangle.branch").tag(HistoryModel.Scope.all)
+                    Label("HEAD (each repo)", systemImage: "location").tag(HistoryModel.Scope.head)
+                    Label("All branches", systemImage: "arrow.triangle.branch").tag(HistoryModel.Scope.all)
                 }
-                refGroup(String(localized: "Yerel"), .local, key: "local", symbol: "arrow.triangle.branch")
-                refGroup(String(localized: "Uzak"), .remote, key: "remote", symbol: "arrow.triangle.branch")
-                refGroup(String(localized: "Etiketler"), .tag, key: "tags", symbol: "tag")
+                refGroup(String(localized: "Local"), .local, key: "local", symbol: "arrow.triangle.branch")
+                refGroup(String(localized: "Remote"), .remote, key: "remote", symbol: "arrow.triangle.branch")
+                refGroup(String(localized: "Tags"), .tag, key: "tags", symbol: "tag")
             }
             .listStyle(.sidebar)
             .environment(\.sidebarRowSize, .small)
@@ -228,15 +228,15 @@ struct MultiRepoPane: View {
         .tag(HistoryModel.Scope.ref(ref.full))
         .help(headHelp(ref))
         .accessibilityLabel(ref.heads.isEmpty
-            ? String(localized: "\(ref.name), \(ref.repos.count) depoda")
-            : String(localized: "\(ref.name), \(ref.repos.count) depoda, \(ref.heads.count) depoda geçerli dal"))
+            ? String(localized: "\(ref.name), \(ref.repos.count) repoda")
+            : String(localized: "\(ref.name), \(ref.repos.count) repoda, \(ref.heads.count) repoda geçerli branch"))
         .contextMenu {
             if ref.kind != .tag {
-                Button("\(ref.repos.count) depoda bu dala geç…") { pendingSwitch = ref }
+                Button("Checkout (\(ref.repos.count) repo)…") { pendingSwitch = ref }
                     .disabled(isWorking || model.isBusy || isEverywhere)
                 Divider()
             }
-            Menu("Depoda aç") {
+            Menu("Repoda aç") {
                 ForEach(ref.repos, id: \.self) { index in
                     if repos.indices.contains(index) { Button(repos[index].relative) { open(repos[index]) } }
                 }
@@ -246,10 +246,10 @@ struct MultiRepoPane: View {
     }
 
     private func headHelp(_ ref: MergedRef) -> String {
-        let all = String(localized: "Bulunduğu depolar: \(names(of: ref))")
+        let all = String(localized: "Bulunduğu repolar: \(names(of: ref))")
         guard !ref.heads.isEmpty else { return "\(ref.name)\n\(all)" }
         let heads = ref.heads.compactMap { repos.indices.contains($0) ? repos[$0].name : nil }.joined(separator: ", ")
-        return String(localized: "\(ref.name)\n\(all)\nGeçerli dal olduğu depolar: \(heads)")
+        return String(localized: "\(ref.name)\n\(all)\nGeçerli branch olduğu repolar: \(heads)")
     }
 
     // MARK: Commit listesi
@@ -258,7 +258,7 @@ struct MultiRepoPane: View {
         VStack(spacing: 0) {
             HStack(spacing: 6) {
                 Glyph("search", 15).foregroundStyle(.secondary).accessibilityHidden(true)
-                TextField("İleti, yazar, hash ya da depo", text: $model.filter).textFieldStyle(.plain)
+                TextField("İleti, yazar, hash ya da repo", text: $model.filter).textFieldStyle(.plain)
                 Text("\(model.visible.count) commit").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 10)
@@ -266,7 +266,7 @@ struct MultiRepoPane: View {
             Divider()
             if model.commits.isEmpty {
                 ContentUnavailableView(model.isLoading ? "Okunuyor…" : "Commit yok", systemImage: "clock.arrow.circlepath",
-                                       description: Text(model.isLoading ? "\(repos.count) deponun geçmişi okunuyor." : "Seçili kapsamda hiçbir depoda commit yok."))
+                                       description: Text(model.isLoading ? "\(repos.count) reponun geçmişi okunuyor." : "Seçili kapsamda hiçbir repoda commit yok."))
             } else {
                 ScrollView {
                     LazyVStack(spacing: 0) {
@@ -313,10 +313,10 @@ struct MultiRepoPane: View {
         .onTapGesture { Task { await model.select(item.id) } }
         .contextMenu {
             Button("Hash'i kopyala") { copy(commit.id) }
-            Button("Claude'a gönder") { store.requestInput(String(localized: "\(repo.relative) deposundaki \(commit.shortID) commit'i (\(commit.subject)) hakkında: ")) }
+            Button("Claude'a gönder") { store.requestInput(String(localized: "\(repo.relative) reposundaki \(commit.shortID) commit'i (\(commit.subject)) hakkında: ")) }
                 .disabled(store.activeSession == nil)
             Divider()
-            Button("\(repo.name) deposunu aç") { open(repo) }
+            Button("\(repo.name) reposunu aç") { open(repo) }
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(repo.name): \(commit.subject), \(commit.author)")
@@ -402,16 +402,16 @@ struct ChangesTab: View {
             if scan.directory == directory, scan.isRepository == false, !scan.repos.isEmpty {
                 VStack(spacing: 0) {
                     HStack {
-                        Picker("Depo", selection: $focused) {
+                        Picker("Repo", selection: $focused) {
                             ForEach(scan.repos) { repo in
                                 Text(counts[repo.id, default: 0] > 0 ? String(localized: "\(repo.relative) · \(counts[repo.id, default: 0]) dosya") : repo.relative).tag(GitRepo.ID?.some(repo.id))
                             }
                         }
                         .fixedSize()
-                        .help("Bu klasör bir git deposu değil; değişikliklerine bakılacak alt depoyu seç")
+                        .help("Bu klasör bir Git reposu değil; değişikliklerine bakılacak alt repoyu seç")
                         Spacer()
                         let dirty = counts.values.filter { $0 > 0 }.count
-                        Text(dirty == 0 ? "Hiçbir depoda değişiklik yok" : "\(dirty) depoda değişiklik var").font(.caption).foregroundStyle(.secondary)
+                        Text(dirty == 0 ? "Hiçbir repoda değişiklik yok" : "\(dirty) repoda değişiklik var").font(.caption).foregroundStyle(.secondary)
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)

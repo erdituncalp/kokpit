@@ -2739,7 +2739,7 @@ struct RemoteGitTests {
             try await GitService.push(in: path)
             Issue.record("Uzak deposu olmayan depoda push başarılı sayıldı")
         } catch {
-            #expect(error.message == "Bu deponun uzak deposu yok.")
+            #expect(error.message == "Bu reponun remote'u yok.")
         }
     }
 
@@ -2880,12 +2880,12 @@ struct HistoryEditTests {
         let path = try await makeRepository()
         defer { try? FileManager.default.removeItem(atPath: path) }
         let commits = await log(path)
-        #expect(await GitService.dropBlocker(of: try #require(commits.last), in: path) == "Deponun ilk commit'i silinemez.")
+        #expect(await GitService.dropBlocker(of: try #require(commits.last), in: path) == "Reponun ilk commit'i silinemez.")
         #expect(await GitService.dropBlocker(of: commits[1], in: path) == nil)
 
         // Kaydedilmemiş değişiklik.
         try "kirli\n".write(toFile: path + "/a.txt", atomically: true, encoding: .utf8)
-        #expect(await GitService.dropBlocker(of: commits[1], in: path)?.contains("Kaydedilmemiş") == true)
+        #expect(await GitService.dropBlocker(of: commits[1], in: path)?.contains("Commit edilmemiş") == true)
         try await step(path, "checkout", "-q", "--", "a.txt")
 
         // Başka dalın commit'i.
@@ -2893,13 +2893,13 @@ struct HistoryEditTests {
         try await commit(path, file: "yan.txt", text: "yan\n", message: "yan")
         let side = try #require(await log(path).first)
         try await step(path, "checkout", "-q", "main")
-        #expect(await GitService.dropBlocker(of: side, in: path)?.contains("dalda değil") == true)
+        #expect(await GitService.dropBlocker(of: side, in: path)?.contains("branch'te değil") == true)
 
         // Birleştirme commit'i ve ondan önceki commit.
         try await step(path, "merge", "-q", "--no-ff", "-m", "birlestir", "yan")
         let merged = await log(path)
-        #expect(await GitService.dropBlocker(of: merged[0], in: path) == "Birleştirme commit'i silinemez.")
-        #expect(await GitService.dropBlocker(of: try #require(merged.first { $0.subject == "b" }), in: path)?.contains("birleştirme commit'i var") == true)
+        #expect(await GitService.dropBlocker(of: merged[0], in: path) == "Merge commit'i silinemez.")
+        #expect(await GitService.dropBlocker(of: try #require(merged.first { $0.subject == "b" }), in: path)?.contains("merge commit'i var") == true)
         await #expect(throws: GitFailure.self) { try await GitService.dropCommit(merged[0], in: path) }
         #expect(await log(path) == merged)
     }
@@ -2914,7 +2914,7 @@ struct HistoryEditTests {
         try await step(path, "push", "-q", "-u", "origin", "main")
         try await commit(path, file: "d.txt", text: "d\n", message: "gonderilmemis")
         let commits = await log(path)
-        #expect(await GitService.dropBlocker(of: commits[1], in: path)?.contains("uzak depoya gönderilmiş") == true)
+        #expect(await GitService.dropBlocker(of: commits[1], in: path)?.contains("remote'a push edilmiş") == true)
         #expect(await GitService.dropBlocker(of: commits[0], in: path) == nil)
     }
 
@@ -3057,7 +3057,7 @@ struct RevertAndBranchDeleteTests {
             try await GitService.deleteBranch(head, in: path)
             Issue.record("Üzerinde olunan dal silindi")
         } catch {
-            #expect(error.message.contains("Üzerinde olduğun dal"))
+            #expect(error.message.contains("Üzerinde olduğun branch"))
         }
         let remote = GitRef(full: "refs/remotes/origin/main", name: "origin/main", kind: .remote)
         await #expect(throws: GitFailure.self) { try await GitService.deleteBranch(remote, in: path) }
@@ -3121,14 +3121,14 @@ struct RemoteBranchDeleteTests {
         let repo = try await makeRemote()
         defer { try? FileManager.default.removeItem(atPath: repo.root) }
         let main = try await remoteRef("origin/main", in: repo.clone)
-        #expect(await GitService.remoteDeletionBlocker(of: main, in: repo.clone)?.contains("varsayılan dalı") == true)
+        #expect(await GitService.remoteDeletionBlocker(of: main, in: repo.clone)?.contains("varsayılan branch'i") == true)
         await #expect(throws: GitFailure.self) { _ = try await GitService.deleteRemoteBranch(main, in: repo.clone) }
         // Varsayılan dal bilgisi yoksa da main korunur.
         try await step(repo.clone, "remote", "set-head", "origin", "--delete")
-        #expect(await GitService.remoteDeletionBlocker(of: main, in: repo.clone) == "main dalı buradan silinmez.")
+        #expect(await GitService.remoteDeletionBlocker(of: main, in: repo.clone) == "main branch'i buradan silinmez.")
         #expect(await branches(repo.origin).contains("main"))
         let local = GitRef(full: "refs/heads/main", name: "main", kind: .local)
-        #expect(await GitService.remoteDeletionBlocker(of: local, in: repo.clone) == "Bu bir uzak dal değil.")
+        #expect(await GitService.remoteDeletionBlocker(of: local, in: repo.clone) == "Bu bir remote branch değil.")
     }
 
     @Test func uzaktaZatenSilinmisDalListedenKaldirilir() async throws {
@@ -3224,7 +3224,7 @@ struct ConflictResolutionTests {
             try await GitService.markResolved("a.txt", in: repo.path)
             Issue.record("İşaretli dosya çözüldü sayıldı")
         } catch {
-            #expect(error.message.contains("çakışma işaretleri"))
+            #expect(error.message.contains("conflict işaretleri"))
         }
         try "ana ve yan\n".write(toFile: repo.path + "/a.txt", atomically: true, encoding: .utf8)
         try await GitService.markResolved("a.txt", in: repo.path)
@@ -3574,7 +3574,7 @@ struct StashTagWorktreeTests {
         #expect(model.otherWorktree(holding: "yan")?.path.hasSuffix("/depo-worktrees/yan") == true)
         #expect(model.otherWorktree(holding: "main") == nil)
         await model.switchBranch(to: yan)
-        #expect(model.notice?.contains("çalışma kopyasında açık") == true)
+        #expect(model.notice?.contains("worktree'sinde açık") == true)
         #expect(model.refs.first { $0.isHead }?.name == "main")
         // İçinde olunan ve ana kopya kaldırılmaz.
         await model.removeWorktree(try #require(model.currentWorktree))
@@ -3733,7 +3733,7 @@ struct MergeRebaseTests {
 
         // Kaydedilmemiş değişiklik.
         try "kirli\n".write(toFile: path + "/b.txt", atomically: true, encoding: .utf8)
-        #expect(await GitService.rebaseBlocker(onto: main, in: path)?.contains("Kaydedilmemiş") == true)
+        #expect(await GitService.rebaseBlocker(onto: main, in: path)?.contains("Commit edilmemiş") == true)
         await #expect(throws: GitFailure.self) { _ = try await GitService.rebase(onto: main, in: path) }
         try await step(path, "checkout", "-q", "--", "b.txt")
 
@@ -3744,7 +3744,7 @@ struct MergeRebaseTests {
         try await step(path, "remote", "add", "origin", origin)
         try await step(path, "push", "-q", "-u", "origin", "yan")
         let before = await head(path)
-        #expect(await GitService.rebaseBlocker(onto: main, in: path)?.contains("uzak depoya gönderilmiş") == true)
+        #expect(await GitService.rebaseBlocker(onto: main, in: path)?.contains("remote'a push edilmiş") == true)
         await #expect(throws: GitFailure.self) { _ = try await GitService.rebase(onto: main, in: path) }
         #expect(await head(path) == before)
         // Gönderilmemiş yeni commit tek başına engel değildir ama gönderilmişle birlikte taşınamaz.
@@ -3764,11 +3764,11 @@ struct MergeRebaseTests {
         let model = HistoryModel()
         await model.load(directory: path)
         await model.merge(try #require(model.refs.first { $0.name == "yan" }))
-        #expect(model.notice?.contains("yan, main dalına birleştirildi") == true)
+        #expect(model.notice?.contains("yan, main branch'ine merge edildi") == true)
         #expect(model.notice?.contains("git reset --hard \(before.prefix(8))") == true)
         #expect(model.commits.first?.isMerge == true)
         await model.merge(try #require(model.refs.first { $0.name == "yan" }))
-        #expect(model.notice?.contains("birleştirilecek bir şey yok") == true)
+        #expect(model.notice?.contains("merge edilecek bir şey yok") == true)
     }
 }
 
@@ -3989,9 +3989,9 @@ struct MultiRepoTests {
 
     @Test func dalaGecisOzetiNeOldugunuDepoDepoSoyler() {
         #expect(MultiRepo.switchSummary(branch: "test", done: ["api", "ios"], already: ["android"], failed: [])
-            == "2 depoda test dalına geçildi. 1 depo zaten bu daldaydı.")
+            == "2 repoda test branch'ine geçildi. 1 repo zaten bu branch'teydi.")
         #expect(MultiRepo.switchSummary(branch: "test", done: [], already: [], failed: [("api", "kaydedilmemiş değişiklik")])
-            == "1 depoda geçilemedi, hiçbir şey değişmedi: api (kaydedilmemiş değişiklik)")
+            == "1 repoda checkout yapılamadı, hiçbir şey değişmedi: api (kaydedilmemiş değişiklik)")
     }
 
     @MainActor
@@ -4034,7 +4034,7 @@ struct MultiRepoTests {
         #expect(try String(contentsOfFile: root + "/grup/ios/a.txt", encoding: .utf8) == "kaydedilmedi\n")
         #expect(await GitService.headLabel(in: root + "/tek")?.name == "main")
         let notice = try #require(model.notice)
-        #expect(notice.hasPrefix("1 depoda test dalına geçildi. 1 depoda geçilemedi, hiçbir şey değişmedi: ios ("))
+        #expect(notice.hasPrefix("1 repoda test branch'ine geçildi. 1 repoda checkout yapılamadı, hiçbir şey değişmedi: ios ("))
         #expect(model.refs.first { $0.full == "refs/heads/test" }?.heads == [0])
 
         // Kök depo değilken tarama alt depoları verir; depo olan klasörde vermez.

@@ -21,8 +21,8 @@ struct MergeEditor: View {
         var line: Int
     }
 
-    private var oursTitle: String { isRebase ? String(localized: "Üzerine taşınan dal") : String(localized: "Bu dal") }
-    private var theirsTitle: String { isRebase ? String(localized: "Kendi commit'in") : String(localized: "Gelen") }
+    private var oursTitle: String { isRebase ? String(localized: "Ours (üzerine rebase edilen)") : String(localized: "Ours (bu branch)") }
+    private var theirsTitle: String { isRebase ? String(localized: "Theirs (kendi commit'in)") : String(localized: "Theirs (gelen)") }
     private var decidedCount: Int { choices.count { $0.decided } }
 
     var body: some View {
@@ -32,7 +32,7 @@ struct MergeEditor: View {
                 Text(path).font(.headline.monospaced()).lineLimit(1).truncationMode(.head)
                 Spacer()
                 if document != nil {
-                    Text("\(decidedCount) / \(choices.count) çakışma karara bağlandı")
+                    Text("\(decidedCount) / \(choices.count) conflict karara bağlandı")
                         .font(.callout.monospacedDigit())
                         .foregroundStyle(decidedCount == choices.count ? .green : .secondary)
                 }
@@ -58,7 +58,7 @@ struct MergeEditor: View {
             }
             Divider()
             HStack {
-                Text("Seçili satırlar kalır: önce \(oursTitle.lowercased(with: AppLanguage.locale)) tarafından, sonra \(theirsTitle.lowercased(with: AppLanguage.locale)) tarafından seçilenler. Bir satırı kalem simgesiyle yerinde düzenle; bloğu serbestçe yazmak için “Sonucu düzenle”ye bas.")
+                Text("Seçili satırlar kalır: önce “\(oursTitle)”, sonra “\(theirsTitle)” altında seçilenler. Bir satırı kalem simgesiyle yerinde düzenle; bloğu serbestçe yazmak için “Sonucu düzenle”ye bas.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -87,7 +87,7 @@ struct MergeEditor: View {
             return
         }
         guard let parsed = ConflictDocument.parse(text) else {
-            failure = String(localized: "Dosyada çakışma bloğu bulunamadı ya da işaretler bozuk. Düzenlediysen “Düzenledim: çözüldü olarak işaretle”yi kullan.")
+            failure = String(localized: "Dosyada conflict bloğu bulunamadı ya da işaretler bozuk. Düzenlediysen “Düzenledim: çözüldü olarak işaretle”yi kullan.")
             return
         }
         choices = Array(repeating: .init(), count: parsed.hunks.count)
@@ -134,7 +134,7 @@ struct MergeEditor: View {
                 Image(systemName: choice.decided ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                     .foregroundStyle(choice.decided ? .green : .orange)
                     .accessibilityLabel(choice.decided ? "Karara bağlandı" : "Karar bekliyor")
-                Text("Çakışma \(index + 1)").font(.callout.weight(.semibold))
+                Text("Conflict \(index + 1)").font(.callout.weight(.semibold))
                 Spacer()
                 if choice.custom == nil {
                     Button(oursTitle) { set(index, ours: Set(hunk.ours.indices), theirs: []) }
@@ -157,7 +157,7 @@ struct MergeEditor: View {
                     .padding(4)
                     .background(.background.opacity(0.6), in: .rect(cornerRadius: 6))
                     .frame(height: CGFloat(min(max((choice.custom ?? "").components(separatedBy: "\n").count + 1, 4), 16)) * 18)
-                    .accessibilityLabel("Çakışma \(index + 1) sonucu")
+                    .accessibilityLabel("Conflict \(index + 1) sonucu")
             } else {
                 side(title: "\(oursTitle) · \(hunk.oursLabel)", hunk: index, isOurs: true, lines: hunk.ours, selected: choice.ours, edits: choice.oursEdits, tint: .blue)
                 side(title: "\(theirsTitle) · \(hunk.theirsLabel)", hunk: index, isOurs: false, lines: hunk.theirs, selected: choice.theirs, edits: choice.theirsEdits, tint: .purple)

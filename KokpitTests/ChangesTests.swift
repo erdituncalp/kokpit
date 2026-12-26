@@ -67,7 +67,7 @@ struct DiffSectionTests {
     }
 
     @Test func durumKodlariSozcugeCevrilir() {
-        let codes = ["M": "Değişti", "MM": "Değişti", "??": "Yeni", "A": "Yeni", "AM": "Yeni", "D": "Silindi", "R": "Taşındı", "RM": "Taşındı", "UU": "Çakıştı", "AA": "Çakıştı"]
+        let codes = ["M": "Değişti", "MM": "Değişti", "??": "Yeni", "A": "Yeni", "AM": "Yeni", "D": "Silindi", "R": "Taşındı", "RM": "Taşındı", "UU": "Conflict", "AA": "Conflict"]
         for (code, title) in codes { #expect(ChangedFile(path: "a", status: code).change.title == title, "\(code)") }
         #expect(GitService.parseNameStatus("R100\0eski.txt\0yeni.txt\0M\0b.txt\0")
             == [ChangedFile(path: "yeni.txt", status: "R", oldPath: "eski.txt"), ChangedFile(path: "b.txt", status: "M")])

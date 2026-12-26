@@ -46,32 +46,32 @@ struct HistoryPane: View {
         var title: String {
             switch self {
             case .dropStash: String(localized: "Stash silinsin mi?")
-            case .deleteTag: String(localized: "Etiket silinsin mi?")
-            case .pushTag: String(localized: "Etiket uzak depoya gönderilsin mi?")
-            case .removeWorktree: String(localized: "Çalışma kopyası kaldırılsın mı?")
-            case .rebase(let ref, let head): String(localized: "\(head) dalı \(ref.name) üzerine taşınsın mı?")
+            case .deleteTag: String(localized: "Tag silinsin mi?")
+            case .pushTag: String(localized: "Tag remote'a push edilsin mi?")
+            case .removeWorktree: String(localized: "Worktree kaldırılsın mı?")
+            case .rebase(let ref, let head): String(localized: "\(head), \(ref.name) üzerine rebase edilsin mi?")
             }
         }
 
         var action: String {
             switch self {
-            case .dropStash: String(localized: "Stash'i sil")
-            case .deleteTag: String(localized: "Etiketi sil")
-            case .pushTag: String(localized: "git.push", defaultValue: "Gönder")
-            case .removeWorktree: String(localized: "Kopyayı kaldır")
-            case .rebase: String(localized: "Rebase yap")
+            case .dropStash: String(localized: "Drop stash")
+            case .deleteTag: String(localized: "Delete tag")
+            case .pushTag: String(localized: "Push")
+            case .removeWorktree: String(localized: "Remove worktree")
+            case .rebase: String(localized: "Rebase")
             }
         }
 
         var message: String {
             switch self {
             case .dropStash(let stash): String(localized: "\(stash.title)\n\nStash'teki değişiklikler listeden kalkar. Sonuç iletisindeki komutla bir süre geri getirilebilir.")
-            case .deleteTag(let ref): String(localized: "\(ref.name) etiketi yalnızca bu Mac'ten silinir; uzak depodaki etikete dokunulmaz. Gösterdiği commit silinmez.")
-            case .pushTag(let ref): String(localized: "\(ref.name) etiketi uzak depoya gönderilir ve depoyu kullanan herkes görür. Gönderilmiş etiketi geri almak zordur.")
+            case .deleteTag(let ref): String(localized: "\(ref.name) tag'i yalnızca bu Mac'ten silinir; remote'taki tag'e dokunulmaz. Gösterdiği commit silinmez.")
+            case .pushTag(let ref): String(localized: "\(ref.name) tag'i remote'a push edilir ve repoyu kullanan herkes görür. Push edilmiş tag'i geri almak zordur.")
             case .removeWorktree(let tree):
-                tree.branch.map { String(localized: "\(tree.path) klasörü kaldırılır. \($0) dalı silinmez. Klasörde kaydedilmemiş değişiklik varsa git kaldırmayı reddeder.") }
-                    ?? String(localized: "\(tree.path) klasörü kaldırılır. Commit'leri silinmez. Klasörde kaydedilmemiş değişiklik varsa git kaldırmayı reddeder.")
-            case .rebase(let ref, let head): String(localized: "\(head) dalının \(ref.name) dalında olmayan commit'leri \(ref.name) dalının ucuna yeniden yazılır; hash'leri değişir. Bu commit'ler henüz gönderilmemiş. Çakışma çıkarsa çakışma bölümünde çözersin ya da vazgeçersin.")
+                tree.branch.map { String(localized: "\(tree.path) klasörü kaldırılır. \($0) branch'i silinmez. Klasörde commit edilmemiş değişiklik varsa git kaldırmayı reddeder.") }
+                    ?? String(localized: "\(tree.path) klasörü kaldırılır. Commit'leri silinmez. Klasörde commit edilmemiş değişiklik varsa git kaldırmayı reddeder.")
+            case .rebase(let ref, let head): String(localized: "\(head) branch'inin \(ref.name) branch'inde olmayan commit'leri \(ref.name) branch'inin ucuna yeniden yazılır; hash'leri değişir. Bu commit'ler henüz push edilmemiş. Conflict çıkarsa conflict bölümünde çözersin ya da abort edersin.")
             }
         }
 
@@ -107,8 +107,8 @@ struct HistoryPane: View {
 
         var label: LocalizedStringKey {
             switch self {
-            case .branches: "Dallar"
-            case .commits: "Commit’ler"
+            case .branches: "Branches"
+            case .commits: "Commits"
             case .detail: "Commit"
             }
         }
@@ -168,7 +168,7 @@ struct HistoryPane: View {
                 ContentUnavailableView {
                     Label { Text("Git geçmişi yok") } icon: { Glyph("history", 28) }
                 } description: {
-                    Text("Bu klasörde bir Git deposu bulunamadı.")
+                    Text("Bu klasörde bir Git reposu bulunamadı.")
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -189,16 +189,16 @@ struct HistoryPane: View {
         historyContent
             .confirmationDialog("Bu commit silinsin mi?", isPresented: Binding { model.pendingDrop != nil } set: { if !$0 { model.pendingDrop = nil } },
                                 presenting: model.pendingDrop) { commit in
-                Button("Commit'i sil", role: .destructive) { Task { await model.drop(commit) } }
+                Button("Drop commit", role: .destructive) { Task { await model.drop(commit) } }
                 Button("Vazgeç", role: .cancel) {}
             } message: { commit in
-                Text("\(commit.shortID) · \(commit.subject)\n\nCommit ve getirdiği değişiklikler \(model.headBranch?.name ?? String(localized: "bu")) dalının geçmişinden çıkarılır; sonraki commit'ler yeniden yazılır. Sonraki commit'ler buna dayanıyorsa işlem yapılmaz.")
+                Text("\(commit.shortID) · \(commit.subject)\n\nCommit ve getirdiği değişiklikler \(model.headBranch?.name ?? String(localized: "bu")) branch'inin geçmişinden çıkarılır; sonraki commit'ler yeniden yazılır. Sonraki commit'ler buna dayanıyorsa işlem yapılmaz.")
             }
-            .confirmationDialog(model.pendingBranchDeletion?.ref.kind == .remote ? "Dal uzak depodan silinsin mi?" : "Dal silinsin mi?",
+            .confirmationDialog(model.pendingBranchDeletion?.ref.kind == .remote ? "Branch remote'tan silinsin mi?" : "Branch silinsin mi?",
                                 isPresented: Binding { model.pendingBranchDeletion != nil } set: { if !$0 { model.pendingBranchDeletion = nil } },
                                 presenting: model.pendingBranchDeletion) { deletion in
                 let isRemote = deletion.ref.kind == .remote
-                Button(deletion.unique > 0 ? "Yine de sil" : (isRemote ? "Uzak depodan sil" : "Dalı sil"), role: .destructive) { Task { await model.deleteBranch(deletion.ref) } }
+                Button(deletion.unique > 0 ? "Delete anyway" : (isRemote ? "Delete remote branch" : "Delete branch"), role: .destructive) { Task { await model.deleteBranch(deletion.ref) } }
                 Button("Vazgeç", role: .cancel) {}
             } message: { deletion in
                 Text(Self.deletionMessage(deletion))
@@ -209,21 +209,21 @@ struct HistoryPane: View {
         historyWithDeletionDialogs
             .alert("Değişiklikleri stash'le", isPresented: $asksStash) {
                 TextField("İleti (isteğe bağlı)", text: $stashMessage)
-                Button("Stash'le") { Task { await model.saveStash(message: stashMessage, includeUntracked: false) } }
-                Button("Yeni dosyalarla birlikte stash'le") { Task { await model.saveStash(message: stashMessage, includeUntracked: true) } }
+                Button("Stash") { Task { await model.saveStash(message: stashMessage, includeUntracked: false) } }
+                Button("Stash with untracked files") { Task { await model.saveStash(message: stashMessage, includeUntracked: true) } }
                 Button("Vazgeç", role: .cancel) {}
             } message: {
-                Text("Kaydedilmemiş değişiklikler bir kenara alınır ve çalışma kopyası temizlenir. Sonradan Stash'ler bölümünden geri uygularsın. Git'in izlemediği yeni dosyalar yalnızca ikinci seçenekle alınır.")
+                Text("Commit edilmemiş değişiklikler bir kenara alınır ve working tree temizlenir. Sonradan Stashes bölümünden geri uygularsın. Git'in izlemediği (untracked) yeni dosyalar yalnızca ikinci seçenekle alınır.")
             }
-            .alert(tagTarget?.commit.map { "\($0.shortID) commit'ine etiket ekle" } ?? "HEAD'e etiket ekle", isPresented: Binding { tagTarget != nil } set: { if !$0 { tagTarget = nil } },
+            .alert(tagTarget?.commit.map { "\($0.shortID) commit'ine tag ekle" } ?? "HEAD'e tag ekle", isPresented: Binding { tagTarget != nil } set: { if !$0 { tagTarget = nil } },
                    presenting: tagTarget) { target in
-                TextField("Etiket adı (ör. v1.2.0)", text: $tagName)
+                TextField("Tag adı (ör. v1.2.0)", text: $tagName)
                 TextField("Açıklama (isteğe bağlı)", text: $tagMessage)
-                Button("Etiketi oluştur") { Task { await model.createTag(tagName, at: target.commit, message: tagMessage) } }
+                Button("Create tag") { Task { await model.createTag(tagName, at: target.commit, message: tagMessage) } }
                     .disabled(tagName.trimmingCharacters(in: .whitespaces).isEmpty)
                 Button("Vazgeç", role: .cancel) {}
             } message: { target in
-                Text("\(target.commit?.subject ?? String(localized: "Üzerinde olduğun commit")) etiketlenir. Açıklama yazarsan açıklamalı (annotated) etiket olur. Etiket yalnızca bu Mac'te oluşur; uzak depoya ayrıca gönderirsin.")
+                Text("\(target.commit?.subject ?? String(localized: "Üzerinde olduğun commit")) tag'lenir. Açıklama yazarsan annotated tag olur. Tag yalnızca bu Mac'te oluşur; remote'a ayrıca push edersin.")
             }
     }
 
@@ -258,7 +258,7 @@ struct HistoryPane: View {
         VStack(spacing: 0) {
             HStack(spacing: 6) {
                 Glyph("search", 14).foregroundStyle(.secondary).accessibilityHidden(true)
-                TextField("Dal ara", text: $refFilter, prompt: Text("Dal ya da etiket"))
+                TextField("Branch ara", text: $refFilter, prompt: Text("Branch ya da tag"))
                     .textFieldStyle(.plain)
                 if isFilteringRefs {
                     Button { refFilter = "" } label: { Image(systemName: "xmark.circle.fill") }
@@ -274,8 +274,8 @@ struct HistoryPane: View {
             .padding(.vertical, 6)
             .overlay(alignment: .trailing) {
                 Menu {
-                    Button("Değişiklikleri stash'le…", systemImage: "tray.and.arrow.down") { stashMessage = ""; asksStash = true }
-                    Button("HEAD'e etiket ekle…", systemImage: "tag") { tagName = ""; tagMessage = ""; tagTarget = TagTarget(commit: nil) }
+                    Button("Stash changes…", systemImage: "tray.and.arrow.down") { stashMessage = ""; asksStash = true }
+                    Button("Create tag on HEAD…", systemImage: "tag") { tagName = ""; tagMessage = ""; tagTarget = TagTarget(commit: nil) }
                 } label: {
                     Image(systemName: "plus")
                 }
@@ -284,22 +284,22 @@ struct HistoryPane: View {
                 .fixedSize()
                 .padding(.trailing, 10)
                 .disabled(isWorking || model.isSwitching)
-                .help("Stash ya da etiket oluştur")
-                .accessibilityLabel("Stash ya da etiket oluştur")
+                .help("Stash ya da tag oluştur")
+                .accessibilityLabel("Stash ya da tag oluştur")
             }
             if model.worktrees.count > 1, let tree = model.currentWorktree { worktreeBanner(tree) }
             List(selection: Binding<HistoryModel.Scope?>(get: { model.scope }, set: { if let scope = $0 { model.scope = scope } })) {
                 if !isFilteringRefs {
-                    Label("HEAD (geçerli dal)", systemImage: "location").tag(HistoryModel.Scope.head)
-                    Label("Bütün dallar", systemImage: "arrow.triangle.branch").tag(HistoryModel.Scope.all)
+                    Label("HEAD (current branch)", systemImage: "location").tag(HistoryModel.Scope.head)
+                    Label("All branches", systemImage: "arrow.triangle.branch").tag(HistoryModel.Scope.all)
                 }
                 worktreeGroup
-                refGroup(String(localized: "Yerel"), .local, key: "local", symbol: "arrow.triangle.branch")
-                refGroup(String(localized: "Uzak"), .remote, key: "remote", symbol: "arrow.triangle.branch")
-                refGroup(String(localized: "Etiketler"), .tag, key: "tags", symbol: "tag")
+                refGroup(String(localized: "Local"), .local, key: "local", symbol: "arrow.triangle.branch")
+                refGroup(String(localized: "Remote"), .remote, key: "remote", symbol: "arrow.triangle.branch")
+                refGroup(String(localized: "Tags"), .tag, key: "tags", symbol: "tag")
                 stashGroup
                 if isFilteringRefs, RefTree.filter(model.refs, query: refFilter).isEmpty, matching(model.stashes.map(\.title)).isEmpty {
-                    Text("Eşleşen dal ya da etiket yok.").font(.caption).foregroundStyle(.secondary)
+                    Text("Eşleşen branch ya da tag yok.").font(.caption).foregroundStyle(.secondary)
                 }
             }
             .listStyle(.sidebar)
@@ -326,7 +326,7 @@ struct HistoryPane: View {
         return HStack(spacing: 6) {
             Image(systemName: tree.isMain ? "house.fill" : "square.on.square.fill").foregroundStyle(color).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
-                Text(tree.isMain ? "Ana klasör" : "Çalışma kopyası").font(.caption2).foregroundStyle(.secondary)
+                Text(tree.isMain ? "Main worktree" : "Worktree").font(.caption2).foregroundStyle(.secondary)
                 Text(tree.name).font(.caption.weight(.semibold)).lineLimit(1).truncationMode(.middle)
             }
             Spacer(minLength: 0)
@@ -341,8 +341,8 @@ struct HistoryPane: View {
         .help(tree.path)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(tree.isMain
-            ? String(localized: "Şu an bakılan: ana klasör \(tree.name)")
-            : String(localized: "Şu an bakılan: çalışma kopyası \(tree.name)"))
+            ? String(localized: "Şu an bakılan: main worktree \(tree.name)")
+            : String(localized: "Şu an bakılan: worktree \(tree.name)"))
     }
 
     @ViewBuilder
@@ -354,7 +354,7 @@ struct HistoryPane: View {
             DisclosureGroup(isExpanded: isExpanded("worktrees")) {
                 ForEach(trees) { worktreeRow($0) }
             } label: {
-                Text("Çalışma kopyaları").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text("Worktrees").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             }
         }
     }
@@ -365,7 +365,7 @@ struct HistoryPane: View {
             Image(systemName: tree.isMain ? "house.fill" : "square.on.square.fill").foregroundStyle(color).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text(tree.name).lineLimit(1).truncationMode(.middle)
-                Text(tree.isPrunable ? String(localized: "klasör yok") : (tree.branch ?? String(localized: "dalsız · \(tree.head.prefix(7))")))
+                Text(tree.isPrunable ? String(localized: "klasör yok") : (tree.branch ?? String(localized: "detached · \(tree.head.prefix(7))")))
                     .font(.caption2)
                     .foregroundStyle(tree.isPrunable ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
                     .lineLimit(1)
@@ -374,7 +374,7 @@ struct HistoryPane: View {
             Spacer(minLength: 0)
             if tree.isLocked { Image(systemName: "lock.fill").font(.caption2).foregroundStyle(.secondary).accessibilityLabel("Kilitli") }
             if tree.isCurrent {
-                Text("burada").font(.caption2.weight(.semibold)).padding(.horizontal, 5).padding(.vertical, 1)
+                Text("current").font(.caption2.weight(.semibold)).padding(.horizontal, 5).padding(.vertical, 1)
                     .background(color.opacity(0.25), in: .capsule)
             }
         }
@@ -382,8 +382,8 @@ struct HistoryPane: View {
         .help(tree.path)
         .accessibilityElement(children: .combine)
         .accessibilityLabel([
-            tree.isMain ? String(localized: "Ana klasör \(tree.name)") : String(localized: "Çalışma kopyası \(tree.name)"),
-            tree.branch ?? String(localized: "dalsız"),
+            tree.isMain ? String(localized: "Main worktree \(tree.name)") : String(localized: "Worktree \(tree.name)"),
+            tree.branch ?? String(localized: "detached"),
             tree.isCurrent ? String(localized: "şu an burada") : nil,
         ].compactMap(\.self).joined(separator: ", "))
         .contextMenu {
@@ -395,7 +395,7 @@ struct HistoryPane: View {
                 .disabled(tree.isPrunable)
             Button("Yolu kopyala") { copy(tree.path) }
             Divider()
-            Button("Çalışma kopyasını kaldır…", role: .destructive) { confirmation = .removeWorktree(tree) }
+            Button("Remove worktree…", role: .destructive) { confirmation = .removeWorktree(tree) }
                 .disabled(tree.isMain || tree.isCurrent || isWorking || model.isSwitching)
         }
     }
@@ -422,7 +422,7 @@ struct HistoryPane: View {
             DisclosureGroup(isExpanded: isExpanded("stashes")) {
                 ForEach(stashes) { stashRow($0) }
             } label: {
-                Text("Stash'ler").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text("Stashes").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             }
         }
     }
@@ -441,10 +441,10 @@ struct HistoryPane: View {
         .help(stash.message)
         .accessibilityElement(children: .combine)
         .contextMenu {
-            Button("Uygula ve listeden kaldır (pop)") { Task { await model.applyStash(stash, pop: true) } }.disabled(busy)
-            Button("Uygula, listede kalsın (apply)") { Task { await model.applyStash(stash, pop: false) } }.disabled(busy)
+            Button("Pop stash") { Task { await model.applyStash(stash, pop: true) } }.disabled(busy)
+            Button("Apply stash") { Task { await model.applyStash(stash, pop: false) } }.disabled(busy)
             Divider()
-            Button("Stash'i sil…", role: .destructive) { confirmation = .dropStash(stash) }.disabled(busy)
+            Button("Drop stash…", role: .destructive) { confirmation = .dropStash(stash) }.disabled(busy)
         }
     }
 
@@ -507,26 +507,26 @@ struct HistoryPane: View {
                 Image(systemName: "square.on.square.fill")
                     .font(.caption2)
                     .foregroundStyle(tint(of: tree))
-                    .help("\(tree.name) çalışma kopyasında açık")
-                    .accessibilityLabel("\(tree.name) çalışma kopyasında açık")
+                    .help("\(tree.name) worktree'sinde açık")
+                    .accessibilityLabel("\(tree.name) worktree'sinde açık")
             }
         }
         .tag(HistoryModel.Scope.ref(ref.full))
-        .accessibilityLabel(ref.isHead ? String(localized: "\(ref.name), geçerli dal") : ref.name)
+        .accessibilityLabel(ref.isHead ? String(localized: "\(ref.name), geçerli branch") : ref.name)
         .help(ref.name)
         .contextMenu {
             if ref.kind != .tag {
-                Button(ref.kind == .remote ? "Yerel dal olarak al ve geç" : "Bu dala geç") { Task { await model.switchBranch(to: ref) } }
+                Button(ref.kind == .remote ? "Checkout as local branch" : "Checkout") { Task { await model.switchBranch(to: ref) } }
                     .disabled(ref.isHead || isWorking || model.isSwitching)
             }
             if !ref.isHead {
                 let head = model.headBranch?.name ?? "HEAD"
                 let blocked = isWorking || model.isSwitching || model.conflict != nil
                 Divider()
-                Button("\(ref.name) → \(head): birleştir (merge)") { Task { await model.merge(ref) } }
+                Button("Merge \(ref.name) into \(head)") { Task { await model.merge(ref) } }
                     .disabled(blocked)
                 if ref.kind != .tag {
-                    Button("\(head) dalını \(ref.name) üzerine taşı (rebase)…") {
+                    Button("Rebase \(head) onto \(ref.name)…") {
                         Task { if await model.canRebase(onto: ref) { confirmation = .rebase(onto: ref, head: head) } }
                     }
                     .disabled(blocked || model.headBranch == nil)
@@ -534,22 +534,22 @@ struct HistoryPane: View {
                 Divider()
             }
             if ref.kind == .local, let tree = model.otherWorktree(holding: ref.name) {
-                Button("\(tree.name) kopyasını terminalde aç") { open(tree, kind: .shell) }
+                Button("\(tree.name) worktree'sini terminalde aç") { open(tree, kind: .shell) }
             } else if ref.kind != .tag, !ref.isHead {
-                Button("Ayrı çalışma kopyasında aç") { openWorktree(for: ref) }
+                Button("Checkout in new worktree") { openWorktree(for: ref) }
                     .disabled(isWorking || model.isSwitching)
             }
             Button("Adı kopyala") { copy(ref.name) }
             if ref.kind == .tag {
                 Divider()
-                Button("Etiketi uzak depoya gönder…") { confirmation = .pushTag(ref) }
+                Button("Push tag…") { confirmation = .pushTag(ref) }
                     .disabled(isWorking || model.isSwitching)
-                Button("Etiketi sil…", role: .destructive) { confirmation = .deleteTag(ref) }
+                Button("Delete tag…", role: .destructive) { confirmation = .deleteTag(ref) }
                     .disabled(isWorking || model.isSwitching)
             }
             if ref.kind != .tag {
                 Divider()
-                Button(ref.kind == .remote ? "Uzak depodan sil…" : "Dalı sil…", role: .destructive) { Task { await model.requestDeletion(of: ref) } }
+                Button(ref.kind == .remote ? "Delete remote branch…" : "Delete branch…", role: .destructive) { Task { await model.requestDeletion(of: ref) } }
                     .disabled(ref.isHead || isWorking || model.isSwitching)
             }
         }
@@ -560,7 +560,7 @@ struct HistoryPane: View {
     private var scopeLabel: String {
         switch model.scope {
         case .head: "HEAD"
-        case .all: String(localized: "Bütün dallar")
+        case .all: String(localized: "All branches")
         case .ref(let full): model.refs.first { $0.full == full }?.name ?? model.stashes.first { $0.id == full }.map { String(localized: "stash · \($0.title)") } ?? String(full.prefix(8))
         }
     }
@@ -579,10 +579,10 @@ struct HistoryPane: View {
                 .background(Surface.raised, in: .rect(cornerRadius: 6))
                 if model.scope != .head { Text(scopeLabel).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
                 if let target = model.switchTarget {
-                    Button("Bu dala geç") { Task { await model.switchBranch(to: target) } }
+                    Button("Checkout") { Task { await model.switchBranch(to: target) } }
                         .controlSize(.small)
                         .disabled(isWorking || model.isSwitching)
-                        .help(isWorking ? "Claude çalışırken dal değiştirilmez" : "Çalışma kopyasını \(target.name) dalına geçirir; kaydedilmemiş değişiklikler ezilecekse git reddeder")
+                        .help(isWorking ? "Claude çalışırken checkout yapılmaz" : "\(target.name) branch'ine geçer; commit edilmemiş değişiklikler ezilecekse git reddeder")
                 }
                 if model.isLoading || model.isSwitching { ProgressView().controlSize(.small) }
                 remoteMenu
@@ -637,12 +637,12 @@ struct HistoryPane: View {
         let head = model.headBranch
         let isBlocked = isWorking || model.isSwitching || model.conflict != nil
         return Menu {
-            Button("Uzak depoya bak (fetch)") { Task { await model.perform(.fetch) } }.disabled(isBlocked)
-            Section(head.map { String(localized: "\($0.name) dalı") } ?? String(localized: "Dal dalı")) {
-                Button("Çek (git ayarındaki yöntemle)") { Task { await model.perform(.pull(.configured)) } }
-                Button("Merge ile çek") { Task { await model.perform(.pull(.merge)) } }
-                Button("Rebase ile çek") { Task { await model.perform(.pull(.rebase)) } }
-                Button("Gönder…") { confirmsPush = true }
+            Button("Fetch") { Task { await model.perform(.fetch) } }.disabled(isBlocked)
+            Section(head?.name ?? "HEAD") {
+                Button("Pull") { Task { await model.perform(.pull(.configured)) } }
+                Button("Pull (merge)") { Task { await model.perform(.pull(.merge)) } }
+                Button("Pull (rebase)") { Task { await model.perform(.pull(.rebase)) } }
+                Button("Push…") { confirmsPush = true }
             }
             .disabled(isBlocked || head == nil)
             Divider()
@@ -654,10 +654,10 @@ struct HistoryPane: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help("Fetch, çekme yöntemi, gönderme ve yenileme")
-        .accessibilityLabel("Uzak depo işlemleri")
-        .confirmationDialog("\(head?.name ?? "") dalı uzak depoya gönderilsin mi?", isPresented: $confirmsPush) {
-            Button(String(localized: "git.push", defaultValue: "Gönder")) { Task { await model.perform(.push) } }
+        .help("Fetch, pull, push ve yenileme")
+        .accessibilityLabel("Remote işlemleri")
+        .confirmationDialog("\(head?.name ?? "") branch'i remote'a push edilsin mi?", isPresented: $confirmsPush) {
+            Button(String(localized: "Push")) { Task { await model.perform(.push) } }
             Button("Vazgeç", role: .cancel) {}
         } message: {
             Text(pushMessage(head))
@@ -676,8 +676,8 @@ struct HistoryPane: View {
                     .foregroundStyle(conflict.files.isEmpty ? .green : .orange)
                     .accessibilityHidden(true)
                 Text(conflict.files.isEmpty
-                    ? "Yarım kalan \(conflict.operation.label): bütün çakışmalar çözüldü."
-                    : "Yarım kalan \(conflict.operation.label): \(conflict.files.count) dosyada çakışma var.")
+                    ? "Yarım kalan \(conflict.operation.label): bütün conflict'ler çözüldü."
+                    : "Yarım kalan \(conflict.operation.label): \(conflict.files.count) dosyada conflict var.")
                     .font(.callout.weight(.semibold))
                 Spacer(minLength: 0)
             }
@@ -685,18 +685,18 @@ struct HistoryPane: View {
                 if !conflict.files.isEmpty {
                     Button("Claude ile çöz", systemImage: "sparkle") { askClaude(conflict) }
                         .buttonStyle(.borderedProminent)
-                        .help("Çakışan dosyaları çözmesi için Claude'a bir istem yazar; tamamlama kararı sende kalır")
+                        .help("Conflict olan dosyaları çözmesi için Claude'a bir istem yazar; tamamlama kararı sende kalır")
                 }
-                Button("Devam et") { Task { await model.continueConflict() } }
+                Button("Continue") { Task { await model.continueConflict() } }
                     .disabled(!conflict.files.isEmpty)
-                    .help(conflict.files.isEmpty ? "Yarım kalan \(conflict.operation.label) tamamlanır" : "Önce bütün çakışmaları çöz")
-                Button("Vazgeç…", role: .destructive) { confirmsAbort = true }
-                    .help("İşlemden vazgeçer; depo işlem başlamadan önceki haline döner")
+                    .help(conflict.files.isEmpty ? "Yarım kalan \(conflict.operation.label) tamamlanır" : "Önce bütün conflict'leri çöz")
+                Button("Abort…", role: .destructive) { confirmsAbort = true }
+                    .help("İşlemi abort eder; repo işlem başlamadan önceki haline döner")
             }
             .controlSize(.small)
             .disabled(busy)
             if !conflict.files.isEmpty {
-                Text("Önerilen: Claude çakışmaları çözsün, sen sonucu Değişiklikler panelinde gözden geçirip Devam et'e bas. İstersen her dosyayı sağındaki menüden elle çöz; birleştirme editörü satır satır seçtirir.")
+                Text("Önerilen: Claude conflict'leri çözsün, sen sonucu Değişiklikler panelinde gözden geçirip Continue'ya bas. İstersen her dosyayı sağındaki menüden elle çöz; merge editörü satır satır seçtirir.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -708,15 +708,15 @@ struct HistoryPane: View {
                                 Text(path).font(.caption.monospaced()).lineLimit(1).truncationMode(.head)
                                 Spacer(minLength: 4)
                                 Menu("Elle çöz") {
-                                    Button("Birleştirme editöründe çöz…") { mergeFile = MergeFile(path: path) }
+                                    Button("Merge editöründe çöz…") { mergeFile = MergeFile(path: path) }
                                     Divider()
                                     Button("Editörde aç") {
                                         FileLink(path: directory + "/" + path, line: GitService.firstConflictLine(of: path, in: directory)).open(with: store.preferences.editor)
                                     }
                                     Button("Düzenledim: çözüldü olarak işaretle") { Task { await model.markResolved(path) } }
                                     Divider()
-                                    Button(isRebase ? "Üzerine taşınan dalın halini al" : "Bu daldaki halini al") { Task { await model.resolve(path, taking: .ours) } }
-                                    Button(isRebase ? "Kendi commit'imin halini al" : "Gelen halini al") { Task { await model.resolve(path, taking: .theirs) } }
+                                    Button(isRebase ? "Accept ours (üzerine rebase edilen branch)" : "Accept ours (bu branch)") { Task { await model.resolve(path, taking: .ours) } }
+                                    Button(isRebase ? "Accept theirs (kendi commit'im)" : "Accept theirs (gelen)") { Task { await model.resolve(path, taking: .theirs) } }
                                 }
                                 .controlSize(.small)
                                 .fixedSize()
@@ -738,11 +738,11 @@ struct HistoryPane: View {
                 Task { await model.saveMerge(file.path, text: text) }
             }
         }
-        .confirmationDialog(conflict.operation == .stash ? "Stash uygulamasından vazgeçilsin mi?" : "Yarım kalan \(conflict.operation.label) işleminden vazgeçilsin mi?", isPresented: $confirmsAbort) {
-            Button("Vazgeç ve geri al", role: .destructive) { Task { await model.abortConflict() } }
-            Button("Sürdür", role: .cancel) {}
+        .confirmationDialog(conflict.operation == .stash ? "Stash apply abort edilsin mi?" : "Yarım kalan \(conflict.operation.label) işlemi abort edilsin mi?", isPresented: $confirmsAbort) {
+            Button("Abort", role: .destructive) { Task { await model.abortConflict() } }
+            Button("Vazgeç", role: .cancel) {}
         } message: {
-            Text("Depo işlem başlamadan önceki haline döner. Bu işlem sırasında çakışmaları çözmek için yaptığın düzenlemeler kaybolur.")
+            Text("Repo işlem başlamadan önceki haline döner. Bu işlem sırasında conflict'leri çözmek için yaptığın düzenlemeler kaybolur.")
         }
     }
 
@@ -754,7 +754,7 @@ struct HistoryPane: View {
             model.notice = String(localized: "İstem Claude sekmesine yazıldı; göndermek için Return'e bas.")
         } else {
             store.addSession(.claude, initialPrompt: prompt)
-            model.notice = String(localized: "Çakışmaları çözmesi için yeni bir Claude sekmesi açıldı.")
+            model.notice = String(localized: "Conflict'leri çözmesi için yeni bir Claude sekmesi açıldı.")
         }
     }
 
@@ -763,7 +763,7 @@ struct HistoryPane: View {
         let ahead = head.track.split(separator: " ").first { $0.hasPrefix("↑") }.map { String($0.dropFirst()) }
         if let ahead { return BottomBar.pushMessage(ahead: Int(ahead) ?? 0) }
         if head.track.isEmpty, !model.refs.contains(where: { $0.kind == .remote && GitService.localName(ofRemote: $0.name) == head.name }) {
-            return String(localized: "Bu dal uzak depoda yok; oluşturulacak.") + " " + BottomBar.pushMessage(ahead: 0)
+            return String(localized: "Bu branch remote'ta yok; oluşturulacak.") + " " + BottomBar.pushMessage(ahead: 0)
         }
         return BottomBar.pushMessage(ahead: 0)
     }
@@ -848,16 +848,16 @@ struct HistoryPane: View {
             Button("Claude'a gönder") { store.requestInput(String(localized: "\(commit.shortID) commit'i (\(commit.subject)) hakkında: ")) }
                 .disabled(store.activeSession == nil)
             Divider()
-            Button("Bu commit'e etiket ekle…") { tagName = ""; tagMessage = ""; tagTarget = TagTarget(commit: commit) }
+            Button("Create tag…") { tagName = ""; tagMessage = ""; tagTarget = TagTarget(commit: commit) }
                 .disabled(isWorking || model.isSwitching)
-            Button("Cherry-pick: bu dala uygula") { Task { await model.cherryPick(commit) } }
+            Button("Cherry-pick onto \(model.headBranch?.name ?? "HEAD")") { Task { await model.cherryPick(commit) } }
                 .disabled(isWorking || model.isSwitching || commit.isMerge)
-            Button("Revert: geri alan commit oluştur") { Task { await model.revert(commit) } }
+            Button("Revert commit") { Task { await model.revert(commit) } }
                 .disabled(isWorking || model.isSwitching || commit.isMerge)
-            Button("Commit'i sil…", role: .destructive) { Task { await model.requestDrop(commit) } }
+            Button("Drop commit…", role: .destructive) { Task { await model.requestDrop(commit) } }
                 .disabled(isWorking || model.isSwitching)
         }
-        .help(model.unpushed.contains(commit.id) ? "Bu commit henüz uzak depoya gönderilmedi" : "")
+        .help(model.unpushed.contains(commit.id) ? "Bu commit henüz remote'a push edilmedi" : "")
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .id(commit.id)
@@ -868,14 +868,14 @@ struct HistoryPane: View {
     static func deletionMessage(_ deletion: HistoryModel.BranchDeletion) -> String {
         let name = deletion.ref.name
         if deletion.ref.kind == .remote {
-            let shared = String(localized: "\(name) uzak depodan silinir; bu, depoyu kullanan herkesi etkiler. Yerel dalın varsa silinmez.")
+            let shared = String(localized: "\(name) remote'tan silinir; bu, repoyu kullanan herkesi etkiler. Local branch'in varsa silinmez.")
             return shared + "\n\n" + (deletion.unique > 0
-                ? String(localized: "Son fetch'e göre bu dalda bu Mac'teki başka hiçbir dalda olmayan \(deletion.unique) commit var; silinirse onlara yalnızca hash'leriyle ulaşılır.")
-                : String(localized: "Son fetch'e göre bütün commit'leri bu Mac'te başka bir dalda da duruyor."))
+                ? String(localized: "Son fetch'e göre bu branch'te bu Mac'teki başka hiçbir branch'te olmayan \(deletion.unique) commit var; silinirse onlara yalnızca hash'leriyle ulaşılır.")
+                : String(localized: "Son fetch'e göre bütün commit'leri bu Mac'te başka bir branch'te de duruyor."))
         }
         return deletion.unique > 0
-            ? String(localized: "\(name) dalında başka hiçbir dalda ya da uzak depoda olmayan \(deletion.unique) commit var. Dal silinirse bu commit'lere yalnızca hash'leriyle ulaşılır ve git bir süre sonra onları temizler.")
-            : String(localized: "\(name) yerel dalı silinir. Bütün commit'leri başka bir dalda ya da uzak depoda duruyor; hiçbir commit kaybolmaz. Uzak depodaki dal silinmez.")
+            ? String(localized: "\(name) branch'inde başka hiçbir branch'te ya da remote'ta olmayan \(deletion.unique) commit var. Branch silinirse bu commit'lere yalnızca hash'leriyle ulaşılır ve git bir süre sonra onları temizler.")
+            : String(localized: "\(name) local branch'i silinir. Bütün commit'leri başka bir branch'te ya da remote'ta duruyor; hiçbir commit kaybolmaz. Remote'taki branch silinmez.")
     }
 
     static func dateLabel(_ date: Date, now: Date = Date()) -> String {
@@ -918,7 +918,7 @@ struct HistoryPane: View {
                     HStack {
                         Text("\(detail.files.count) dosya").font(.caption.weight(.semibold))
                         if detail.commit.isMerge {
-                            Text("ilk ebeveyne göre").font(.caption).foregroundStyle(.secondary)
+                            Text("ilk parent'a göre").font(.caption).foregroundStyle(.secondary)
                         }
                     }
                     ForEach(detail.files) { file in

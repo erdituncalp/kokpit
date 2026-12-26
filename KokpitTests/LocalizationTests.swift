@@ -110,6 +110,25 @@ struct LocalizationTests {
         #expect(missing.isEmpty, "Katalogda olmayan metinler; ./Scripts/sync-strings.py çalıştır: \(missing.sorted())")
     }
 
+    /// Git komutları iki dilde de git'in kendi adıyla yazılır; Türkçe cümleler de "dal", "uzak depo" yerine branch, remote der.
+    @Test func gitTerimleriCevrilmez() throws {
+        let catalog = try Catalog.load()
+        for command in ["Checkout", "Commit", "Commit and push", "Fetch", "Pull", "Pull (merge)", "Pull (rebase)", "Push", "Push…", "Merge %@ into %@",
+                        "Rebase %@ onto %@…", "Rebase", "Cherry-pick onto %@", "Revert commit", "Drop commit…", "Stash changes…", "Pop stash", "Apply stash",
+                        "Create tag…", "Push tag…", "Delete branch…", "Remove worktree…", "Continue", "Abort…"] {
+            let texts = try #require(catalog.strings[command]?.localizations, "Katalogda yok: \(command)")
+            #expect(texts["en"]?.stringUnit?.value == texts["tr"]?.stringUnit?.value, "\(command)")
+        }
+        let views: Set = ["HistoryPane", "CommitForm", "MultiRepoPane", "BranchIndicator", "BottomBar", "MergeEditor", "ChangesPane"]
+        let translated = #/\b[Dd]al(ı|a|da|dan|ın|lar\p{L}*|daki)?\b|\b[Dd]epo|[Uu]zak dal|[Ee]tiket|[Bb]irleştir|[Çç]akışma|[Çç]alışma kopya|\bÇek\b|^Gönder/#
+        var checked = 0
+        for (path, items) in try Self.extracted() where path.contains("/Kokpit/Git/") || views.contains(URL(filePath: path).deletingPathExtension().lastPathComponent) {
+            checked += items.count
+            for item in items where item.key.contains(translated) { Issue.record("Türkçeye çevrilmiş git terimi: \(item.key)") }
+        }
+        #expect(checked > 400)
+    }
+
     /// Bilerek Türkçe kalanlar: Claude'a dönen araç sonuçları, günlük ve tanı kayıtları.
     private static let turkishOnlyFiles: Set = ["BrowserTools.swift", "PageScript.swift", "DeviceTools.swift", "SuggestionReader.swift"]
     private static var turkishOnlyLine: Regex<AnyRegexOutput> { Regex(#/

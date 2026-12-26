@@ -54,8 +54,8 @@ enum GitHubService {
         guard output.ok else {
             let text = (output.stderr.isEmpty ? output.stdout : output.stderr).trimmingCharacters(in: .whitespacesAndNewlines)
             throw GitFailure(message: output.status == 127 || text.contains("No such file")
-                ? String(localized: "GitHub komut satırı aracı (gh) bulunamadı. Dal gönderildi; `brew install gh` ve `gh auth login` sonrasında yeniden dene.")
-                : String(localized: "Dal gönderildi ama pull request açılamadı: \(text)"))
+                ? String(localized: "GitHub komut satırı aracı (gh) bulunamadı. Branch push edildi; `brew install gh` ve `gh auth login` sonrasında yeniden dene.")
+                : String(localized: "Branch push edildi ama pull request açılamadı: \(text)"))
         }
         return output.stdout.split(whereSeparator: \.isNewline).last.map(String.init) ?? ""
     }
