@@ -8782,6 +8782,22 @@
         }
       }
     },
+    "Bu arada %@ checkout edildi; hiçbir şey yapılmadı. Değişiklikleri gözden geçirip yeniden dene." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ was checked out in the meantime, so nothing was done. Review the changes and try again."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu arada %@ checkout edildi; hiçbir şey yapılmadı. Değişiklikleri gözden geçirip yeniden dene."
+          }
+        }
+      }
+    },
     "Bu arada kendin bir ileti yazarsan limit hatası konuşmanın son sözü olmaktan çıkar ve istem gönderilmez." : {
       "localizations" : {
         "en" : {
@@ -12840,13 +12856,13 @@
     },
     "Conflict" : {
       "localizations" : {
-        "tr" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conflict"
           }
         },
-        "en" : {
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conflict"
@@ -17604,13 +17620,13 @@
     },
     "HEAD (each repo)" : {
       "localizations" : {
-        "tr" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "HEAD (each repo)"
           }
         },
-        "en" : {
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "HEAD (each repo)"

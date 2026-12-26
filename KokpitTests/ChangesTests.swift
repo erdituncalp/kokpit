@@ -159,6 +159,112 @@ struct BranchScopeTests {
         #expect(model.scope == .branch && model.changeSet.files.isEmpty)
     }
 
+    /// Git alanından checkout yapılınca açık duran Değişiklikler paneli eski dalı göstermeyi sürdürüyordu.
+    @Test @MainActor func gitAlanindakiIslemPaneliEskitir() async throws {
+        let path = try await makeRepository()
+        await git("branch", "ozellik", in: path)
+        try write("değişti\n", "a.txt", in: path)
+        try write("yeni\n", "b.txt", in: path)
+        let model = ChangesModel(), history = HistoryModel()
+        #expect(await !model.isStale())
+        await model.refresh(directory: path)
+        await history.load(directory: path)
+        #expect(model.changeSet.branch == "main" && model.changeSet.files.map(\.path) == ["a.txt", "b.txt"])
+        model.selectedPath = "b.txt"
+        // Kendi okuması ve elle düzenleme paneli yeniletmez.
+        #expect(await !model.isStale())
+        try write("yeniden değişti\n", "a.txt", in: path)
+        #expect(await !model.isStale())
+
+        await history.switchBranch(to: try #require(history.refs.first { $0.name == "ozellik" }))
+        #expect(await model.isStale())
+        await model.refresh(directory: path)
+        #expect(model.changeSet.branch == "ozellik" && model.selectedPath == "b.txt")
+        #expect(await !model.isStale())
+
+        // "Geri almayı geri al" yalnızca HEAD değişince düşer; stash onu düşürmez.
+        let head = model.stamp?.head
+        await history.saveStash(message: "", includeUntracked: true)
+        #expect(await model.isStale())
+        await model.refresh(directory: path)
+        #expect(model.changeSet.files.isEmpty && model.stamp?.head == head)
+        // Uygulanan stash listede durur; yalnızca dosyalar değişir.
+        await history.applyStash(try #require(history.stashes.first), pop: false)
+        #expect(await model.isStale())
+        await model.refresh(directory: path)
+        #expect(model.changeSet.files.map(\.path) == ["a.txt", "b.txt"])
+
+        #expect(await history.commit(["a.txt", "b.txt"], message: "dalda", andPush: false))
+        #expect(await model.isStale())
+        await model.refresh(directory: path)
+        #expect(model.changeSet.files.isEmpty && model.branchCount == 2 && model.stamp?.head != head)
+        await history.switchBranch(to: try #require(history.refs.first { $0.name == "main" }))
+        await model.refresh(directory: path)
+        await history.merge(try #require(history.refs.first { $0.name == "ozellik" }))
+        #expect(await model.isStale())
+        #expect(await model.isStale(), "yenilenene kadar eski sayılır")
+    }
+
+    @Test @MainActor func pushVeCakismaCozmekPaneliEskitir() async throws {
+        let path = try await makeRepository()
+        let remote = URL(filePath: path).deletingLastPathComponent().appending(path: "uzak.git").path(percentEncoded: false)
+        await git("init", "--bare", "-b", "main", remote, in: path)
+        await git("remote", "add", "origin", remote, in: path)
+        await git("push", "-u", "origin", "main", in: path)
+        await git("switch", "-c", "ozellik", in: path)
+        try write("dal\n", "a.txt", in: path)
+        try await GitService.commitAll(message: "dalda", in: path)
+        await git("switch", "main", in: path)
+        try write("ana\n", "a.txt", in: path)
+        try await GitService.commitAll(message: "ana", in: path)
+
+        let model = ChangesModel(), history = HistoryModel()
+        await model.refresh(directory: path, scope: .branch)
+        await history.load(directory: path)
+        #expect(model.changeSet.files.map(\.path) == ["a.txt"])
+        await history.perform(.push)
+        #expect(await model.isStale())
+        await model.refresh(directory: path, scope: .branch)
+        #expect(model.changeSet.files.isEmpty)
+
+        await history.merge(try #require(history.refs.first { $0.name == "ozellik" }))
+        #expect(await model.isStale())
+        await model.refresh(directory: path)
+        #expect(model.changeSet.files.map(\.change) == [.conflicted])
+        await history.resolve("a.txt", taking: .theirs)
+        #expect(await model.isStale())
+        await model.refresh(directory: path)
+        #expect(model.changeSet.files.map(\.change) == [.modified])
+    }
+
+    /// Alt depoda ve ayrı çalışma kopyasında da kendi deposuna bakar; depo olmayan klasör hiç eskimez.
+    @Test @MainActor func damgaKlasorunKendiDeposundanOkunur() async throws {
+        let path = try await makeRepository()
+        let copy = URL(filePath: path).deletingLastPathComponent().appending(path: "kopya").path(percentEncoded: false)
+        await git("worktree", "add", "-b", "kopya", copy, in: path)
+        let main = await GitService.stamp(in: path), other = await GitService.stamp(in: copy)
+        #expect(!main.head.isEmpty && !main.index.isEmpty && !other.index.isEmpty && main.head != other.head)
+        await git("switch", "-c", "baska", in: copy)
+        #expect(await GitService.stamp(in: path) == main)
+        #expect(await GitService.stamp(in: copy).head != other.head)
+
+        let empty = FileManager.default.temporaryDirectory.appending(path: "kokpit-bos-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
+        #expect(await GitService.stamp(in: empty.path(percentEncoded: false)) == RepoStamp())
+        #expect(RepoStamp(status: "# branch.oid abc\n# branch.head main\n# branch.ab +1 -0\n1 .M N... a.txt\n", index: "x")
+            == RepoStamp(status: "# branch.oid abc\n# branch.head main\n# branch.ab +1 -0\n", index: "x"))
+    }
+
+    @Test func yaziliDaldanBaskasinaCommitEdilmez() async throws {
+        let path = try await makeRepository()
+        try await GitService.requireBranch("main", in: path)
+        await git("switch", "-c", "ozellik", in: path)
+        await #expect(throws: GitFailure.self) { try await GitService.requireBranch("main", in: path) }
+        await git("switch", "--detach", in: path)
+        await #expect(throws: GitFailure.self) { try await GitService.requireBranch("ozellik", in: path) }
+        try await GitService.requireBranch(nil, in: path)
+    }
+
     @Test func gizlenenSatirlarVeDamgalarOkunur() async throws {
         let path = try await makeRepository()
         #expect(await GitService.content(of: "a.txt", tree: nil, in: path) == ["bir", "iki", "üç", "dört", "beş"])

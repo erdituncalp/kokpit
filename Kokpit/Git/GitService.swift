@@ -25,6 +25,25 @@ struct ChangeSet: Equatable, Sendable {
     var files: [ChangedFile] = []
 }
 
+/// Deponun git işlemleriyle değişen durumu: checkout, commit, pull, push, stash, çakışma çözme… Dosyayı elle düzenlemek bunu değiştirmez.
+struct RepoStamp: Equatable, Sendable {
+    /// Üzerinde olunan dal ve commit.
+    var head = ""
+    /// Uzak dala göre durum ve stash sayısı.
+    var tracking = ""
+    /// Dizin (index) dosyasının tarihi ve boyutu.
+    var index = ""
+
+    /// `git status --porcelain=v2 --branch` çıktısının başlık satırlarından.
+    init(status: String = "", index: String = "") {
+        let lines = status.split(whereSeparator: \.isNewline).filter { $0.hasPrefix("# ") }
+        let isHead = { (line: Substring) in line.hasPrefix("# branch.oid ") || line.hasPrefix("# branch.head ") }
+        head = lines.filter(isHead).joined(separator: "\n")
+        tracking = lines.filter { !isHead($0) }.joined(separator: "\n")
+        self.index = index
+    }
+}
+
 struct GitFailure: Error, Equatable, Sendable {
     var message: String
 }
@@ -161,6 +180,34 @@ enum GitService {
         return ChangeSet(isRepository: true, branch: name.isEmpty ? nil : name, files: files)
     }
 
+    /// Dizin (index) dosyasının yeri; klasör depo değilse `nil`.
+    private static func indexURL(in directory: String) async -> URL? {
+        let located = await run(["rev-parse", "--git-path", "index"], in: directory)
+        guard located.ok else { return nil }
+        let path = located.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
+        return path.hasPrefix("/") ? URL(filePath: path) : URL(filePath: directory).appending(path: path)
+    }
+
+    /// Deponun o anki damgası; depo değilse boş. Sık sorulduğu için dosyalara bakılmaz: hiçbir dosyaya uymayan yol verilir.
+    static func stamp(in directory: String) async -> RepoStamp {
+        async let status = run(["status", "--porcelain=v2", "--branch", "--show-stash", "--untracked-files=no", "--", ":(top,literal).kokpit-yok"], in: directory)
+        async let index = indexURL(in: directory)
+        let output = await status
+        guard output.ok, let index = await index else { return RepoStamp() }
+        let attributes = try? FileManager.default.attributesOfItem(atPath: index.path(percentEncoded: false))
+        let date = (attributes?[.modificationDate] as? Date)?.timeIntervalSinceReferenceDate
+        return RepoStamp(status: output.stdout, index: date.map { "\($0)|\(attributes?[.size] as? Int ?? 0)" } ?? "")
+    }
+
+    /// Commit ya da pull request, ekranda adı yazan daldan başkasına gitmesin. `expected` boşsa dal seçili değildir (detached HEAD).
+    static func requireBranch(_ expected: String?, in directory: String) async throws(GitFailure) {
+        let output = await run(["branch", "--show-current"], in: directory)
+        try check(output)
+        let current = output.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard current != expected ?? "" else { return }
+        throw GitFailure(message: String(localized: "Bu arada \(current.isEmpty ? "HEAD" : current) checkout edildi; hiçbir şey yapılmadı. Değişiklikleri gözden geçirip yeniden dene."))
+    }
+
     /// Dosyanın `commit` ile çalışma kopyası arasındaki farkı.
     static func diff(of file: ChangedFile, since commit: String = "HEAD", in directory: String) async -> [DiffLine] {
         if !file.isUntracked {
@@ -262,10 +309,7 @@ enum GitService {
     /// kimliğini döner. Geçici bir dizin dosyası kullanır: çalışma kopyasına, gerçek dizine, dallara dokunmaz; yalnızca
     /// deponun nesne deposuna başıboş nesneler ekler (git bunları zamanla kendisi temizler).
     static func snapshot(in directory: String) async -> String? {
-        let located = await run(["rev-parse", "--git-path", "index"], in: directory)
-        guard located.ok else { return nil }
-        let relative = located.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
-        let real = relative.hasPrefix("/") ? URL(filePath: relative) : URL(filePath: directory).appending(path: relative)
+        guard let real = await indexURL(in: directory) else { return nil }
         let temporary = FileManager.default.temporaryDirectory.appending(path: "kokpit-index-\(UUID().uuidString)")
         // Gerçek dizinin kopyasıyla başlamak değişmeyen dosyaların yeniden okunmasını önler.
         try? FileManager.default.copyItem(at: real, to: temporary)
@@ -448,6 +492,10 @@ final class ChangesModel {
         }
     }
     private(set) var directory = ""
+    /// Kaç kez okunduğu; alt alta duran farklar her okumadan sonra yenilenir.
+    private(set) var loadCount = 0
+    /// Ekrandakiler okunmaya başlarken deponun durumu.
+    private(set) var stamp: RepoStamp?
     private var requested = ChangeScope.uncommitted
     /// Tur kapsamında karşılaştırılan iki anlık görüntü.
     private var range: (from: String, to: String)?
@@ -460,6 +508,8 @@ final class ChangesModel {
         self.directory = directory
         requested = wanted
         isLoading = true
+        // Okuma sürerken yapılan işlem de fark edilsin diye damga en başta alınır.
+        let stamp = await GitService.stamp(in: directory)
         async let foundBase = GitService.branchBase(in: directory)
         var loaded = await GitService.changes(in: directory)
         loaded.files = await GitService.countingUntracked(loaded.files, in: directory)
@@ -493,9 +543,19 @@ final class ChangesModel {
         self.stamps = stamps
         branchCount = branchFiles.count
         changeSet = loaded
+        self.stamp = stamp
+        loadCount += 1
         isLoading = false
         if !loaded.files.contains(where: { $0.path == selectedPath }) { selectedPath = loaded.files.first?.path }
         await loadPage()
+    }
+
+    /// Son okumadan beri depoda git işlemi yapıldı mı (Git alanından, alt çubuktan, terminalden); yapıldıysa ekrandakiler eskidir.
+    func isStale() async -> Bool {
+        guard !isLoading, let stamp else { return false }
+        let directory = directory
+        let now = await GitService.stamp(in: directory)
+        return !Task.isCancelled && !isLoading && directory == self.directory && stamp == self.stamp && now != stamp
     }
 
     /// Gizlenen değişmemiş satırlar için dosyanın tamamı.

@@ -417,7 +417,10 @@ struct ChangesTab: View {
                     .padding(.vertical, 6)
                     Divider()
                     if let repo = scan.repos.first(where: { $0.id == focused }) {
-                        ChangesPane(store: store, turns: turns, project: project, session: session, isExpanded: isExpanded, repository: repo.path, openFile: openFile).id(repo.id)
+                        ChangesPane(store: store, turns: turns, project: project, session: session, isExpanded: isExpanded, repository: repo.path, openFile: openFile) {
+                            counts[repo.id] = $0
+                        }
+                        .id(repo.id)
                     }
                 }
                 .background(Surface.panel)

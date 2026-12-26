@@ -11,6 +11,8 @@ struct ChangesPane: View {
     var repository: String? = nil
     /// Dosyayı (tam yol, satır) Dosyalar panelinde açar.
     var openFile: ((String, Int?) -> Void)? = nil
+    /// Her okumadan sonra commit edilmemiş dosya sayısı.
+    var didLoad: ((Int) -> Void)? = nil
 
     private enum Confirmation: Identifiable {
         case merge, removeWorktree, undoTurn
@@ -83,6 +85,16 @@ struct ChangesPane: View {
         guard !Task.isCancelled, wanted == requestedScope else { return }
         // İstenen kapsam artık yoksa (tur listeden düştü, dalın karşılaştırma noktası bulunamadı) seçim de gösterilene döner.
         if model.scope == .uncommitted, kind != .uncommitted { kind = .uncommitted }
+    }
+
+    /// Panelin dışında yapılan git işlemlerinden (checkout, commit, pull, stash…) sonra da liste yenilenir. Panel kendi
+    /// klasörünü izler: alt depolarda ve ayrı pencerede alt çubuğun baktığı klasör başkadır.
+    private func follow() async {
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(2))
+            guard !isBusy, await model.isStale(), !isBusy else { continue }
+            await reload()
+        }
     }
 
     private func label(for turn: Turn) -> String {
@@ -165,12 +177,15 @@ struct ChangesPane: View {
         .background(Surface.panel)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { width = $0.width; height = $0.height }
         .task(id: refreshKey) { await reload() }
+        .task(id: directory) { await follow() }
+        .onChange(of: model.loadCount) { didLoad?(model.uncommitted.count) }
         .onChange(of: store.requestedChanges[project.id], initial: true) { _, path in
             guard path != nil, let path = store.takeRequestedChange(for: project.id) else { return }
             kind = .uncommitted
             model.selectedPath = path
         }
         .onChange(of: directory) { expireUndo() }
+        .onChange(of: model.stamp?.head) { expireUndo() }
         .onChange(of: isWorking) { if isWorking { expireUndo() } }
         // PR durumu ağdan sorulur; yalnızca klasör ya da dal değişince ve Claude bir turu bitirince yenilenir.
         .task(id: "\(directory)|\(model.changeSet.branch ?? "")|\(isWorking)") {
@@ -481,7 +496,7 @@ struct ChangesPane: View {
             ScrollView {
                 LazyVStack(spacing: 0) {
                     ForEach(files) { file in
-                        StackedDiff(file: file, summary: summary(of: file), stamp: "\(refreshKey)|\(stamp(file))", isSeen: Binding { isSeen(file) } set: { isOn in
+                        StackedDiff(file: file, summary: summary(of: file), stamp: "\(model.loadCount)|\(stamp(file))", isSeen: Binding { isSeen(file) } set: { isOn in
                             marks.set(markKey(file), stamp: isOn ? stamp(file) : nil)
                         }, isSplit: isSideBySide, model: model, store: store)
                         .id(file.path)
@@ -630,6 +645,7 @@ struct ChangesPane: View {
                     let branch = model.changeSet.branch ?? ""
                     let directory = directory
                     run(String(localized: "Pull request açıldı.")) { () async throws(GitFailure) in
+                        try await GitService.requireBranch(branch, in: directory)
                         let url = try await GitHubService.createPullRequest(title: title, body: body, branch: branch, in: directory)
                         notice = String(localized: "Pull request açıldı: \(url)")
                         pullRequest = await GitHubService.pullRequest(in: directory)
@@ -655,7 +671,7 @@ struct ChangesPane: View {
         }
     }
 
-    /// Geri almanın üstüne yeni iş geldi (yeni tur, commit, başka klasör): artık "geri almayı geri al" o işi de silerdi.
+    /// Geri almanın üstüne yeni iş geldi (yeni tur, commit, başka dal ya da klasör): artık "geri almayı geri al" o işi de silerdi.
     private func expireUndo() {
         undone = nil
     }
@@ -688,8 +704,10 @@ struct ChangesPane: View {
                     let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
                     let chosen = files.filter { !excluded.contains($0.path) }.map(\.path)
                     let all = chosen.count == files.count
+                    let branch = model.changeSet.branch
                     expireUndo()
                     run(String(localized: "Commit edildi.")) { () async throws(GitFailure) in
+                        try await GitService.requireBranch(branch, in: directory)
                         if all {
                             try await GitService.commitAll(message: text, in: directory)
                         } else {
