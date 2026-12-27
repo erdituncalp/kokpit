@@ -46,6 +46,9 @@ final class RemoteServer {
     /// Yanıt gönderildikten sonra uyumadan önce beklenen süre: ileti ağda yolda kalmasın.
     static let sleepDelay = Duration.seconds(1)
     @ObservationIgnored private var listeners: [String: NWListener] = [:]
+    /// Dinleyicisi bekleyen adresler: adres o an Mac'te yoksa (Tailscale kapanıp açılıyor) sistem dinleyiciyi kapatmaz,
+    /// bekletir; adres dönse de telefon bağlanamayabilir.
+    @ObservationIgnored private var stalled: Set<String> = []
     @ObservationIgnored private var clients: [ObjectIdentifier: Client] = [:]
     /// Bağlantısı yeni kopan telefonlar: çoğu birkaç saniyede geri döner, terminal o arada Mac boyutuna açılıp kapanmasın.
     @ObservationIgnored private var departed: [Client] = []
@@ -98,20 +101,31 @@ final class RemoteServer {
         }
         let log = log
         listener.stateUpdateHandler = { [weak self, weak listener] state in
-            guard case .failed(let error) = state else { return }
-            log.error("Dinleyici kapandı: \(error.localizedDescription, privacy: .public)")
             MainActor.assumeIsolated {
-                listener?.cancel()
-                // Listeden düşen adres bir sonraki denetimde yeniden dinlenir.
-                if let self, let listener, self.listeners[host] === listener { self.listeners[host] = nil }
+                guard let self, let listener, self.listeners[host] === listener else { return }
+                // Listeden düşen ya da bekleyen adres bir sonraki denetimde yeniden dinlenir.
+                switch state {
+                case .ready:
+                    self.stalled.remove(host)
+                case .waiting(let error):
+                    log.error("Dinleyici bekliyor: \(error.localizedDescription, privacy: .public)")
+                    self.stalled.insert(host)
+                case .failed(let error):
+                    log.error("Dinleyici kapandı: \(error.localizedDescription, privacy: .public)")
+                    listener.cancel()
+                    self.listeners[host] = nil
+                default:
+                    break
+                }
             }
         }
         listener.start(queue: .main)
         listeners[host]?.cancel()
         listeners[host] = listener
+        stalled.remove(host)
     }
 
-    func isListening(on host: String) -> Bool { listeners[host] != nil }
+    func isListening(on host: String) -> Bool { listeners[host] != nil && !stalled.contains(host) }
 
     /// Artık bu Mac'in olmayan adresi bırakır.
     func stopListening(on host: String) {

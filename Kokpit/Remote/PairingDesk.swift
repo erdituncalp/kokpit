@@ -34,6 +34,8 @@ final class PairingDesk {
     /// Onaylanmayan isteklerin adresleri ve yeniden sorabilecekleri an.
     private var blocked: [String: ContinuousClock.Instant] = [:]
     private var listener: NWListener?
+    /// Dinleyici adresin dönmesini bekliyor; `RemoteServer.stalled` gibi.
+    private var isStalled = false
     private var current: Request?
     /// Meşgulken reddedilen bağlantılar; yanıt gidene kadar tutulur.
     private var refused: [ObjectIdentifier: RemoteSocket] = [:]
@@ -67,19 +69,30 @@ final class PairingDesk {
         }
         let log = log
         listener.stateUpdateHandler = { [weak self, weak listener] state in
-            guard case .failed(let error) = state else { return }
-            log.error("Eşleştirme dinleyicisi kapandı: \(error.localizedDescription, privacy: .public)")
             MainActor.assumeIsolated {
-                listener?.cancel()
-                if let self, let listener, self.listener === listener { self.listener = nil }
+                guard let self, let listener, self.listener === listener else { return }
+                switch state {
+                case .ready:
+                    self.isStalled = false
+                case .waiting(let error):
+                    log.error("Eşleştirme dinleyicisi bekliyor: \(error.localizedDescription, privacy: .public)")
+                    self.isStalled = true
+                case .failed(let error):
+                    log.error("Eşleştirme dinleyicisi kapandı: \(error.localizedDescription, privacy: .public)")
+                    listener.cancel()
+                    self.listener = nil
+                default:
+                    break
+                }
             }
         }
         listener.start(queue: .main)
         self.listener?.cancel()
         self.listener = listener
+        isStalled = false
     }
 
-    var isListening: Bool { listener != nil }
+    var isListening: Bool { listener != nil && !isStalled }
 
     func stop() {
         isStopped = true

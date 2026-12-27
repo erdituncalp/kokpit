@@ -31,6 +31,9 @@ final class Tailnet {
     @ObservationIgnored private var watcher: Task<Void, Never>?
     /// Uygulama arka plandan döndü: iOS askıdaki uygulamanın yerel vekil kapısını geri almış olabilir.
     @ObservationIgnored private var suspectsProxy = false
+    /// Düğümün, vekil yanıt vermediği için en son yeniden başlatıldığı an.
+    @ObservationIgnored private var lastRepair: ContinuousClock.Instant?
+    private static let repairInterval = Duration.seconds(30)
 
     var isRunning: Bool {
         if case .running = state { return true }
@@ -67,9 +70,13 @@ final class Tailnet {
     }
 
     /// Bağlantı kurulamadı. Düğüm yeniden başlatılıyorsa `true` döner; bağlantı düğüm ağa katılınca yeniden denenir.
-    func connectionFailed() -> Bool {
-        guard isEnabled, suspectsProxy else { return false }
+    /// `proxyIsDown`: hata Mac'ten değil, vekilin kendisinden geldi. Beklemek onu düzeltmez; düğüm, uygulama arka plana
+    /// gitmemiş olsa da yeniden başlar, ama sonuç vermiyorsa art arda başlatılmaz.
+    func connectionFailed(proxyIsDown: Bool) -> Bool {
+        let repairs = proxyIsDown && lastRepair.map { ContinuousClock.now - $0 > Self.repairInterval } ?? true
+        guard isEnabled, suspectsProxy || repairs else { return false }
         suspectsProxy = false
+        lastRepair = .now
         start()
         return true
     }
@@ -95,7 +102,11 @@ final class Tailnet {
             do {
                 node = try await Task.detached { try Self.makeNode() }.value
             } catch {
-                if !Task.isCancelled { self?.state = .failed(String(localized: "Tailscale başlatılamadı: \(error.localizedDescription)")) }
+                guard !Task.isCancelled else { return }
+                self?.state = .failed(String(localized: "Tailscale başlatılamadı: \(error.localizedDescription)"))
+                // Bağlantılar düğümün ağa katılmasını bekliyor; bir daha denenmezse sonsuza kadar beklerler.
+                try? await Task.sleep(for: .seconds(10))
+                if !Task.isCancelled { self?.start() }
                 return
             }
             guard let self, !Task.isCancelled else { return }

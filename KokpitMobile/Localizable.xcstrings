@@ -324,22 +324,6 @@
         }
       }
     },
-    "Bağlanılamadı: %@" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bağlanılamadı: %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Could not connect: %@"
-          }
-        }
-      }
-    },
     "Bağlanılıyor" : {
       "localizations" : {
         "tr" : {
@@ -356,22 +340,6 @@
         }
       }
     },
-    "Bağlantı kesildi" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bağlantı kesildi"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connection lost"
-          }
-        }
-      }
-    },
     "Bağlantı kesildi · Gönderim duraklatıldı" : {
       "localizations" : {
         "tr" : {
@@ -384,6 +352,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connection lost · Sending is paused"
+          }
+        }
+      }
+    },
+    "Bağlantı koptu" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantı koptu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection lost"
           }
         }
       }
@@ -736,6 +720,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This phone will no longer connect to %@; to connect again, you need to scan the code again. Other Macs are not affected."
+          }
+        }
+      }
+    },
+    "Bu telefonda Tailscale'in bağlı olduğuna ve telefonun internete çıkabildiğine bak." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu telefonda Tailscale'in bağlı olduğuna ve telefonun internete çıkabildiğine bak."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check that Tailscale is connected on this phone and that the phone can reach the internet."
           }
         }
       }
@@ -1316,22 +1316,6 @@
         }
       }
     },
-    "Eşleştirme doğrulanamadı" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eşleştirme doğrulanamadı"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The pairing could not be verified"
-          }
-        }
-      }
-    },
     "Eşleştirme kaldırılsın mı?" : {
       "localizations" : {
         "tr" : {
@@ -1536,22 +1520,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The tab you sent it to has been closed. Tap to choose another tab or delete the image."
-          }
-        }
-      }
-    },
-    "Gönderilemedi" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gönderilemedi"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Could not send"
           }
         }
       }
@@ -2004,6 +1972,38 @@
         }
       }
     },
+    "Kendiliğinden yeniden başlatılır. Sorun sürerse uygulamayı kapatıp yeniden aç." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kendiliğinden yeniden başlatılır. Sorun sürerse uygulamayı kapatıp yeniden aç."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It restarts on its own. If the problem continues, close the app and open it again."
+          }
+        }
+      }
+    },
+    "Kendiliğinden yeniden denenir; sorun geçince bağlantı kurulur." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kendiliğinden yeniden denenir; sorun geçince bağlantı kurulur."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kokpit keeps retrying on its own and connects once the problem is gone."
+          }
+        }
+      }
+    },
     "Kimlik yalnızca bu telefonda durur ve yedeğe girmez. Sildikten sonra cihazı Tailscale yönetim panelinden de kaldır." : {
       "localizations" : {
         "tr" : {
@@ -2308,6 +2308,22 @@
         }
       }
     },
+    "Mac açık ama Kokpit telefonu kabul etmiyor" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac açık ama Kokpit telefonu kabul etmiyor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Mac is on, but Kokpit is not accepting the phone"
+          }
+        }
+      }
+    },
     "Mac bağlantıyı kapattı." : {
       "localizations" : {
         "tr" : {
@@ -2336,6 +2352,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The Mac stays awake when idle and with the lid closed"
+          }
+        }
+      }
+    },
+    "Mac bu eşleştirmeyi tanımıyor" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac bu eşleştirmeyi tanımıyor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Mac does not recognize this pairing"
           }
         }
       }
@@ -2372,6 +2404,22 @@
         }
       }
     },
+    "Mac şu an ağda görünmüyor" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac şu an ağda görünmüyor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Mac is not visible on the network right now"
+          }
+        }
+      }
+    },
     "Mac uykuya geçiyor. Mac uyandığında bağlantı kendiliğinden yeniden kurulur." : {
       "localizations" : {
         "tr" : {
@@ -2384,6 +2432,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The Mac is going to sleep. The connection comes back by itself when the Mac wakes up."
+          }
+        }
+      }
+    },
+    "Mac uykuya geçmiş ya da ağ değişmiş olabilir." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac uykuya geçmiş ya da ağ değişmiş olabilir."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Mac may have gone to sleep, or the network may have changed."
           }
         }
       }
@@ -2420,6 +2484,38 @@
         }
       }
     },
+    "Mac uyuyor ya da ağ yavaş olabilir. Mac'i uyandır ve iki cihazda da Tailscale'in bağlı olduğuna bak." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac uyuyor ya da ağ yavaş olabilir. Mac'i uyandır ve iki cihazda da Tailscale'in bağlı olduğuna bak."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Mac may be asleep, or the network may be slow. Wake the Mac and check that Tailscale is connected on both devices."
+          }
+        }
+      }
+    },
+    "Mac uyuyor, kapalı ya da internetsiz olabilir. Uyandır ve Mac'te Tailscale'in bağlı olduğuna bak." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac uyuyor, kapalı ya da internetsiz olabilir. Uyandır ve Mac'te Tailscale'in bağlı olduğuna bak."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Mac may be asleep, turned off or offline. Wake it and check that Tailscale is connected on the Mac."
+          }
+        }
+      }
+    },
     "Mac ve bağlantı seçenekleri" : {
       "localizations" : {
         "tr" : {
@@ -2452,22 +2548,6 @@
         }
       }
     },
-    "Mac yanıt vermedi" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac yanıt vermedi"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The Mac did not respond"
-          }
-        }
-      }
-    },
     "Mac yanıt vermedi. Mac'teki Kokpit güncel olmayabilir." : {
       "localizations" : {
         "tr" : {
@@ -2480,6 +2560,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The Mac did not respond. Kokpit on the Mac may be out of date."
+          }
+        }
+      }
+    },
+    "Mac yanıt vermiyor" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac yanıt vermiyor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Mac is not responding"
           }
         }
       }
@@ -2532,6 +2628,22 @@
         }
       }
     },
+    "Mac'e ulaşılamıyor" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac'e ulaşılamıyor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cannot reach the Mac"
+          }
+        }
+      }
+    },
     "Mac'e, Kokpit'in içindeki Tailscale ağa katılınca bağlanılır." : {
       "localizations" : {
         "tr" : {
@@ -2560,22 +2672,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Put Mac to sleep…"
-          }
-        }
-      }
-    },
-    "Mac'in açık, Mac'te Tailscale'in bağlı ve Kokpit'te telefondan erişimin açık olduğunu kontrol et. Kendiliğinden yeniden denenir." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac'in açık, Mac'te Tailscale'in bağlı ve Kokpit'te telefondan erişimin açık olduğunu kontrol et. Kendiliğinden yeniden denenir."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check that the Mac is on, Tailscale is connected on the Mac and access from the phone is on in Kokpit. It retries by itself."
           }
         }
       }
@@ -2676,6 +2772,22 @@
         }
       }
     },
+    "Mac'te eşleştirme sıfırlanmış olabilir. Eşleştirmeyi kaldırıp yeniden eşleş." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac'te eşleştirme sıfırlanmış olabilir. Eşleştirmeyi kaldırıp yeniden eşleş."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pairing may have been reset on the Mac. Remove the pairing and pair again."
+          }
+        }
+      }
+    },
     "Mac’te Kokpit → Ayarlar → Telefon bölümünde **Telefondan erişime izin ver** seçeneğini aç." : {
       "localizations" : {
         "tr" : {
@@ -2704,6 +2816,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add a project to Kokpit on the Mac."
+          }
+        }
+      }
+    },
+    "Mac'te Kokpit'in açık olduğuna, Kokpit › Ayarlar › Telefon'da da erişimin açık ve durumun “Bağlantı bekleniyor” olduğuna bak." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac'te Kokpit'in açık olduğuna, Kokpit › Ayarlar › Telefon'da da erişimin açık ve durumun “Bağlantı bekleniyor” olduğuna bak."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the Mac, check that Kokpit is open. In Kokpit › Settings › Phone, access must be on and the status must be “Waiting for a connection”."
           }
         }
       }
@@ -3604,22 +3732,6 @@
         }
       }
     },
-    "Tailscale vekili açılamadı" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tailscale vekili açılamadı"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The Tailscale proxy could not be opened"
-          }
-        }
-      }
-    },
     "Tailscale'e giriş yap" : {
       "localizations" : {
         "tr" : {
@@ -3632,22 +3744,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign in to Tailscale"
-          }
-        }
-      }
-    },
-    "Tailscale'in bu telefonda bağlı, Mac'in açık ve Kokpit'te telefondan erişimin açık olduğunu kontrol et. Kendiliğinden yeniden denenir." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tailscale'in bu telefonda bağlı, Mac'in açık ve Kokpit'te telefondan erişimin açık olduğunu kontrol et. Kendiliğinden yeniden denenir."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check that Tailscale is connected on this phone, the Mac is on and access from the phone is on in Kokpit. It retries by itself."
           }
         }
       }
@@ -3840,6 +3936,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tailscale in this app is not connected to the network yet."
+          }
+        }
+      }
+    },
+    "Uygulamadaki Tailscale yanıt vermiyor" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulamadaki Tailscale yanıt vermiyor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tailscale in the app is not responding"
           }
         }
       }

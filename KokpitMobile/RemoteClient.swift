@@ -10,7 +10,8 @@ import UIKit
 final class RemoteClient {
     enum Phase: Equatable {
         case idle, connecting, connected
-        case failed(String)
+        /// Bağlanılamadı ya da bağlantı koptu; nedeni `problem`. Kendiliğinden yeniden denenir.
+        case failed
         /// Mac bağlantıyı reddetti (anahtar geçersiz ya da sürüm uyuşmuyor); yeniden denenmez.
         case denied(String)
     }
@@ -23,6 +24,8 @@ final class RemoteClient {
     typealias OutputHandler = (_ data: Data, _ reset: Bool, _ cols: Int, _ rows: Int) -> Void
 
     private(set) var phase = Phase.idle
+    /// Son denemenin neden başarısız olduğu. Yeniden denenirken de durur: ileti her denemede kaybolup geri gelmesin.
+    private(set) var problem: ConnectionProblem?
     private(set) var snapshot = RemoteSnapshot()
     private(set) var pairing: RemotePairing?
     /// Bu Mac'in Tailscale'ine göre ağdaki diğer Mac'ler; eşleştirme ekranında önerilir.
@@ -116,6 +119,7 @@ final class RemoteClient {
         notice = nil
         nearby = []
         snapshot = RemoteSnapshot()
+        problem = nil
         phase = .idle
     }
 
@@ -192,8 +196,7 @@ final class RemoteClient {
                 self.open(pairing, proxy: proxy)
                 self.watchHandshake(current)
             } else {
-                self.phase = .failed(String(localized: "Tailscale vekili açılamadı"))
-                self.scheduleRetry()
+                self.fail(.tailnetDown)
             }
         }
     }
@@ -211,22 +214,29 @@ final class RemoteClient {
             self.lastMessage = .now
             self.handle(message)
         }
-        socket.onClose = { [weak self, weak socket] reason in
+        socket.onClose = { [weak self, weak socket] ending in
             guard let self, let socket, self.socket === socket else { return }
             self.socket = nil
             if case .denied = self.phase { return }
-            self.lost(reason ?? String(localized: "Bağlantı kesildi"))
+            self.lost(ending)
         }
         socket.start()
     }
 
-    private func lost(_ reason: String) {
+    /// `ending` yoksa Mac süresinde yanıt vermedi.
+    private func lost(_ ending: RemoteSocket.Ending?) {
+        fail(ConnectionProblem(ending, embedded: tailnet.isEnabled, macIsOnline: tailnet.peers.contains { $0.host == pairing?.host }))
+    }
+
+    private func fail(_ problem: ConnectionProblem) {
         heartbeat?.cancel()
-        // Arka plandan dönüşte vekil ölmüş olabilir; düğüm yeniden başlar ve ağa katılınca bağlanılır.
-        if tailnet.connectionFailed() {
+        // Vekil ölmüşse düğüm yeniden başlar ve ağa katılınca bağlanılır.
+        if tailnet.connectionFailed(proxyIsDown: problem == .tailnetDown) {
+            self.problem = nil
             phase = .connecting
         } else {
-            phase = .failed(reason)
+            self.problem = problem
+            phase = .failed
             scheduleRetry()
         }
     }
@@ -239,7 +249,7 @@ final class RemoteClient {
             guard !Task.isCancelled, let self, current == self.attempt, self.phase == .connecting else { return }
             self.socket?.close()
             self.socket = nil
-            self.lost(String(localized: "Mac yanıt vermedi"))
+            self.lost(nil)
         }
     }
 
@@ -256,6 +266,7 @@ final class RemoteClient {
         switch message {
         case .welcome:
             phase = .connected
+            problem = nil
             retry?.cancel()
             startHeartbeat()
             tailnet.connectionSucceeded()
@@ -270,6 +281,7 @@ final class RemoteClient {
             onConnected?()
         case .denied(let reason):
             phase = .denied(reason)
+            problem = nil
             socket?.close()
             socket = nil
         case .snapshot(let snapshot):

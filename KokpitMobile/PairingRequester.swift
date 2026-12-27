@@ -52,7 +52,7 @@ final class PairingRequester {
                     self.finish(.declined(reason))
                 }
             }
-            socket.onClose = { [weak self] reason in
+            socket.onClose = { [weak self] _ in
                 guard let self else { return }
                 if self.secret == nil {
                     self.finish(.unreachable(Self.unreachable))

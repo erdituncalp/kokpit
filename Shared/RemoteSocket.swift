@@ -6,11 +6,22 @@ import Security
 /// WebSocket bağlantısının iki uçta da kullanılan sarmalayıcısı. Bütün geri çağrılar ana iş parçacığında gelir.
 @MainActor
 final class RemoteSocket {
+    /// Bağlantının nasıl bittiği. Sistemin hata metni kullanıcıya bir şey anlatmaz; ne yazılacağını bağlantıyı açan seçer.
+    enum Ending: Equatable, Sendable {
+        /// Kurulduktan sonra kapandı ya da koptu.
+        case dropped
+        /// Karşı ucun eşleştirme anahtarı farklı.
+        case keyMismatch
+        /// Hiç kurulamadı.
+        case failed(NWError)
+    }
+
     let connection: NWConnection
     var onMessage: ((Data) -> Void)?
     var onReady: (() -> Void)?
-    var onClose: ((String?) -> Void)?
+    var onClose: ((Ending) -> Void)?
     private var isClosed = false
+    private var wasReady = false
     /// Gönderilmeyi bekleyen bayt sayısı; yavaş bağlantıda birikir.
     private(set) var pendingBytes = 0
     /// Biriken gönderim `drainLevel` altına inince çağrılır.
@@ -93,12 +104,12 @@ final class RemoteSocket {
                           (self.connection.metadata(definition: NWProtocolTLS.definition) as? NWProtocolTLS.Metadata).map({
                               sec_protocol_metadata_get_negotiated_tls_ciphersuite($0.securityProtocolMetadata).rawValue == UInt16(TLS_PSK_WITH_AES_128_GCM_SHA256)
                           }) == true
-                    else { self.finish(String(localized: "Eşleştirme doğrulanamadı")); return }
+                    else { self.finish(.keyMismatch); return }
+                    self.wasReady = true
                     self.onReady?()
                     self.receive()
-                case .failed(let error): self.finish(error.localizedDescription)
-                case .waiting(let error): self.finish(error.localizedDescription)
-                case .cancelled: self.finish(nil)
+                case .failed(let error), .waiting(let error): self.finish(self.ending(for: error))
+                case .cancelled: self.finish(.dropped)
                 default: break
                 }
             }
@@ -106,17 +117,24 @@ final class RemoteSocket {
         connection.start(queue: .main)
     }
 
+    private func ending(for error: NWError) -> Ending {
+        if wasReady { return .dropped }
+        // Anahtarlar farklıysa karşı uç şifreli ilk kaydı çözemez ve bağlantıyı bu uyarıyla kapatır.
+        if case .tls(errSSLPeerBadRecordMac) = error { return .keyMismatch }
+        return .failed(error)
+    }
+
     private func receive() {
         connection.receiveMessage { [weak self] data, context, _, error in
             MainActor.assumeIsolated {
                 guard let self, !self.isClosed else { return }
-                if let error {
-                    self.finish(error.localizedDescription)
+                if error != nil {
+                    self.finish(.dropped)
                     return
                 }
                 let metadata = context?.protocolMetadata(definition: NWProtocolWebSocket.definition) as? NWProtocolWebSocket.Metadata
                 if metadata?.opcode == .close {
-                    self.finish(nil)
+                    self.finish(.dropped)
                     return
                 }
                 if let data, !data.isEmpty, metadata?.opcode == .text || metadata?.opcode == .binary { self.onMessage?(data) }
@@ -137,7 +155,7 @@ final class RemoteSocket {
                 let before = self.pendingBytes
                 self.pendingBytes -= count
                 if error != nil {
-                    self.finish(String(localized: "Gönderilemedi"))
+                    self.finish(.dropped)
                 } else if before > Self.drainLevel, self.pendingBytes <= Self.drainLevel {
                     self.onDrain?()
                 }
@@ -182,10 +200,10 @@ final class RemoteSocket {
         connection.cancel()
     }
 
-    private func finish(_ reason: String?) {
+    private func finish(_ ending: Ending) {
         guard !isClosed else { return }
         isClosed = true
         connection.cancel()
-        onClose?(reason)
+        onClose?(ending)
     }
 }

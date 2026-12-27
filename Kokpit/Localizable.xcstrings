@@ -15834,22 +15834,6 @@
         }
       }
     },
-    "Eşleştirme doğrulanamadı" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The pairing could not be verified"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eşleştirme doğrulanamadı"
-          }
-        }
-      }
-    },
     "Eşleştirme kodu" : {
       "localizations" : {
         "en" : {
@@ -17046,22 +17030,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gönder"
-          }
-        }
-      }
-    },
-    "Gönderilemedi" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Could not push"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gönderilemedi"
           }
         }
       }

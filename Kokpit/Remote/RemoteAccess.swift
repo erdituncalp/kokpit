@@ -49,9 +49,18 @@ enum RemoteNetwork {
         let paths = ["/Applications/Tailscale.app/Contents/MacOS/Tailscale",
                      "/opt/homebrew/bin/tailscale", "/usr/local/bin/tailscale"]
         guard let path = paths.first(where: { FileManager.default.isExecutableFile(atPath: $0) }) else { return nil }
+        return output(of: path, arguments)
+    }
+
+    /// `environment`: Kokpit'in ortamı; testlerde başkası verilir.
+    nonisolated static func output(of path: String, _ arguments: [String],
+                                   environment: [String: String] = ProcessInfo.processInfo.environment) -> Data? {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: path)
         process.arguments = arguments
+        // Tailscale.app'in programı hem pencereli uygulama hem komut satırı aracıdır ve ortamda TERM ya da SHLVL yoksa
+        // pencereyi açmaya kalkar. Dock'tan ya da Finder'dan açılan Kokpit'te ikisi de yoktur.
+        process.environment = environment.merging(["TAILSCALE_BE_CLI": "1"]) { $1 }
         let pipe = Pipe()
         process.standardOutput = pipe
         process.standardError = FileHandle.nullDevice

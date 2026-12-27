@@ -260,7 +260,7 @@ struct SessionListView: View {
         switch client.phase {
         case .connected:
             EmptyView()
-        case .idle, .connecting:
+        case .idle, .connecting, .failed:
             if client.tailnet.isEnabled, !client.tailnet.isRunning {
                 Section {
                     Label(TailnetView.summary(client.tailnet), image: .kpNetwork).foregroundStyle(Surface.muted)
@@ -268,17 +268,19 @@ struct SessionListView: View {
                 } footer: {
                     Text("Mac'e, Kokpit'in içindeki Tailscale ağa katılınca bağlanılır.")
                 }
+            } else if let problem = client.problem {
+                Section {
+                    Label(problem.title, systemImage: problem.symbol).foregroundStyle(Surface.waiting)
+                    Text(problem.advice).font(.footnote).foregroundStyle(Surface.muted)
+                    Button("Şimdi yeniden dene") { client.connect() }
+                    if problem == .keyMismatch {
+                        Button("Eşleştirmeyi kaldır ve yeniden eşleş", role: .destructive) { confirmsUnpair = true }
+                    }
+                } footer: {
+                    Text("Kendiliğinden yeniden denenir; sorun geçince bağlantı kurulur.")
+                }
             } else {
                 Section { Label("Mac'e bağlanılıyor…", systemImage: "antenna.radiowaves.left.and.right").foregroundStyle(Surface.muted) }
-            }
-        case .failed(let reason):
-            Section {
-                Label("Bağlanılamadı: \(reason)", systemImage: "wifi.exclamationmark").foregroundStyle(Surface.waiting)
-                Text(client.tailnet.isEnabled
-                     ? "Mac'in açık, Mac'te Tailscale'in bağlı ve Kokpit'te telefondan erişimin açık olduğunu kontrol et. Kendiliğinden yeniden denenir."
-                     : "Tailscale'in bu telefonda bağlı, Mac'in açık ve Kokpit'te telefondan erişimin açık olduğunu kontrol et. Kendiliğinden yeniden denenir.")
-                    .font(.footnote).foregroundStyle(Surface.muted)
-                Button("Şimdi yeniden dene") { client.connect() }
             }
         case .denied(let reason):
             Section {

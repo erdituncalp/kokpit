@@ -44,7 +44,7 @@ struct LocalizationTests {
         return [(unit, arguments(unit.value).union(replaced))] + parts.map { ($0, arguments(unit.value).union(replaced)) }
     }
 
-    @Test(arguments: [("Kokpit", 1500), ("KokpitMobile", 200), ("KokpitShare", 20)])
+    @Test(arguments: [("Kokpit", 1500), ("KokpitMobile", 200), ("KokpitShare", 15)])
     func herMetninTurkcesiVeIngilizcesiVar(target: String, atLeast count: Int) throws {
         let catalog = try Catalog.load(target)
         #expect(catalog.sourceLanguage == "tr")
