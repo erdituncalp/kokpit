@@ -239,13 +239,15 @@ extension BrowserController {
 
     /// Hedefe gerçek fare olaylarıyla tıklar ve sayfanın tepkisini izler. Hedefe dokunulamadıysa nedeni yanıtın durumundadır.
     private func press(_ target: PageTarget) async -> Result<(aim: PageReply, reaction: String), ToolProblem> {
+        let isFree = await webView.waitForUserRelease()
         let address = webView.url, generation = pageGeneration
         let aimed = await reply(PageScript.onTarget("return reply(K.aim(t))"), ["target": target.script])
         guard case .success(let aim) = aimed else { return .failure(aimed.problem) }
         guard aim.status == "ok" else { return .success((aim, "")) }
         if aim.flag == true, let x = aim.px, let y = aim.py { await tap(at: NSPoint(x: x, y: y)) }
         await settle()
-        return .success((aim, await reaction("K.clicked()", since: address, generation).text))
+        let held = isFree ? "" : "\nNot: kullanıcı bu sırada fareyi bu sayfada basılı tutuyordu; sayfa tıklamayı eksik almış olabilir. Sonuç beklediğin gibi değilse yeniden tıkla."
+        return .success((aim, await reaction("K.clicked()", since: address, generation).text + held))
     }
 
     /// Eylemden sonra sayfada gözlenen değişiklik. Geç tepki veren sayfa için kısa bir süre daha beklenir.

@@ -13,7 +13,7 @@ enum ToolOutput: Equatable, Sendable {
 @Observable
 final class BrowserController: NSObject, Identifiable, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     nonisolated let id = UUID()
-    @ObservationIgnored let webView: WKWebView
+    @ObservationIgnored let webView: PageView
     /// Sayfanın durduğu yer ve görüntü alanı.
     @ObservationIgnored let stage: BrowserStage
     /// Sayfanın yüklenmiş adresi; boş sekmede `nil`.
@@ -92,7 +92,7 @@ final class BrowserController: NSObject, Identifiable, WKNavigationDelegate, WKU
     init(configuration: WKWebViewConfiguration) {
         // Açan sekmenin ileti alıcısı paylaşılmasın.
         configuration.userContentController = WKUserContentController()
-        webView = WKWebView(frame: NSRect(origin: .zero, size: BrowserViewport.desktopSize), configuration: configuration)
+        webView = PageView(frame: NSRect(origin: .zero, size: BrowserViewport.desktopSize), configuration: configuration)
         stage = BrowserStage(webView: webView)
         super.init()
         #if DEBUG

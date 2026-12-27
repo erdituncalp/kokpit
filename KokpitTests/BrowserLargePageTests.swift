@@ -219,6 +219,65 @@ struct BrowserLargePageTests {
         #expect(result.ok && result.text.contains("Değişiklik: yok"), "\(result.text)")
     }
 
+    /// Düğmenin gördüğü olaylar, basılı düğmelerle birlikte.
+    private func recordButtons() async throws {
+        try await show("menu-and-inputs")
+        _ = try await tab.webView.evaluateJavaScript("""
+        iz = []; for (const t of ['pointermove', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) bos.addEventListener(t, e => { if (e.isTrusted) iz.push(t + e.buttons) }); 1
+        """)
+    }
+
+    private static let cleanClick = "pointerdown1 mousedown1 pointerup0 mouseup0 click0"
+
+    /// Kullanıcı başka bir yerde sürüklerken (düğme 1) ya da sağ düğmeyi tutarken (2) yapılan tıklama ve ondan sonraki de tamdır.
+    @Test(arguments: [0, 1, 2]) func tiklamaGercekFareninDugmesindenEtkilenmez(held: Int) async throws {
+        defer { MouseButtons.reported = nil; tab.teardown() }
+        try await recordButtons()
+        MouseButtons.reported = held
+        for _ in 0..<2 {
+            let result = await run("click", ["text": "Hiçbir şey yapmayan"])
+            #expect(result.ok && !result.text.contains("basılı"), "\(result.text)")
+        }
+        // Gerçek durum yalnızca olay gönderilirken örtülür.
+        #expect(NSEvent.pressedMouseButtons == held)
+        MouseButtons.reported = nil
+        let events = try #require(try await js("iz.filter(x => !x.startsWith('pointermove')).join(' ')"))
+        #expect(events == Self.cleanClick + " " + Self.cleanClick, "\(events)")
+        #expect(try await js("iz.filter(x => x.startsWith('pointermove')).every(x => x == 'pointermove0')") == "true")
+    }
+
+    /// Kullanıcı aynı sayfada metin seçiyorsa bırakması beklenir; uzun sürerse yanıtta söylenir.
+    @Test func ayniSayfadaBasiliTutulurkenBeklerOlmazsaBildirir() async throws {
+        defer { MouseButtons.reported = nil; tab.teardown() }
+        try await recordButtons()
+        func user(_ type: NSEvent.EventType) throws -> NSEvent {
+            try #require(NSEvent.mouseEvent(with: type, location: tab.webView.convert(NSPoint(x: 700, y: 700), to: nil), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                            windowNumber: tab.webView.window?.windowNumber ?? 0, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+        }
+        MouseButtons.reported = 1
+        tab.webView.mouseDown(with: try user(.leftMouseDown))
+        let up = try user(.leftMouseUp)
+        let release = Task {
+            try await Task.sleep(for: .milliseconds(300))
+            MouseButtons.reported = 0
+            tab.webView.mouseUp(with: up)
+        }
+        let waited = await run("click", ["text": "Hiçbir şey yapmayan"])
+        try await release.value
+        #expect(waited.ok && !waited.text.contains("basılı"), "\(waited.text)")
+        let events = try #require(try await js("iz.filter(x => !x.startsWith('pointermove')).join(' ')"))
+        #expect(events == Self.cleanClick, "\(events)")
+
+        MouseButtons.reported = 1
+        tab.webView.mouseDown(with: try user(.leftMouseDown))
+        let late = await run("click", ["text": "Hiçbir şey yapmayan"])
+        #expect(late.ok && late.text.contains("basılı tutuyordu"), "\(late.text)")
+        #expect(try #require(try await js("iz.join(' ')")).hasSuffix("click0"))
+        // Sürükle bırakta bırakma sayfaya hiç gelmez; düğme kalkınca yine de beklenmez.
+        MouseButtons.reported = 0
+        #expect(await eventually { !tab.webView.isHeldByUser })
+    }
+
     @Test func menununKendiSaydamKatmaniTiklamayiEngellemez() async throws {
         defer { tab.teardown() }
         try await show("menu-and-inputs")

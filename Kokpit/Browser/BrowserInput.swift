@@ -51,15 +51,15 @@ extension BrowserController {
     func tap(at point: NSPoint) async {
         if webView.window?.isKeyWindow == true, let area = webView.trackingAreas.first(where: { $0.options.contains(.mouseMoved) }), let owner = area.owner as? NSObject,
            owner.responds(to: #selector(NSResponder.mouseMoved(with:))), let event = mouseEvent(.mouseMoved, at: point) {
-            owner.perform(#selector(NSResponder.mouseMoved(with:)), with: event)
+            MouseButtons.report(0) { _ = owner.perform(#selector(NSResponder.mouseMoved(with:)), with: event) }
         } else {
             await hover(at: point)
         }
         try? await Task.sleep(for: .milliseconds(40))
         guard let down = mouseEvent(.leftMouseDown, at: point) else { return }
-        webView.mouseDown(with: down)
+        webView.send(down)
         try? await Task.sleep(for: .milliseconds(40))
-        if let up = mouseEvent(.leftMouseUp, at: point) { webView.mouseUp(with: up) }
+        if let up = mouseEvent(.leftMouseUp, at: point) { webView.send(up) }
     }
 
     private func mouseEvent(_ type: NSEvent.EventType, at point: NSPoint) -> NSEvent? {
@@ -77,6 +77,71 @@ extension BrowserController {
         event.location = CGPoint(x: location.x, y: (NSScreen.screens.first?.frame.height ?? 0) - location.y)
         if let event = NSEvent(cgEvent: event) { webView.scrollWheel(with: event) }
     }
+}
+
+/// Sayfanın görünümü. Araçların tıklamasını kullanıcınınkinden ayırır.
+final class PageView: WKWebView {
+    /// Kullanıcı fareyi bu sayfada basılı tutuyor (ör. metin seçiyor).
+    private(set) var isHeldByUser = false
+
+    override func mouseDown(with event: NSEvent) {
+        isHeldByUser = true
+        super.mouseDown(with: event)
+        // Sürükle bırakta `mouseUp` buraya gelmez; düğmenin kalkması izlenir.
+        Task { [weak self] in
+            while NSEvent.pressedMouseButtons & 1 == 1 { try? await Task.sleep(for: .milliseconds(20)) }
+            self?.isHeldByUser = false
+        }
+    }
+
+    /// Aracın basması ya da bırakması; sayfa gerçek farenin o anki durumunu değil, tıklamanınkini görür.
+    func send(_ event: NSEvent) {
+        if event.type == .leftMouseDown {
+            MouseButtons.report(1) { super.mouseDown(with: event) }
+        } else {
+            MouseButtons.report(0) { super.mouseUp(with: event) }
+        }
+    }
+
+    /// Aynı sayfada iki basma birbirine karışır: kullanıcının seçimi kesilir, sayfa aracın `pointerdown`ını almaz. Kullanıcının
+    /// bırakması kısa bir süre beklenir; hâlâ basılıysa `false`.
+    func waitForUserRelease() async -> Bool {
+        let end = ContinuousClock.now + .seconds(2)
+        while isHeldByUser {
+            guard ContinuousClock.now < end else { return false }
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        return true
+    }
+}
+
+/// WebKit basılı düğmeleri olaydan değil `NSEvent.pressedMouseButtons`tan okur. Kullanıcı o sırada başka bir yerde sürüklüyorsa
+/// sayfa aracın bırakmasında `pointerup` yerine `pointermove` alır, sonraki tıklamada da `pointerdown`ı kaybeder. Olayda bu
+/// bilgiyi taşıyacak bir alan yok; yanıt, olay WebKit'e verilirken değiştirilir.
+@MainActor
+enum MouseButtons {
+    /// Doluyken gerçek farenin yerine bildirilen düğmeler (`NSEvent.pressedMouseButtons` biçiminde).
+    static var reported: Int? { willSet { _ = isInstalled } }
+
+    static func report(_ buttons: Int, during send: () -> Void) {
+        let previous = reported
+        reported = buttons
+        defer { reported = previous }
+        send()
+    }
+
+    private static let isInstalled: Bool = {
+        let selector = #selector(getter: NSEvent.pressedMouseButtons)
+        guard let method = class_getClassMethod(NSEvent.self, selector) else { return false }
+        typealias Getter = @convention(c) (AnyObject, Selector) -> Int
+        let original = unsafeBitCast(method_getImplementation(method), to: Getter.self)
+        let answer: @convention(block) @Sendable (AnyObject) -> Int = { type in
+            if Thread.isMainThread, let buttons = MainActor.assumeIsolated({ reported }) { return buttons }
+            return original(type, selector)
+        }
+        method_setImplementation(method, imp_implementationWithBlock(answer))
+        return true
+    }()
 }
 
 /// Sayfanın işlemediği tuşu WebKit uygulamaya geri verir; tuş o an odakta ne varsa ona (kullanıcının terminaline) giderdi.
