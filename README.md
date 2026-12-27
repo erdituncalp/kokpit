@@ -14,7 +14,7 @@
   <a href="#watch-the-workflow">12-second tour</a> ·
   <a href="#on-your-iphone">iPhone companion</a> ·
   <a href="README.tr.md">Türkçe</a> ·
-  <a href="docs/releases/v0.2.0.md">Release notes</a>
+  <a href="docs/releases/v0.3.0.md">Release notes</a>
 </p>
 
 [![Kokpit on macOS showing a Claude Code session and a local hiking app preview alongside the project sidebar](docs/media/browser.png)](docs/media/browser.png)
@@ -90,8 +90,7 @@ Git features need Apple's command line tools (`xcode-select --install`).
 
 Kokpit follows the system language: Turkish on a Turkish Mac, English on any
 other. You can choose one yourself in **Settings → General → Language**.
-Version 0.2.0 is in Turkish only; English comes with the next release and is
-already in a [build from source](#build-from-source).
+Version 0.2.0 is in Turkish only.
 
 ## Build from source
 
@@ -165,15 +164,13 @@ or build it yourself as described below. The TestFlight build is named
 
 The app is in Turkish on a Turkish iPhone and in English on any other. You can
 change this in the iPhone's settings for the app, under **Language**; the share
-sheet always follows the language of the iPhone. The current TestFlight beta is
-in Turkish only; English comes with the next beta and is already in a build
-from source.
+sheet always follows the language of the iPhone. Versions before 0.3.0 are in
+Turkish only.
 
 The phone app does not work on its own: it controls Kokpit running on your Mac.
 Before installing it, [download the Mac app](#macos-quick-start) on a Mac with
-macOS 26 or later. Without a Mac, tap **No Mac? Try the demo** (in the current
-beta, **Mac’in yok mu? Demoyu dene**) on the pairing screen to try the app with
-sample sessions.
+macOS 26 or later. Without a Mac, tap **No Mac? Try the demo** on the pairing
+screen to try the app with sample sessions.
 
 **You need**
 
@@ -257,7 +254,7 @@ projects and sends nothing anywhere.
 
 ## Community
 
-[Contributing](CONTRIBUTING.md) · [Private security reports](SECURITY.md) · [macOS checks](.github/workflows/macos.yml) · [Release notes](docs/releases/v0.2.0.md)
+[Contributing](CONTRIBUTING.md) · [Private security reports](SECURITY.md) · [macOS checks](.github/workflows/macos.yml) · [Release notes](docs/releases/v0.3.0.md)
 
 For a bug report, include the Kokpit version or commit, OS version and a minimal example.
 Leave out raw terminal output, cookies, pairing codes and account details.

@@ -14,7 +14,7 @@
   <a href="#patika">12 saniyelik tanıtım</a> ·
   <a href="#iphoneda">iPhone uygulaması</a> ·
   <a href="README.md">English</a> ·
-  <a href="docs/releases/v0.2.0.md#turkce">Sürüm notları</a>
+  <a href="docs/releases/v0.3.0.md#turkce">Sürüm notları</a>
 </p>
 
 [![Kokpit’te Claude Code oturumu ve yanında Patika uygulamasının yerel önizlemesi](docs/media/browser.png)](docs/media/browser.png)
@@ -90,8 +90,7 @@ bakabilirsin. Git özellikleri için Apple’ın komut satırı araçları gerek
 
 Kokpit sistem dilini izler: Mac’in Türkçeyse Türkçe, değilse İngilizce açılır.
 Dili **Ayarlar → Genel → Dil** bölümünden kendin de seçebilirsin. 0.2.0 sürümü
-yalnızca Türkçedir; İngilizce sonraki sürümle gelir, kaynaktan derlenen Kokpit’te
-şimdiden vardır.
+yalnızca Türkçedir.
 
 <a id="kaynaktan-derleme"></a>
 
@@ -164,9 +163,7 @@ TestFlight’taki adı **Kokpit Remote**.
 
 Uygulama Türkçe iPhone’da Türkçe, diğerlerinde İngilizce açılır. Dili iPhone’un
 ayarlarında, uygulamanın **Dil** bölümünden değiştirebilirsin; paylaşım sayfası
-her zaman iPhone’un dilini izler. TestFlight’taki şimdiki beta yalnızca
-Türkçedir; İngilizce sonraki betayla gelir, kaynaktan derlenen uygulamada
-şimdiden vardır.
+her zaman iPhone’un dilini izler. 0.3.0’dan önceki sürümler yalnızca Türkçedir.
 
 Telefon uygulaması tek başına çalışmaz: Mac’te çalışan Kokpit’i yönetir.
 Kurmadan önce macOS 26 veya üzerini çalıştıran bir Mac’e
