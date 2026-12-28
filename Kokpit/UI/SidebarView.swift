@@ -6,6 +6,9 @@ struct SidebarView: View {
     let usage: UsageMonitor
     @Environment(\.openWindow) private var openWindow
     @State private var projectToRemove: Project?
+    /// Listede sekmeleriyle birlikte çizilmiş projeler. İlk sekmesi açılan proje düz satırdan gruba dönüşür; seçim aynı çizimde yeni
+    /// sekmeye geçerse liste o satırı iki kez çizer ve vurgulu olanı ekranda unutur. Seçim bu yüzden grup çizildikten sonra geçer.
+    @State private var groupedProjects: Set<Project.ID> = []
 
     private enum Item: Hashable {
         case overview
@@ -18,7 +21,7 @@ struct SidebarView: View {
             if store.showsOverview { return .overview }
             guard let project = store.selectedProject else { return nil }
             // Sekmeleri gizli projede seçili sekmenin satırı yoktur; vurgu proje satırında durur.
-            if project.isCollapsed != true, let sessionID = project.selectedSessionID { return .session(project.id, sessionID) }
+            if project.isCollapsed != true, groupedProjects.contains(project.id), let sessionID = project.selectedSessionID { return .session(project.id, sessionID) }
             return .project(project.id)
         } set: { item in
             switch item {
@@ -97,6 +100,7 @@ struct SidebarView: View {
                 }
             }
         }
+        .onChange(of: store.projects.filter { !$0.sessions.isEmpty }.map(\.id), initial: true) { _, ids in groupedProjects = Set(ids) }
         .environment(\.defaultMinListRowHeight, 30)
         .scrollContentBackground(.hidden)
         .confirmationDialog(
