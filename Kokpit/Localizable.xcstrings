@@ -976,50 +976,34 @@
         }
       }
     },
-    "**Kısayollar:** ⇧⌘P ile Kokpit'i yeniden başlatma. Başlangıçta kapalıdır." : {
+    "**Kokpit'i yeniden başlat** uygulamayı kapatıp açar; yeni kurulan sürüme geçmek için de kullanılır. Sekmeler yeniden açılır, Claude konuşmaları kaldığı yerden sürer; terminallerde çalışan komutlar ise kapanır. Ayarlar › Kısayollar'dan bir kısayol verilebilir, örneğin ⇧⌘P." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Shortcuts:** restarting Kokpit with ⇧⌘P. It is off at first."
+            "value" : "**Restart Kokpit** quits and reopens the app; it is also used to switch to a newly installed version. Tabs open again and Claude conversations continue where they left off, but commands running in terminals are closed. You can give it a shortcut, such as ⇧⌘P, in Settings › Shortcuts."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Kısayollar:** ⇧⌘P ile Kokpit'i yeniden başlatma. Başlangıçta kapalıdır."
+            "value" : "**Kokpit'i yeniden başlat** uygulamayı kapatıp açar; yeni kurulan sürüme geçmek için de kullanılır. Sekmeler yeniden açılır, Claude konuşmaları kaldığı yerden sürer; terminallerde çalışan komutlar ise kapanır. Ayarlar › Kısayollar'dan bir kısayol verilebilir, örneğin ⇧⌘P."
           }
         }
       }
     },
-    "**Kokpit'i göster ya da gizle:** ⌥Space, ⌃⌥Space ya da ⌥⌘Space başka bir uygulama öndeyken de çalışır: Kokpit öndeyse gizler, değilse öne getirir. Başlangıçta kapalıdır. Aynı kısayolu başka bir uygulama da kullanıyorsa orada kapat; macOS çakışmayı bildirmez." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**Kokpit'i göster ya da gizle:** ⌥Space, ⌃⌥Space ya da ⌥⌘Space başka bir uygulama öndeyken de çalışır: Kokpit öndeyse gizler, değilse öne getirir. Başlangıçta kapalıdır. Aynı kısayolu başka bir uygulama da kullanıyorsa orada kapat; macOS çakışmayı bildirmez."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**Show or hide Kokpit:** ⌥Space, ⌃⌥Space or ⌥⌘Space also works while another app is in front: it hides Kokpit when Kokpit is in front and brings it forward otherwise. It is off at first. If another app uses the same shortcut, turn it off there; macOS does not report the conflict."
-          }
-        }
-      }
-    },
-    "**Kokpit'i yeniden başlat** uygulamayı kapatıp açar; yeni kurulan sürüme geçmek için de kullanılır. Sekmeler yeniden açılır, Claude konuşmaları kaldığı yerden sürer; terminallerde çalışan komutlar ise kapanır. Ayarlar › Genel › Kısayollar'dan ⇧⌘P kısayolu açılabilir." : {
+    "**Kokpit'i yeniden başlat** ve **Kokpit'i göster ya da gizle** başlangıçta kısayolsuzdur. Göster ya da gizle başka bir uygulama öndeyken de çalışır: Kokpit öndeyse gizler, değilse öne getirir. Aynı kısayolu başka bir uygulama da kullanıyorsa orada kapat; macOS çakışmayı bildirmez." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Restart Kokpit** quits and reopens the app; it is also used to switch to a newly installed version. Tabs open again and Claude conversations continue where they left off, but commands running in terminals are closed. You can turn on the ⇧⌘P shortcut in Settings › General › Shortcuts."
+            "value" : "**Restart Kokpit** and **Show or hide Kokpit** have no shortcut at first. Show or hide also works while another app is in front: it hides Kokpit when Kokpit is in front and brings it forward otherwise. If another app uses the same shortcut, turn it off there; macOS does not report the conflict."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Kokpit'i yeniden başlat** uygulamayı kapatıp açar; yeni kurulan sürüme geçmek için de kullanılır. Sekmeler yeniden açılır, Claude konuşmaları kaldığı yerden sürer; terminallerde çalışan komutlar ise kapanır. Ayarlar › Genel › Kısayollar'dan ⇧⌘P kısayolu açılabilir."
+            "value" : "**Kokpit'i yeniden başlat** ve **Kokpit'i göster ya da gizle** başlangıçta kısayolsuzdur. Göster ya da gizle başka bir uygulama öndeyken de çalışır: Kokpit öndeyse gizler, değilse öne getirir. Aynı kısayolu başka bir uygulama da kullanıyorsa orada kapat; macOS çakışmayı bildirmez."
           }
         }
       }
@@ -1826,22 +1810,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · yanıtını bekliyor"
-          }
-        }
-      }
-    },
-    "%@ (%@)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ (%2$@)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ (%2$@)"
           }
         }
       }
@@ -3570,6 +3538,22 @@
         }
       }
     },
+    "%@ sistem geneli kısayol olarak kullanılamıyor; başka bir tuş seç." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cannot be used as a system-wide shortcut; choose another key."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sistem geneli kısayol olarak kullanılamıyor; başka bir tuş seç."
+          }
+        }
+      }
+    },
     "%@ sonra sıfırlanır" : {
       "localizations" : {
         "en" : {
@@ -4248,6 +4232,22 @@
         }
       }
     },
+    "%@: “%@” kısayol olarak anlaşılmadı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: “%2$@” is not a shortcut Kokpit understands"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: “%2$@” kısayol olarak anlaşılmadı"
+          }
+        }
+      }
+    },
     "%@: %@" : {
       "localizations" : {
         "en" : {
@@ -4314,6 +4314,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$lld site aktarıldı"
+          }
+        }
+      }
+    },
+    "%@: kısayol metin olarak yazılmalı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: the shortcut must be written as text"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: kısayol metin olarak yazılmalı"
           }
         }
       }
@@ -5728,38 +5744,6 @@
         }
       }
     },
-    "⇧⌘P ile Kokpit'i yeniden başlat" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restart Kokpit with ⇧⌘P"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⇧⌘P ile Kokpit'i yeniden başlat"
-          }
-        }
-      }
-    },
-    "⇧⌘P, VS Code'daki “Reload Window” kısayolu. Kapalıyken de Kokpit'i yeniden başlat komutu Kokpit menüsünde ve komut paletinde (⌘K) durur. Göster ya da gizle kısayolu başka bir uygulama öndeyken de çalışır: Kokpit öndeyse gizler, değilse öne getirir. Aynı kısayolu başka bir uygulama da kullanıyorsa orada kapat; macOS çakışmayı bildirmez." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⇧⌘P, VS Code'daki “Reload Window” kısayolu. Kapalıyken de Kokpit'i yeniden başlat komutu Kokpit menüsünde ve komut paletinde (⌘K) durur. Göster ya da gizle kısayolu başka bir uygulama öndeyken de çalışır: Kokpit öndeyse gizler, değilse öne getirir. Aynı kısayolu başka bir uygulama da kullanıyorsa orada kapat; macOS çakışmayı bildirmez."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⇧⌘P is the “Reload Window” shortcut from VS Code. Even when it is off, the Restart Kokpit command stays in the Kokpit menu and in the command palette (⌘K). The show or hide shortcut also works while another app is in front: it hides Kokpit when Kokpit is in front and brings it forward otherwise. If another app uses the same shortcut, turn it off there; macOS does not report the conflict."
-          }
-        }
-      }
-    },
     "⇧⌘T ya da + menüsünden **Yeni görev (ayrı worktree)…**. İstemi yaz; ad boşsa istemden türetilir." : {
       "localizations" : {
         "en" : {
@@ -6012,18 +5996,18 @@
         }
       }
     },
-    "⌘, ile açılır. Altı bölümü vardır: Genel, Yan panel, Hesaplar, İstemler, Tarayıcı, Telefon." : {
+    "⌘, ile açılır. Yedi bölümü vardır: Genel, Yan panel, Hesaplar, İstemler, Tarayıcı, Uzaktan erişim, Kısayollar." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens with ⌘,. It has six sections: General, Side panel, Accounts, Prompts, Browser, Phone."
+            "value" : "Opens with ⌘,. It has seven sections: General, Side panel, Accounts, Prompts, Browser, Remote access, Shortcuts."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "⌘, ile açılır. Altı bölümü vardır: Genel, Yan panel, Hesaplar, İstemler, Tarayıcı, Telefon."
+            "value" : "⌘, ile açılır. Yedi bölümü vardır: Genel, Yan panel, Hesaplar, İstemler, Tarayıcı, Uzaktan erişim, Kısayollar."
           }
         }
       }
@@ -6072,22 +6056,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "⌘F etkin terminalde arama çubuğunu açar; ⌘G sonraki, ⇧⌘G önceki eşleşmeye gider."
-          }
-        }
-      }
-    },
-    "⌘K" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⌘K"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⌘K"
           }
         }
       }
@@ -7672,6 +7640,22 @@
         }
       }
     },
+    "Arama ve düzenleme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search and editing"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arama ve düzenleme"
+          }
+        }
+      }
+    },
     "Aramayı kapat" : {
       "localizations" : {
         "en" : {
@@ -8004,6 +7988,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ayarları, skill'leri ve eklentileri ana hesapla paylaş"
+          }
+        }
+      }
+    },
+    "Aynı kısayol iki komuta verilirse satırında uyarı çıkar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If two commands get the same shortcut, a warning appears on their rows."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aynı kısayol iki komuta verilirse satırında uyarı çıkar."
+          }
+        }
+      }
+    },
+    "Aynı kısayol şunda da var: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same shortcut is also used by: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aynı kısayol şunda da var: %@"
           }
         }
       }
@@ -8376,6 +8392,22 @@
         }
       }
     },
+    "Başka bir uygulama öndeyken de çalışır: Kokpit öndeyse gizler, değilse öne getirir. Aynı kısayolu başka bir uygulama da kullanıyorsa orada kapat; macOS çakışmayı bildirmez." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also works while another app is in front: it hides Kokpit when Kokpit is in front and brings it forward otherwise. If another app uses the same shortcut, turn it off there; macOS does not report the conflict."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir uygulama öndeyken de çalışır: Kokpit öndeyse gizler, değilse öne getirir. Aynı kısayolu başka bir uygulama da kullanıyorsa orada kapat; macOS çakışmayı bildirmez."
+          }
+        }
+      }
+    },
     "Başka hesapla" : {
       "localizations" : {
         "en" : {
@@ -8698,6 +8730,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bildirimler"
+          }
+        }
+      }
+    },
+    "Bilinmeyen komut: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown command: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilinmeyen komut: %@"
           }
         }
       }
@@ -11216,6 +11264,22 @@
         }
       }
     },
+    "Burada değiştirdiğin kısayollar bu dosyaya yazılır. Dosyayı elle de düzenleyebilirsin: “shortcuts” › “bindings” altında komut adının karşısına “cmd+shift+p” gibi bir kısayol, kaldırmak için null yaz. Kokpit öne gelince dosya yeniden okunur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcuts you change here are written to this file. You can also edit the file by hand: under “shortcuts” › “bindings”, put a shortcut such as “cmd+shift+p” next to a command's name, or null to remove it. Kokpit reads the file again when it comes to the front."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burada değiştirdiğin kısayollar bu dosyaya yazılır. Dosyayı elle de düzenleyebilirsin: “shortcuts” › “bindings” altında komut adının karşısına “cmd+shift+p” gibi bir kısayol, kaldırmak için null yaz. Kokpit öne gelince dosya yeniden okunur."
+          }
+        }
+      }
+    },
     "Bütün çerçeveler" : {
       "localizations" : {
         "en" : {
@@ -11264,18 +11328,18 @@
         }
       }
     },
-    "Bütün kısayollar menülerde de yazar." : {
+    "Bütün kısayollar menülerde de yazar. Ayarlar › Kısayollar'dan ya da `~/.config/kokpit/kokpit.json` dosyasından değiştirebilirsin." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All shortcuts are also shown in the menus."
+            "value" : "All shortcuts are also shown in the menus. You can change them in Settings › Shortcuts or in the `~/.config/kokpit/kokpit.json` file."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bütün kısayollar menülerde de yazar."
+            "value" : "Bütün kısayollar menülerde de yazar. Ayarlar › Kısayollar'dan ya da `~/.config/kokpit/kokpit.json` dosyasından değiştirebilirsin."
           }
         }
       }
@@ -12798,22 +12862,6 @@
         }
       }
     },
-    "Claude oturumu aç (⌘T)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Claude session (⌘T)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Claude oturumu aç (⌘T)"
-          }
-        }
-      }
-    },
     "Claude paneli kullanırken adres çubuğunda **Claude kullanıyor** yazar. El simgesi (**Kontrolü al**) Claude'un tarayıcıyı kullanmasını durdurur." : {
       "localizations" : {
         "en" : {
@@ -14290,6 +14338,22 @@
         }
       }
     },
+    "Değişiklikler `~/.config/kokpit/kokpit.json` dosyasına yazılır. Dosyayı elle de düzenleyebilirsin: `\"shortcuts\": {\"bindings\": {\"relaunch\": \"cmd+shift+p\"}}`. Kaldırmak için `null` yaz. Kokpit öne gelince dosya yeniden okunur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes are written to `~/.config/kokpit/kokpit.json`. You can also edit the file by hand: `\"shortcuts\": {\"bindings\": {\"relaunch\": \"cmd+shift+p\"}}`. Write `null` to remove a shortcut. Kokpit reads the file again when it comes to the front."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklikler `~/.config/kokpit/kokpit.json` dosyasına yazılır. Dosyayı elle de düzenleyebilirsin: `\"shortcuts\": {\"bindings\": {\"relaunch\": \"cmd+shift+p\"}}`. Kaldırmak için `null` yaz. Kokpit öne gelince dosya yeniden okunur."
+          }
+        }
+      }
+    },
     "Değişiklikler düğmesi o Mac'teki çalışma kopyasının değişikliklerini ve diff'ini gösterir; salt okunurdur, commit o Mac'te yapılır." : {
       "localizations" : {
         "tr" : {
@@ -14510,6 +14574,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Değiştiriliyor…"
+          }
+        }
+      }
+    },
+    "Değiştirmek için tıkla" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click to change"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değiştirmek için tıkla"
           }
         }
       }
@@ -18234,34 +18314,34 @@
         }
       }
     },
-    "Git alanını aç: branch'ler, commit'ler ve commit etme (⌘Y)" : {
+    "Git alanını aç: branch'ler, commit'ler ve commit etme" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open the Git area: branches, commits and committing (⌘Y)"
+            "value" : "Open the Git area: branches, commits and committing"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Git alanını aç: branch'ler, commit'ler ve commit etme (⌘Y)"
+            "value" : "Git alanını aç: branch'ler, commit'ler ve commit etme"
           }
         }
       }
     },
-    "Git alanını kapat (⌘Y)" : {
+    "Git alanını kapat" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Close the Git area (⌘Y)"
+            "value" : "Close the Git area"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Git alanını kapat (⌘Y)"
+            "value" : "Git alanını kapat"
           }
         }
       }
@@ -18614,6 +18694,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Görünüm"
+          }
+        }
+      }
+    },
+    "Görünüm ve hesaplar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View and accounts"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görünüm ve hesaplar"
           }
         }
       }
@@ -19202,6 +19298,22 @@
         }
       }
     },
+    "Her komutun kısayolu: kısayola tıkla, yenisine bas. Esc vazgeçer, ⌫ kısayolu kaldırır. ⋯ menüsü varsayılana döndürür." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The shortcut of every command: click a shortcut and press the new one. Esc cancels, ⌫ removes the shortcut. The ⋯ menu restores the default."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her komutun kısayolu: kısayola tıkla, yenisine bas. Esc vazgeçer, ⌫ kısayolu kaldırır. ⋯ menüsü varsayılana döndürür."
+          }
+        }
+      }
+    },
     "Her proje bir klasördür; içinde istediğin kadar Claude oturumu ve terminal sekmesi açabilirsin." : {
       "localizations" : {
         "en" : {
@@ -19730,18 +19842,18 @@
         }
       }
     },
-    "Hızlı aç  ⌘P" : {
+    "Hızlı aç" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quick open  ⌘P"
+            "value" : "Quick open"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hızlı aç  ⌘P"
+            "value" : "Hızlı aç"
           }
         }
       }
@@ -20690,22 +20802,6 @@
         }
       }
     },
-    "Kapalı" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kapalı"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Off"
-          }
-        }
-      }
-    },
     "Kapalı, Mac normal uyuyor" : {
       "localizations" : {
         "en" : {
@@ -20946,18 +21042,18 @@
         }
       }
     },
-    "Kaydedilmedi · ⌘S" : {
+    "Kaydedilmedi" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not saved · ⌘S"
+            "value" : "Not saved"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaydedilmedi · ⌘S"
+            "value" : "Kaydedilmedi"
           }
         }
       }
@@ -21054,6 +21150,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaydetmediğin metin Mac'inde yedeklenir: Kokpit kapanırken sorulmaz, yeniden açınca kaldığın yerden sürer."
+          }
+        }
+      }
+    },
+    "Kaydetmek için kısayola bas; Esc vazgeçer, ⌫ kısayolu kaldırır." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press the shortcut to record it; Esc cancels, ⌫ removes the shortcut."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydetmek için kısayola bas; Esc vazgeçer, ⌫ kısayolu kaldırır."
           }
         }
       }
@@ -21266,6 +21378,70 @@
         }
       }
     },
+    "Kısayol dosyası" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcuts file"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısayol dosyası"
+          }
+        }
+      }
+    },
+    "Kısayol dosyası okunamadı: geçerli bir JSON değil. Düzeltilene kadar Kokpit kendi kısayollarını kullanır ve dosyaya yazmaz." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not read the shortcuts file: it is not valid JSON. Until it is fixed, Kokpit uses its own shortcuts and does not write to the file."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısayol dosyası okunamadı: geçerli bir JSON değil. Düzeltilene kadar Kokpit kendi kısayollarını kullanır ve dosyaya yazmaz."
+          }
+        }
+      }
+    },
+    "Kısayol dosyası yazılamadı: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not write the shortcuts file: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısayol dosyası yazılamadı: %@"
+          }
+        }
+      }
+    },
+    "Kısayol seçenekleri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcut options"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısayol seçenekleri"
+          }
+        }
+      }
+    },
     "Kısayollar" : {
       "localizations" : {
         "en" : {
@@ -21278,6 +21454,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kısayollar"
+          }
+        }
+      }
+    },
+    "Kısayolu kaldır" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove shortcut"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısayolu kaldır"
           }
         }
       }
@@ -21390,22 +21582,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Klasör seç…"
-          }
-        }
-      }
-    },
-    "Klasör seç… (⌘O)" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klasör seç… (⌘O)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose folder… (⌘O)"
           }
         }
       }
@@ -22018,18 +22194,18 @@
         }
       }
     },
-    "Kokpit'i göster ya da gizle, her uygulamadan (Ayarlar › Genel'den açılır ve değiştirilir)" : {
+    "Kokpit'i göster ya da gizle, her uygulamadan (başlangıçta kısayolu yok)" : {
       "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kokpit'i göster ya da gizle, her uygulamadan (Ayarlar › Genel'den açılır ve değiştirilir)"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show or hide Kokpit from any app (turned on and changed in Settings › General)"
+            "value" : "Show or hide Kokpit from any app (no shortcut at first)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kokpit'i göster ya da gizle, her uygulamadan (başlangıçta kısayolu yok)"
           }
         }
       }
@@ -22066,18 +22242,18 @@
         }
       }
     },
-    "Kokpit'i yeniden başlat (Ayarlar › Genel'den açılır)" : {
+    "Kokpit'i yeniden başlat (başlangıçta kısayolu yok)" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restart Kokpit (turned on in Settings › General)"
+            "value" : "Restart Kokpit (no shortcut at first)"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kokpit'i yeniden başlat (Ayarlar › Genel'den açılır)"
+            "value" : "Kokpit'i yeniden başlat (başlangıçta kısayolu yok)"
           }
         }
       }
@@ -24750,22 +24926,6 @@
         }
       }
     },
-    "Öncekini bul (⇧⌘G)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Find previous (⇧⌘G)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öncekini bul (⇧⌘G)"
-          }
-        }
-      }
-    },
     "Öneri eşiği" : {
       "localizations" : {
         "en" : {
@@ -25438,18 +25598,18 @@
         }
       }
     },
-    "Paneli eski genişliğine döndürür (⇧⌘↩)" : {
+    "Paneli eski genişliğine döndürür" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Returns the panel to its previous width (⇧⌘↩)"
+            "value" : "Returns the panel to its previous width"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paneli eski genişliğine döndürür (⇧⌘↩)"
+            "value" : "Paneli eski genişliğine döndürür"
           }
         }
       }
@@ -25726,22 +25886,6 @@
         }
       }
     },
-    "Proje ekle (⌘O)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add project (⌘O)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proje ekle (⌘O)"
-          }
-        }
-      }
-    },
     "Proje ekle…" : {
       "localizations" : {
         "en" : {
@@ -25866,38 +26010,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projede ara"
-          }
-        }
-      }
-    },
-    "Projede ara  ⇧⌘F" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search in project  ⇧⌘F"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projede ara  ⇧⌘F"
-          }
-        }
-      }
-    },
-    "Projede ara (⇧⌘F)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search in project (⇧⌘F)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projede ara (⇧⌘F)"
           }
         }
       }
@@ -29230,22 +29342,6 @@
         }
       }
     },
-    "Sonrakini bul (⌘G)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Find next (⌘G)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonrakini bul (⌘G)"
-          }
-        }
-      }
-    },
     "Sonuç iletisinde işlemi geri almak için gereken `git reset --hard` komutu yazar." : {
       "localizations" : {
         "en" : {
@@ -31406,6 +31502,22 @@
         }
       }
     },
+    "Tümünü varsayılana döndür" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore all defaults"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tümünü varsayılana döndür"
+          }
+        }
+      }
+    },
     "Tur" : {
       "localizations" : {
         "en" : {
@@ -31530,6 +31642,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turuncu"
+          }
+        }
+      }
+    },
+    "Tuşlara bas…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press keys…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuşlara bas…"
           }
         }
       }
@@ -31914,6 +32042,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Varsayılan tarayıcıda aç"
+          }
+        }
+      }
+    },
+    "Varsayılana dön" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore default"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varsayılana dön"
           }
         }
       }
@@ -33676,6 +33820,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "yok"
+          }
+        }
+      }
+    },
+    "Yok" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yok"
           }
         }
       }

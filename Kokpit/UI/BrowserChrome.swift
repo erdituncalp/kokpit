@@ -154,10 +154,10 @@ struct BrowserImportBanner: View {
 }
 
 enum SettingsTab: String, CaseIterable {
-    case general, side, accounts, prompts, browser, phone
+    case general, side, accounts, prompts, browser, phone, shortcuts
 
     /// Ayarlar penceresi sekme görselini 32 pt'ye gerer; küçük görsel bulanıklaşır. Bu yüzden ortak 18 pt simgeler yerine
-    /// 32 pt tuvalli kopyaları kullanılır. Yan panel sistem simgesiyle gösterilir.
+    /// 32 pt tuvalli kopyaları kullanılır. Yan panel ve kısayollar sistem simgesiyle gösterilir.
     var image: String {
         switch self {
         case .general: "kp-tab-settings"
@@ -166,8 +166,11 @@ enum SettingsTab: String, CaseIterable {
         case .prompts: "kp-tab-prompts"
         case .browser: "kp-tab-browser"
         case .phone: "kp-tab-phone"
+        case .shortcuts: "keyboard"
         }
     }
+
+    var usesSystemSymbol: Bool { self == .side || self == .shortcuts }
 }
 
 /// İnen ve inmiş dosyalar; satır, kullanıcı kapatana kadar durur.
