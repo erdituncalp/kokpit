@@ -684,11 +684,12 @@ struct HistoryTests {
 
     /// Ayarlar penceresi sekme görselini 32 pt'ye gerer; daha küçüğü bulanık görünür.
     @MainActor @Test func ayarSekmesiSimgeleriGerilmedenCizilir() throws {
-        for tab in SettingsTab.allCases where tab != .side {
+        let symbols: [SettingsTab] = [.side, .macs]
+        for tab in SettingsTab.allCases where !symbols.contains(tab) {
             let image = try #require(NSImage(named: tab.image), "\(tab.image)")
             #expect(image.size == NSSize(width: 32, height: 32) && image.isTemplate, "\(tab.image)")
         }
-        #expect(NSImage(systemSymbolName: SettingsTab.side.image, accessibilityDescription: nil) != nil)
+        for tab in symbols { #expect(NSImage(systemSymbolName: tab.image, accessibilityDescription: nil) != nil) }
     }
 
     @Test func yenidenBaslatmaUygulamaKapanincaAcar() throws {
