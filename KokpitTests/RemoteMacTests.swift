@@ -253,4 +253,21 @@ struct RemoteMacTests {
         let new = try #require(RemoteCoding.encode(snapshot))
         #expect(RemoteCoding.decode(RemoteSnapshot.self, from: new)?.tailnetName == "mac.tail1.ts.net")
     }
+
+    @Test func uzakSekmeyeDosyalarOkunupGonderilir() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "kokpit-gonder-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder.appending(path: "klasor"), withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let image = folder.appending(path: "ekran görüntüsü.png")
+        try Data([1, 2, 3]).write(to: image)
+        let empty = folder.appending(path: "bos.txt")
+        try Data().write(to: empty)
+        let large = folder.appending(path: "buyuk.mov")
+        try Data(count: RemoteProtocol.attachmentLimit + 1).write(to: large)
+
+        let batch = RemoteUpload.read([image, folder.appending(path: "klasor"), empty, large, folder.appending(path: "yok.png")])
+        #expect(batch.items == [RemoteUpload.Item(name: "ekran görüntüsü.png", data: Data([1, 2, 3]))])
+        #expect(batch.skipped == ["klasor", "bos.txt", "buyuk.mov", "yok.png"])
+        #expect(RemoteUpload.skippedText("klasor").contains("5 MB"))
+    }
 }
