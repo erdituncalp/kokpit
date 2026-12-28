@@ -86,5 +86,5 @@ final class PairingRequester {
         continuation = nil
     }
 
-    private static let unreachable = String(localized: "Mac’e ulaşılamadı. Mac açık mı ve Kokpit › Ayarlar › Telefon’da “Telefon kodsuz eşleştirme isteyebilsin” açık mı?")
+    private static let unreachable = String(localized: "Mac’e ulaşılamadı. Mac açık mı ve Kokpit › Ayarlar › Uzaktan erişim’de “Cihazlar kodsuz eşleştirme isteyebilsin” açık mı?")
 }

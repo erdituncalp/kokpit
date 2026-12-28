@@ -146,7 +146,7 @@ access only to devices you trust.
 - The Mac keeps the key in the `remote-token` file. On the iPhone, new pairings
   are written only to a Keychain item that can be read while the device is
   unlocked.
-- Turning access off under **Settings → Phone** drops the connections and keeps
+- Turning access off under **Settings → Remote access** drops the connections and keeps
   the key. If you lost the phone or the code was shared, use **Reset pairing** to
   cancel all earlier pairings. If the new key cannot be saved, access stays off.
   Reset again once the problem is fixed.
@@ -158,7 +158,7 @@ access only to devices you trust.
   temporary X25519 keys of the two ends. The Mac also announces its name and
   Tailscale address with Bonjour on the local network it is connected to; everyone
   on the same network can see this.
-- **Remote Macs** is off by default. While it is on, this Mac connects to Kokpit on
+- **Connect to Kokpit on other Macs** (Settings → Remote access) is off by default. While it is on, this Mac connects to Kokpit on
   the Macs it is paired with over the same path as the phone (Tailscale, TLS). It
   can see the projects, terminal output and changes on that Mac, and can type into
   its terminals. The pairing keys are kept in the `remote-macs` file, readable only

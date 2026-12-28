@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Ayarlar › Uzak Mac'ler: başka Mac'teki Kokpit'le eşleşir; oradaki projeler bu pencerede açılabilir.
-struct RemoteMacsSettingsView: View {
+/// Ayarlar › Uzaktan erişim'in giden yarısı: bu Mac başka Mac'teki Kokpit'le eşleşir; oradaki projeler bu pencerede
+/// açılabilir. Gelen bağlantılar (telefon ve başka Mac'ler bu Mac'e) aynı sekmenin üst bölümündedir.
+struct RemoteMacsSection: View {
     @Bindable var store: WorkspaceStore
     let macs: RemoteMacs
     @State private var requesting: String?
@@ -10,11 +11,25 @@ struct RemoteMacsSettingsView: View {
     @State private var confirmsRemoval: RemoteMacConnection?
 
     var body: some View {
-        Form {
+        Group {
             Section {
                 Toggle("Başka Mac'lerdeki Kokpit'e bağlan", isOn: $store.preferences.remoteMacs)
+            } header: {
+                Text("Başka Mac'lere bağlan")
             } footer: {
                 Text("Başka bir Mac'te çalışan projeleri bu pencerede açarsın: sekmeler o Mac'te çalışır, terminal burada görünür ve klavye oraya gider. Dosyalar o Mac'te değişir.")
+            }
+            .onChange(of: store.preferences.remoteMacs) {
+                macs.apply()
+                Task { await macs.refreshNearby() }
+            }
+            .task { await macs.refreshNearby() }
+            .confirmationDialog("\(confirmsRemoval?.name ?? "") eşleştirmesi kaldırılsın mı?",
+                                isPresented: Binding { confirmsRemoval != nil } set: { if !$0 { confirmsRemoval = nil } },
+                                presenting: confirmsRemoval) { connection in
+                Button("Kaldır", role: .destructive) { macs.remove(host: connection.host) }
+            } message: { _ in
+                Text("Bu Mac'ten eklenen projeler kenar çubuğundan çıkar. O Mac'teki sekmeler çalışmayı sürdürür. Yeniden eklemek için tekrar eşleştir.")
             }
             if macs.isEnabled {
                 Section {
@@ -71,7 +86,7 @@ struct RemoteMacsSettingsView: View {
                         Button("Yenile") { Task { await macs.refreshNearby() } }.controlSize(.small)
                     }
                 } footer: {
-                    Text("Diğer Mac'te Kokpit › Ayarlar › Telefon'da **Telefondan erişime izin ver** ve **Telefon kodsuz eşleştirme isteyebilsin** açık olmalı. Eşleştir'e basınca o Mac'te onay penceresi çıkar; İzin Ver'e basınca eşleşir. Onay o Mac'in başında verilir.")
+                    Text("Diğer Mac'te Kokpit › Ayarlar › Uzaktan erişim'de **Telefon ve Mac'lerden erişime izin ver** ve **Cihazlar kodsuz eşleştirme isteyebilsin** açık olmalı. Eşleştir'e basınca o Mac'te onay penceresi çıkar; İzin Ver'e basınca eşleşir. Onay o Mac'in başında verilir.")
                 }
                 Section {
                     Text("Eklemek için kenar çubuğundaki **+** menüsünden Mac'i ve projeyi seç. Yalnızca seçtiğin projeler listede durur; listeden kaldırmak o Mac'teki projeye dokunmaz.")
@@ -80,20 +95,6 @@ struct RemoteMacsSettingsView: View {
                     Text("Projeler")
                 }
             }
-        }
-        .formStyle(.grouped)
-        .frame(width: 604, height: 620)
-        .onChange(of: store.preferences.remoteMacs) {
-            macs.apply()
-            Task { await macs.refreshNearby() }
-        }
-        .task { await macs.refreshNearby() }
-        .confirmationDialog("\(confirmsRemoval?.name ?? "") eşleştirmesi kaldırılsın mı?",
-                            isPresented: Binding { confirmsRemoval != nil } set: { if !$0 { confirmsRemoval = nil } },
-                            presenting: confirmsRemoval) { connection in
-            Button("Kaldır", role: .destructive) { macs.remove(host: connection.host) }
-        } message: { _ in
-            Text("Bu Mac'ten eklenen projeler kenar çubuğundan çıkar. O Mac'teki sekmeler çalışmayı sürdürür. Yeniden eklemek için tekrar eşleştir.")
         }
     }
 

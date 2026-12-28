@@ -383,7 +383,7 @@ struct Preferences: Codable, Equatable, Sendable {
     /// Tailscale ağındaki telefonlar QR kod olmadan eşleştirme isteyebilsin mi; her istek Mac'te onaylanır. Varsayılan
     /// kapalı: açıkken ağdaki herkes bu Mac'e onay penceresi açtırabilir.
     var pairingRequests = false
-    /// Başka bir Mac'teki Kokpit'e bağlanıp oradaki projeleri bu pencerede açabilsin mi (Ayarlar › Uzak Mac'ler).
+    /// Başka bir Mac'teki Kokpit'e bağlanıp oradaki projeleri bu pencerede açabilsin mi (Ayarlar › Uzaktan erişim › Başka Mac'lere bağlan).
     /// Varsayılan kapalı: kapalıyken hiçbir Mac'e bağlanılmaz.
     var remoteMacs = false
     /// Uzak projelerde Syncthing'in eşitleme durumu gösterilsin mi; Syncthing'in yerel arayüzü kendi ayar dosyasındaki

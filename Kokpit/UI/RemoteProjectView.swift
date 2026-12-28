@@ -184,11 +184,11 @@ struct RemoteProjectView: View {
     @ViewBuilder
     private var unavailable: some View {
         if !macs.isEnabled {
-            placeholder(String(localized: "Uzak Mac'ler kapalı"), detail: String(localized: "Ayarlar › Uzak Mac'ler'den aç."))
+            placeholder(String(localized: "Uzak Mac'ler kapalı"), detail: String(localized: "Ayarlar › Uzaktan erişim › Başka Mac'lerdeki Kokpit'e bağlan'ı aç."))
         } else if let connection {
             switch connection.phase {
             case .denied(let reason):
-                placeholder(String(localized: "\(connection.name) bağlantıyı reddetti"), detail: String(localized: "\(reason) Ayarlar › Uzak Mac'ler'den eşleştirmeyi kaldırıp yeniden ekle."))
+                placeholder(String(localized: "\(connection.name) bağlantıyı reddetti"), detail: String(localized: "\(reason) Ayarlar › Uzaktan erişim'den eşleştirmeyi kaldırıp yeniden ekle."))
             case .connected:
                 placeholder(String(localized: "Proje bulunamadı"), detail: String(localized: "\(link.name) artık \(connection.name) üzerindeki Kokpit'te yok. Kenar çubuğundan kaldırabilirsin."))
             case .idle, .connecting:
@@ -202,7 +202,7 @@ struct RemoteProjectView: View {
                 offline(connection, reason: reason)
             }
         } else {
-            placeholder(String(localized: "Mac eşleşmiş değil"), detail: String(localized: "Bu projenin Mac'i (\(link.host)) artık eşleşmiş değil. Ayarlar › Uzak Mac'ler'den yeniden ekle."))
+            placeholder(String(localized: "Mac eşleşmiş değil"), detail: String(localized: "Bu projenin Mac'i (\(link.host)) artık eşleşmiş değil. Ayarlar › Uzaktan erişim'den yeniden ekle."))
         }
     }
 

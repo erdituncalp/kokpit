@@ -368,34 +368,34 @@
         }
       }
     },
-    "**Ayarlar › Telefon › Telefon kodsuz eşleştirme isteyebilsin** açıkken telefon bu Mac'i **Ağdaki Mac’ler** listesinde görür ve dokununca eşleşmek ister. Varsayılan olarak kapalıdır." : {
+    "**Ayarlar › Uzaktan erişim › Cihazlar kodsuz eşleştirme isteyebilsin** açıkken telefon bu Mac'i **Ağdaki Mac’ler** listesinde görür ve dokununca eşleşmek ister. Varsayılan olarak kapalıdır." : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "While **Settings › Phone › Let phones ask to pair without a code** is on, the phone sees this Mac in the **Macs on the network** list and asks to pair when you tap it. It is off by default."
-          }
-        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Ayarlar › Telefon › Telefon kodsuz eşleştirme isteyebilsin** açıkken telefon bu Mac'i **Ağdaki Mac’ler** listesinde görür ve dokununca eşleşmek ister. Varsayılan olarak kapalıdır."
+            "value" : "**Ayarlar › Uzaktan erişim › Cihazlar kodsuz eşleştirme isteyebilsin** açıkken telefon bu Mac'i **Ağdaki Mac’ler** listesinde görür ve dokununca eşleşmek ister. Varsayılan olarak kapalıdır."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While **Settings › Remote access › Let devices ask to pair without a code** is on, the phone sees this Mac in the **Macs on the network** list and asks to pair when you tap it. It is off by default."
           }
         }
       }
     },
-    "**Ayarlar › Telefon**'da **Telefondan erişime izin ver**'i aç. Varsayılan olarak kapalıdır. Kapalıyken telefon sunucusu çalışmaz." : {
+    "**Ayarlar › Uzaktan erişim**'de **Telefon ve Mac'lerden erişime izin ver**'i aç. Varsayılan olarak kapalıdır. Kapalıyken telefon sunucusu çalışmaz." : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turn on **Allow access from the phone** in **Settings › Phone**. It is off by default. While it is off, the phone server does not run."
-          }
-        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Ayarlar › Telefon**'da **Telefondan erişime izin ver**'i aç. Varsayılan olarak kapalıdır. Kapalıyken telefon sunucusu çalışmaz."
+            "value" : "**Ayarlar › Uzaktan erişim**'de **Telefon ve Mac'lerden erişime izin ver**'i aç. Varsayılan olarak kapalıdır. Kapalıyken telefon sunucusu çalışmaz."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on **Allow access from phones and Macs** in **Settings › Remote access**. It is off by default. While it is off, the phone server does not run."
           }
         }
       }
@@ -1926,18 +1926,18 @@
         }
       }
     },
-    "%@ ağda ama Kokpit bağlantıyı kabul etmiyor: Kokpit kapalı ya da orada Ayarlar › Telefon'da erişim kapalı" : {
+    "%@ ağda ama Kokpit bağlantıyı kabul etmiyor: Kokpit kapalı ya da orada Ayarlar › Uzaktan erişim'de erişim kapalı" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ağda ama Kokpit bağlantıyı kabul etmiyor: Kokpit kapalı ya da orada Ayarlar › Telefon'da erişim kapalı"
+            "value" : "%@ ağda ama Kokpit bağlantıyı kabul etmiyor: Kokpit kapalı ya da orada Ayarlar › Uzaktan erişim'de erişim kapalı"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is on the network but Kokpit does not accept the connection: Kokpit is closed or access is off there in Settings › Phone"
+            "value" : "%@ is on the network but Kokpit does not accept the connection: Kokpit is closed or access is off there in Settings › Remote access"
           }
         }
       }
@@ -1974,18 +1974,18 @@
         }
       }
     },
-    "%@ Ayarlar › Uzak Mac'ler'den eşleştirmeyi kaldırıp yeniden ekle." : {
+    "%@ Ayarlar › Uzaktan erişim'den eşleştirmeyi kaldırıp yeniden ekle." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Ayarlar › Uzak Mac'ler'den eşleştirmeyi kaldırıp yeniden ekle."
+            "value" : "%@ Ayarlar › Uzaktan erişim'den eşleştirmeyi kaldırıp yeniden ekle."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Remove the pairing in Settings › Remote Macs and add it again."
+            "value" : "%@ Remove the pairing in Settings › Remote access and add it again."
           }
         }
       }
@@ -4582,6 +4582,34 @@
         }
       }
     },
+    "%lld cihaz bağlı" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld cihaz bağlı"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld device connected"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld devices connected"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld commit" : {
       "localizations" : {
         "en" : {
@@ -5568,34 +5596,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld siteyi aktar · %2$@"
-          }
-        }
-      }
-    },
-    "%lld telefon bağlı" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld phone connected"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld phones connected"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld telefon bağlı"
           }
         }
       }
@@ -7896,18 +7896,18 @@
         }
       }
     },
-    "Ayarlar › Uzak Mac'ler'den aç." : {
+    "Ayarlar › Uzaktan erişim › Başka Mac'lerdeki Kokpit'e bağlan'ı aç." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ayarlar › Uzak Mac'ler'den aç."
+            "value" : "Ayarlar › Uzaktan erişim › Başka Mac'lerdeki Kokpit'e bağlan'ı aç."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turn it on in Settings › Remote Macs."
+            "value" : "Turn on Settings › Remote access › Connect to Kokpit on other Macs."
           }
         }
       }
@@ -8430,18 +8430,34 @@
         }
       }
     },
-    "Başka Mac'lerdeki Kokpit'e bağlan, Mac eşleştir ya da eşleştirmeyi kaldır, Syncthing eşitleme durumunu göster." : {
+    "Başka Mac'lere bağlan" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Başka Mac'lerdeki Kokpit'e bağlan, Mac eşleştir ya da eşleştirmeyi kaldır, Syncthing eşitleme durumunu göster."
+            "value" : "Başka Mac'lere bağlan"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connect to Kokpit on other Macs, pair a Mac or remove a pairing, show the Syncthing sync status."
+            "value" : "Connect to other Macs"
+          }
+        }
+      }
+    },
+    "Başka Mac'lere bağlan: başka Mac'lerdeki Kokpit'e bağlan, Mac eşleştir ya da eşleştirmeyi kaldır, Syncthing eşitleme durumunu göster." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka Mac'lere bağlan: başka Mac'lerdeki Kokpit'e bağlan, Mac eşleştir ya da eşleştirmeyi kaldır, Syncthing eşitleme durumunu göster."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect to other Macs: connect to Kokpit on other Macs, pair a Mac or remove a pairing, show the Syncthing sync status."
           }
         }
       }
@@ -10266,6 +10282,38 @@
         }
       }
     },
+    "Bu Mac'e erişim" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Mac'e erişim"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access to this Mac"
+          }
+        }
+      }
+    },
+    "Bu Mac'e erişim: telefon ve Mac'lerden erişimi aç ya da kapat, eşleştirme kodunu göster, kodsuz eşleştirme isteklerine izin ver." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Mac'e erişim: telefon ve Mac'lerden erişimi aç ya da kapat, eşleştirme kodunu göster, kodsuz eşleştirme isteklerine izin ver."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access to this Mac: turn access from phones and Macs on or off, show the pairing code, allow requests to pair without a code."
+          }
+        }
+      }
+    },
     "Bu Mac'in boyutuna dön" : {
       "localizations" : {
         "tr" : {
@@ -10282,18 +10330,18 @@
         }
       }
     },
-    "Bu Mac'te **Ayarlar › Uzak Mac'ler › Başka Mac'lerdeki Kokpit'e bağlan**'ı aç. Varsayılan olarak kapalıdır." : {
+    "Bu Mac'te **Ayarlar › Uzaktan erişim › Başka Mac'lerdeki Kokpit'e bağlan**'ı aç. Varsayılan olarak kapalıdır." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu Mac'te **Ayarlar › Uzak Mac'ler › Başka Mac'lerdeki Kokpit'e bağlan**'ı aç. Varsayılan olarak kapalıdır."
+            "value" : "Bu Mac'te **Ayarlar › Uzaktan erişim › Başka Mac'lerdeki Kokpit'e bağlan**'ı aç. Varsayılan olarak kapalıdır."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On this Mac, turn on **Settings › Remote Macs › Connect to Kokpit on other Macs**. It is off by default."
+            "value" : "On this Mac, turn on **Settings › Remote access › Connect to Kokpit on other Macs**. It is off by default."
           }
         }
       }
@@ -10608,18 +10656,18 @@
         }
       }
     },
-    "Bu projenin Mac'i (%@) artık eşleşmiş değil. Ayarlar › Uzak Mac'ler'den yeniden ekle." : {
+    "Bu projenin Mac'i (%@) artık eşleşmiş değil. Ayarlar › Uzaktan erişim'den yeniden ekle." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu projenin Mac'i (%@) artık eşleşmiş değil. Ayarlar › Uzak Mac'ler'den yeniden ekle."
+            "value" : "Bu projenin Mac'i (%@) artık eşleşmiş değil. Ayarlar › Uzaktan erişim'den yeniden ekle."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This project's Mac (%@) is no longer paired. Add it again in Settings › Remote Macs."
+            "value" : "This project's Mac (%@) is no longer paired. Add it again in Settings › Remote access."
           }
         }
       }
@@ -11930,6 +11978,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cihazı kullanmak"
+          }
+        }
+      }
+    },
+    "Cihazlar kodsuz eşleştirme isteyebilsin" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cihazlar kodsuz eşleştirme isteyebilsin"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let devices ask to pair without a code"
           }
         }
       }
@@ -14674,34 +14738,34 @@
         }
       }
     },
-    "Diğer Mac'te **Ayarlar › Telefon**'da **Telefondan erişime izin ver** ve **Telefon kodsuz eşleştirme isteyebilsin** açık olmalı. İki Mac aynı Tailscale ağında olmalı." : {
+    "Diğer Mac'te **Ayarlar › Uzaktan erişim**'de **Telefon ve Mac'lerden erişime izin ver** ve **Cihazlar kodsuz eşleştirme isteyebilsin** açık olmalı. İki Mac aynı Tailscale ağında olmalı." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diğer Mac'te **Ayarlar › Telefon**'da **Telefondan erişime izin ver** ve **Telefon kodsuz eşleştirme isteyebilsin** açık olmalı. İki Mac aynı Tailscale ağında olmalı."
+            "value" : "Diğer Mac'te **Ayarlar › Uzaktan erişim**'de **Telefon ve Mac'lerden erişime izin ver** ve **Cihazlar kodsuz eşleştirme isteyebilsin** açık olmalı. İki Mac aynı Tailscale ağında olmalı."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On the other Mac, **Allow access from the phone** and **Let phones ask to pair without a code** must be on in **Settings › Phone**. Both Macs must be on the same Tailscale network."
+            "value" : "On the other Mac, **Allow access from phones and Macs** and **Let devices ask to pair without a code** must be on in **Settings › Remote access**. Both Macs must be on the same Tailscale network."
           }
         }
       }
     },
-    "Diğer Mac'te Kokpit › Ayarlar › Telefon'da **Telefondan erişime izin ver** ve **Telefon kodsuz eşleştirme isteyebilsin** açık olmalı. Eşleştir'e basınca o Mac'te onay penceresi çıkar; İzin Ver'e basınca eşleşir. Onay o Mac'in başında verilir." : {
+    "Diğer Mac'te Kokpit › Ayarlar › Uzaktan erişim'de **Telefon ve Mac'lerden erişime izin ver** ve **Cihazlar kodsuz eşleştirme isteyebilsin** açık olmalı. Eşleştir'e basınca o Mac'te onay penceresi çıkar; İzin Ver'e basınca eşleşir. Onay o Mac'in başında verilir." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diğer Mac'te Kokpit › Ayarlar › Telefon'da **Telefondan erişime izin ver** ve **Telefon kodsuz eşleştirme isteyebilsin** açık olmalı. Eşleştir'e basınca o Mac'te onay penceresi çıkar; İzin Ver'e basınca eşleşir. Onay o Mac'in başında verilir."
+            "value" : "Diğer Mac'te Kokpit › Ayarlar › Uzaktan erişim'de **Telefon ve Mac'lerden erişime izin ver** ve **Cihazlar kodsuz eşleştirme isteyebilsin** açık olmalı. Eşleştir'e basınca o Mac'te onay penceresi çıkar; İzin Ver'e basınca eşleşir. Onay o Mac'in başında verilir."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On the other Mac, **Allow access from the phone** and **Let phones ask to pair without a code** must be on in Kokpit › Settings › Phone. Clicking Pair opens an approval window on that Mac; the Macs are paired when Allow is clicked. The approval is given at that Mac."
+            "value" : "On the other Mac, **Allow access from phones and Macs** and **Let devices ask to pair without a code** must be on in Kokpit › Settings › Remote access. Clicking Pair opens an approval window on that Mac; the Macs are paired when Allow is clicked. The approval is given at that Mac."
           }
         }
       }
@@ -16874,18 +16938,34 @@
         }
       }
     },
-    "Eşleşmiş bütün telefonların bağlantısı kesilir. Yeni kodu tekrar taramak gerekir." : {
+    "Eşleşen telefon ya da Mac, bu Mac’teki sekmeleri görebilir ve terminalde komut çalıştırabilir. İki cihazda aynı Tailscale ağına bağlan. Erişimi kapattığında Kokpit uzak bağlantıları durdurur." : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All paired phones are disconnected. They need to scan the new code."
-          }
-        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eşleşmiş bütün telefonların bağlantısı kesilir. Yeni kodu tekrar taramak gerekir."
+            "value" : "Eşleşen telefon ya da Mac, bu Mac’teki sekmeleri görebilir ve terminalde komut çalıştırabilir. İki cihazda aynı Tailscale ağına bağlan. Erişimi kapattığında Kokpit uzak bağlantıları durdurur."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A paired phone or Mac can see the tabs on this Mac and run commands in the terminal. Connect both devices to the same Tailscale network. When you turn access off, Kokpit stops remote connections."
+          }
+        }
+      }
+    },
+    "Eşleşmiş bütün telefonların ve Mac'lerin bağlantısı kesilir. Yeniden eşleştirmek gerekir." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşleşmiş bütün telefonların ve Mac'lerin bağlantısı kesilir. Yeniden eşleştirmek gerekir."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All paired phones and Macs are disconnected. They need to pair again."
           }
         }
       }
@@ -21490,18 +21570,18 @@
         }
       }
     },
-    "Kodu gören ve Tailscale ağına erişebilen biri Mac’i yönetebilir. Kodu paylaşma. Panoya kopyalarsan diğer uygulamalar da okuyabilir.\n\nKodsuz eşleştirme açıkken Tailscale ağındaki bir telefon bu Mac’i listeden seçip bağlanmak isteyebilir. Her istek burada sorulur ve sen izin verirsen eşleşir. Bu Mac, aynı Wi-Fi’deki telefonlar bulabilsin diye adını ve Tailscale adresini yerel ağda da duyurur." : {
+    "Kodu gören ve Tailscale ağına erişebilen biri Mac’i yönetebilir. Kodu paylaşma. Panoya kopyalarsan diğer uygulamalar da okuyabilir.\n\nKodsuz eşleştirme açıkken Tailscale ağındaki bir telefon ya da Mac bu Mac’i listeden seçip bağlanmak isteyebilir. Her istek burada sorulur ve sen izin verirsen eşleşir. Bu Mac, aynı Wi-Fi’deki telefonlar bulabilsin diye adını ve Tailscale adresini yerel ağda da duyurur." : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anyone who sees the code and can reach the Tailscale network can control the Mac. Do not share the code. If you copy it to the clipboard, other apps can read it too.\n\nWhile pairing without a code is on, a phone on the Tailscale network can pick this Mac from the list and ask to connect. Each request is asked here and pairs only if you allow it. This Mac also announces its name and Tailscale address on the local network so that phones on the same Wi-Fi can find it."
-          }
-        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kodu gören ve Tailscale ağına erişebilen biri Mac’i yönetebilir. Kodu paylaşma. Panoya kopyalarsan diğer uygulamalar da okuyabilir.\n\nKodsuz eşleştirme açıkken Tailscale ağındaki bir telefon bu Mac’i listeden seçip bağlanmak isteyebilir. Her istek burada sorulur ve sen izin verirsen eşleşir. Bu Mac, aynı Wi-Fi’deki telefonlar bulabilsin diye adını ve Tailscale adresini yerel ağda da duyurur."
+            "value" : "Kodu gören ve Tailscale ağına erişebilen biri Mac’i yönetebilir. Kodu paylaşma. Panoya kopyalarsan diğer uygulamalar da okuyabilir.\n\nKodsuz eşleştirme açıkken Tailscale ağındaki bir telefon ya da Mac bu Mac’i listeden seçip bağlanmak isteyebilir. Her istek burada sorulur ve sen izin verirsen eşleşir. Bu Mac, aynı Wi-Fi’deki telefonlar bulabilsin diye adını ve Tailscale adresini yerel ağda da duyurur."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anyone who sees the code and can reach the Tailscale network can control the Mac. Do not share the code. If you copy it to the clipboard, other apps can read it too.\n\nWhile pairing without a code is on, a phone or Mac on the Tailscale network can pick this Mac from the list and ask to connect. Each request is asked here and pairs only if you allow it. This Mac also announces its name and Tailscale address on the local network so that phones on the same Wi-Fi can find it."
           }
         }
       }
@@ -23362,18 +23442,18 @@
         }
       }
     },
-    "Mac’e ulaşılamadı. Mac açık mı ve Kokpit › Ayarlar › Telefon’da “Telefon kodsuz eşleştirme isteyebilsin” açık mı?" : {
+    "Mac’e ulaşılamadı. Mac açık mı ve Kokpit › Ayarlar › Uzaktan erişim’de “Cihazlar kodsuz eşleştirme isteyebilsin” açık mı?" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mac’e ulaşılamadı. Mac açık mı ve Kokpit › Ayarlar › Telefon’da “Telefon kodsuz eşleştirme isteyebilsin” açık mı?"
+            "value" : "Mac’e ulaşılamadı. Mac açık mı ve Kokpit › Ayarlar › Uzaktan erişim’de “Cihazlar kodsuz eşleştirme isteyebilsin” açık mı?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The Mac could not be reached. Is the Mac on, and is “Let phones ask to pair without a code” on in Kokpit › Settings › Phone?"
+            "value" : "The Mac could not be reached. Is the Mac on, and is “Let devices ask to pair without a code” on in Kokpit › Settings › Remote access?"
           }
         }
       }
@@ -30414,22 +30494,6 @@
         }
       }
     },
-    "Telefon" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phone"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Telefon"
-          }
-        }
-      }
-    },
     "Telefon bir sekmeyi izlerken Mac'teki terminal telefonun genişliğine daralır ki satırlar telefonda okunabilsin; sekmenin altında bunu söyleyen bir not çıkar. Telefon sekmeden çıkınca ya da bağlantı kopunca terminal eski boyutuna döner. Telefondaki **⋯** menüsünden kapatılabilir." : {
       "localizations" : {
         "en" : {
@@ -30458,22 +30522,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Telefon birden çok Mac'le eşleşebilir. Üstteki Mac adına dokununca Mac'ler listelenir; oradan geçiş yapılır ya da **Mac ekle…** ile yenisi eklenir. Hepsi aynı anda bağlı kalır."
-          }
-        }
-      }
-    },
-    "Telefon kodsuz eşleştirme isteyebilsin" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let phones ask to pair without a code"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Telefon kodsuz eşleştirme isteyebilsin"
           }
         }
       }
@@ -30510,18 +30558,18 @@
         }
       }
     },
-    "Telefon, Mac’teki sekmeleri görebilir ve terminalde komut çalıştırabilir. İki cihazda aynı Tailscale ağına bağlan. Erişimi kapattığında Kokpit uzak bağlantıları durdurur." : {
+    "Telefon ve Mac'lerden erişime izin ver" : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The phone can see the tabs on the Mac and run commands in the terminal. Connect both devices to the same Tailscale network. When you turn access off, Kokpit stops remote connections."
-          }
-        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Telefon, Mac’teki sekmeleri görebilir ve terminalde komut çalıştırabilir. İki cihazda aynı Tailscale ağına bağlan. Erişimi kapattığında Kokpit uzak bağlantıları durdurur."
+            "value" : "Telefon ve Mac'lerden erişime izin ver"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow access from phones and Macs"
           }
         }
       }
@@ -30602,38 +30650,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Telefondan erişim açıksa: telefonun ile bu Mac arasındaki bağlantı. Telefon bağlıyken Mac boşta uykuya geçmez."
-          }
-        }
-      }
-    },
-    "Telefondan erişime izin ver" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow access from the phone"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Telefondan erişime izin ver"
-          }
-        }
-      }
-    },
-    "Telefondan erişimi aç ya da kapat, eşleştirme kodunu göster, kodsuz eşleştirme isteklerine izin ver." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turn access from the phone on or off, show the pairing code, allow requests to pair without a code."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Telefondan erişimi aç ya da kapat, eşleştirme kodunu göster, kodsuz eşleştirme isteklerine izin ver."
           }
         }
       }

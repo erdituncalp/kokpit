@@ -196,8 +196,7 @@ struct KokpitApp: App {
                 Tab("Hesaplar", image: SettingsTab.accounts.image, value: SettingsTab.accounts.rawValue) { AccountsSettingsView(store: store) }
                 Tab("İstemler", image: SettingsTab.prompts.image, value: SettingsTab.prompts.rawValue) { PromptsSettingsView(store: store) }
                 Tab("Tarayıcı", image: SettingsTab.browser.image, value: SettingsTab.browser.rawValue) { BrowserSettingsView(store: store) }
-                Tab("Telefon", image: SettingsTab.phone.image, value: SettingsTab.phone.rawValue) { RemoteSettingsView(store: store, remote: services.remote) }
-                Tab("Uzak Mac'ler", systemImage: SettingsTab.macs.image, value: SettingsTab.macs.rawValue) { RemoteMacsSettingsView(store: store, macs: services.macs) }
+                Tab("Uzaktan erişim", image: SettingsTab.phone.image, value: SettingsTab.phone.rawValue) { RemoteSettingsView(store: store, remote: services.remote, macs: services.macs) }
             }
             .environment(\.locale, AppLanguage.locale)
             .tint(Surface.accent)

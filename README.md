@@ -205,9 +205,9 @@ screen to try the app with sample sessions.
 
 **Pair**
 
-1. On the Mac, open **Kokpit → Settings → Phone** and turn on
-   **Allow access from the phone**. Kokpit listens only on the Mac's Tailscale
-   address.
+1. On the Mac, open **Kokpit → Settings → Remote access** and turn on
+   **Allow access from phones and Macs**. Kokpit listens only on the Mac's
+   Tailscale address.
 2. Choose **Show pairing code**. On the phone, tap **Scan QR code**
    and scan the code. Without a camera, copy the pairing link on the Mac and
    paste it under **Pair with a link**.

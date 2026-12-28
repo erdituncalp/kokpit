@@ -234,14 +234,14 @@ enum HelpContent {
             intro: "Kokpit'in iPhone uygulaması bu Mac'teki açık sekmeleri gösterir ve yönetir: canlı terminal, istem gönderme, izin sorularını yanıtlama, model ve efor, yeni sekme. Mac açık ve Kokpit çalışıyor olmalıdır.",
             sections: [
                 .init(title: "Kurulum", items: [
-                    "**Ayarlar › Telefon**'da **Telefondan erişime izin ver**'i aç. Varsayılan olarak kapalıdır. Kapalıyken telefon sunucusu çalışmaz.",
+                    "**Ayarlar › Uzaktan erişim**'de **Telefon ve Mac'lerden erişime izin ver**'i aç. Varsayılan olarak kapalıdır. Kapalıyken telefon sunucusu çalışmaz.",
                     "Mac’te Tailscale ve komut satırı aracı gerekir. Kokpit telefon bağlantılarını yalnızca doğruladığı Tailscale adresinde TLS ile kabul eder. Mac ve iPhone uygulamalarını birlikte güncelle.",
                     "Telefon Tailscale ağına iki yoldan katılır: Tailscale uygulamasıyla ya da Kokpit'in içinden. İkincisi için telefondaki Kokpit'te **⋯ › Tailscale…** ekranında **Tailscale'i Kokpit'in içinde çalıştır**'ı aç ve bir kez giriş yap; ondan sonra Tailscale uygulamasının açık olması gerekmez. Telefon ağda **kokpit-iphone** adıyla ayrı bir cihaz olarak görünür.",
                     "Mac’te **Eşleştirme kodunu göster** düğmesine bas. Telefonda **Kodu tara** ile kodu okut. Kod 60 saniye sonra gizlenir.",
                     "Kod bir paroladır. Erişimi kapatmak kodu korur. Kod başkasına geçtiyse **Eşleştirmeyi sıfırla** ile eski kodu iptal et ve bağlı telefonların erişimini kes.",
                 ]),
                 .init(title: "Kodsuz eşleştirme", items: [
-                    "**Ayarlar › Telefon › Telefon kodsuz eşleştirme isteyebilsin** açıkken telefon bu Mac'i **Ağdaki Mac’ler** listesinde görür ve dokununca eşleşmek ister. Varsayılan olarak kapalıdır.",
+                    "**Ayarlar › Uzaktan erişim › Cihazlar kodsuz eşleştirme isteyebilsin** açıkken telefon bu Mac'i **Ağdaki Mac’ler** listesinde görür ve dokununca eşleşmek ister. Varsayılan olarak kapalıdır.",
                     "Her istek Mac'te sorulur: pencerede isteyen cihazın Tailscale'deki adı yazar. **İzin Ver** dersen telefon eşleşir; isteği sen göndermediysen **Reddet**. Yazarken yanlışlıkla onaylanmasın diye izin yalnızca düğmeye tıklanarak verilir; Esc reddeder. Aynı anda tek istek beklenir ve onaylanmayan telefon bir dakika yeniden isteyemez.",
                     "Telefon listeyi üç yerden doldurur: aynı Wi-Fi'deki Mac'ler, Kokpit'in içindeki Tailscale açıksa ağdaki bütün Mac'ler ve eşleşmiş bir Mac'in bildirdiği diğer Mac'ler.",
                 ]),
@@ -269,8 +269,8 @@ enum HelpContent {
             intro: "Başka bir Mac'te çalışan Kokpit projelerini bu pencerede açarsın: sekmeler o Mac'te çalışır, terminal burada görünür ve klavye oraya gider. Örneğin evdeki Mac'te çalışan Claude oturumlarına dizüstünden devam etmek için.",
             sections: [
                 .init(title: "Kurulum", items: [
-                    "Bu Mac'te **Ayarlar › Uzak Mac'ler › Başka Mac'lerdeki Kokpit'e bağlan**'ı aç. Varsayılan olarak kapalıdır.",
-                    "Diğer Mac'te **Ayarlar › Telefon**'da **Telefondan erişime izin ver** ve **Telefon kodsuz eşleştirme isteyebilsin** açık olmalı. İki Mac aynı Tailscale ağında olmalı.",
+                    "Bu Mac'te **Ayarlar › Uzaktan erişim › Başka Mac'lerdeki Kokpit'e bağlan**'ı aç. Varsayılan olarak kapalıdır.",
+                    "Diğer Mac'te **Ayarlar › Uzaktan erişim**'de **Telefon ve Mac'lerden erişime izin ver** ve **Cihazlar kodsuz eşleştirme isteyebilsin** açık olmalı. İki Mac aynı Tailscale ağında olmalı.",
                     "**Ağdaki Mac'ler** listesinden **Eşleştir**'e bas; diğer Mac'te çıkan pencerede **İzin Ver**'e basınca eşleşir. Onay o Mac'in başında verilir.",
                 ]),
                 .init(title: "Projeler ve sekmeler", items: [
@@ -560,11 +560,9 @@ enum HelpContent {
                     "Claude bu tarayıcıyı kullanabildiği için aktardığın sitelere senin adınla erişebilir. Banka ve e-posta gibi siteleri seçme.",
                     "Chrome için macOS, Anahtar Zinciri izni sorar. Safari için Kokpit'e Tam Disk Erişimi vermen gerekir.",
                 ]),
-                .init(title: "Telefon", items: [
-                    "Telefondan erişimi aç ya da kapat, eşleştirme kodunu göster, kodsuz eşleştirme isteklerine izin ver.",
-                ]),
-                .init(title: "Uzak Mac'ler", items: [
-                    "Başka Mac'lerdeki Kokpit'e bağlan, Mac eşleştir ya da eşleştirmeyi kaldır, Syncthing eşitleme durumunu göster.",
+                .init(title: "Uzaktan erişim", items: [
+                    "Bu Mac'e erişim: telefon ve Mac'lerden erişimi aç ya da kapat, eşleştirme kodunu göster, kodsuz eşleştirme isteklerine izin ver.",
+                    "Başka Mac'lere bağlan: başka Mac'lerdeki Kokpit'e bağlan, Mac eşleştir ya da eşleştirmeyi kaldır, Syncthing eşitleme durumunu göster.",
                 ]),
             ]),
         HelpTopic(
