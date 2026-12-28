@@ -158,6 +158,12 @@ access only to devices you trust.
   temporary X25519 keys of the two ends. The Mac also announces its name and
   Tailscale address with Bonjour on the local network it is connected to; everyone
   on the same network can see this.
+- **Remote Macs** is off by default. While it is on, this Mac connects to Kokpit on
+  the Macs it is paired with over the same path as the phone (Tailscale, TLS). It
+  can see the projects, terminal output and changes on that Mac, and can type into
+  its terminals. The pairing keys are kept in the `remote-macs` file, readable only
+  by its owner. When the Syncthing status is on, Kokpit reads the GUI key from this
+  Mac's Syncthing configuration file and asks only its local address.
 - The iPhone share extension reads the pairing keys from the Keychain group it
   shares with the app. Images that cannot be sent to the Mac right away wait in
   the app's shared folder (App Group); they are deleted when they are sent, when
