@@ -992,6 +992,22 @@
         }
       }
     },
+    "**Kokpit'i göster ya da gizle:** ⌥Space, ⌃⌥Space ya da ⌥⌘Space başka bir uygulama öndeyken de çalışır: Kokpit öndeyse gizler, değilse öne getirir. Başlangıçta kapalıdır. Aynı kısayolu başka bir uygulama da kullanıyorsa orada kapat; macOS çakışmayı bildirmez." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Kokpit'i göster ya da gizle:** ⌥Space, ⌃⌥Space ya da ⌥⌘Space başka bir uygulama öndeyken de çalışır: Kokpit öndeyse gizler, değilse öne getirir. Başlangıçta kapalıdır. Aynı kısayolu başka bir uygulama da kullanıyorsa orada kapat; macOS çakışmayı bildirmez."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Show or hide Kokpit:** ⌥Space, ⌃⌥Space or ⌥⌘Space also works while another app is in front: it hides Kokpit when Kokpit is in front and brings it forward otherwise. It is off at first. If another app uses the same shortcut, turn it off there; macOS does not report the conflict."
+          }
+        }
+      }
+    },
     "**Kokpit'i yeniden başlat** uygulamayı kapatıp açar; yeni kurulan sürüme geçmek için de kullanılır. Sekmeler yeniden açılır, Claude konuşmaları kaldığı yerden sürer; terminallerde çalışan komutlar ise kapanır. Ayarlar › Genel › Kısayollar'dan ⇧⌘P kısayolu açılabilir." : {
       "localizations" : {
         "en" : {
@@ -3102,6 +3118,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ kaydedilsin mi?"
+          }
+        }
+      }
+    },
+    "%@ kısayolu kaydedilemedi (%d)." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ kısayolu kaydedilemedi (%2$d)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The %1$@ shortcut could not be registered (%2$d)."
           }
         }
       }
@@ -5708,6 +5740,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "⇧⌘P ile Kokpit'i yeniden başlat"
+          }
+        }
+      }
+    },
+    "⇧⌘P, VS Code'daki “Reload Window” kısayolu. Kapalıyken de Kokpit'i yeniden başlat komutu Kokpit menüsünde ve komut paletinde (⌘K) durur. Göster ya da gizle kısayolu başka bir uygulama öndeyken de çalışır: Kokpit öndeyse gizler, değilse öne getirir. Aynı kısayolu başka bir uygulama da kullanıyorsa orada kapat; macOS çakışmayı bildirmez." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⇧⌘P, VS Code'daki “Reload Window” kısayolu. Kapalıyken de Kokpit'i yeniden başlat komutu Kokpit menüsünde ve komut paletinde (⌘K) durur. Göster ya da gizle kısayolu başka bir uygulama öndeyken de çalışır: Kokpit öndeyse gizler, değilse öne getirir. Aynı kısayolu başka bir uygulama da kullanıyorsa orada kapat; macOS çakışmayı bildirmez."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⇧⌘P is the “Reload Window” shortcut from VS Code. Even when it is off, the Restart Kokpit command stays in the Kokpit menu and in the command palette (⌘K). The show or hide shortcut also works while another app is in front: it hides Kokpit when Kokpit is in front and brings it forward otherwise. If another app uses the same shortcut, turn it off there; macOS does not report the conflict."
           }
         }
       }
@@ -20642,6 +20690,22 @@
         }
       }
     },
+    "Kapalı" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapalı"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        }
+      }
+    },
     "Kapalı, Mac normal uyuyor" : {
       "localizations" : {
         "en" : {
@@ -21934,6 +21998,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kokpit'i Göster"
+          }
+        }
+      }
+    },
+    "Kokpit'i göster ya da gizle" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kokpit'i göster ya da gizle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show or hide Kokpit"
+          }
+        }
+      }
+    },
+    "Kokpit'i göster ya da gizle, her uygulamadan (Ayarlar › Genel'den açılır ve değiştirilir)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kokpit'i göster ya da gizle, her uygulamadan (Ayarlar › Genel'den açılır ve değiştirilir)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show or hide Kokpit from any app (turned on and changed in Settings › General)"
           }
         }
       }
@@ -31942,22 +32038,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "veritabanı açılamadı"
-          }
-        }
-      }
-    },
-    "VS Code'daki “Reload Window” kısayolu. Kapalıyken de Kokpit'i yeniden başlat komutu Kokpit menüsünde ve komut paletinde (⌘K) durur." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The “Reload Window” shortcut from VS Code. Even when it is off, the Restart Kokpit command stays in the Kokpit menu and in the command palette (⌘K)."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VS Code'daki “Reload Window” kısayolu. Kapalıyken de Kokpit'i yeniden başlat komutu Kokpit menüsünde ve komut paletinde (⌘K) durur."
           }
         }
       }

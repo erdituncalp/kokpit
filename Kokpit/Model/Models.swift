@@ -419,6 +419,9 @@ struct Preferences: Codable, Equatable, Sendable {
     /// Varsayılan kapalı: fareyi izleyen programlarda (Claude Code'un tam ekran görünümü gibi) dosya yolu üzerindeki sağ
     /// tık programa gitmez, menüyü açar.
     var fileLinkMenu = false
+    /// Kokpit'i her uygulamadan gösterip gizleyen sistem geneli kısayol. Varsayılan kapalı (`nil`): kısayol başka bir
+    /// uygulamanınkiyle çakışabilir.
+    var showHideHotkey: VisibilityHotkey?
 }
 
 extension Preferences {
@@ -458,7 +461,8 @@ extension Preferences {
             metalRenderer: try container.decodeIfPresent(Bool.self, forKey: .metalRenderer) ?? defaults.metalRenderer,
             sidePanelStart: (try? container.decodeIfPresent(SidePanelStart.self, forKey: .sidePanelStart)) ?? defaults.sidePanelStart,
             firstSideTab: (try? container.decodeIfPresent(SideTab.self, forKey: .firstSideTab)) ?? nil,
-            fileLinkMenu: try container.decodeIfPresent(Bool.self, forKey: .fileLinkMenu) ?? defaults.fileLinkMenu
+            fileLinkMenu: try container.decodeIfPresent(Bool.self, forKey: .fileLinkMenu) ?? defaults.fileLinkMenu,
+            showHideHotkey: (try? container.decodeIfPresent(VisibilityHotkey.self, forKey: .showHideHotkey)) ?? nil
         )
     }
 }
