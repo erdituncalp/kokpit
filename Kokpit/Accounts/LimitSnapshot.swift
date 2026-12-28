@@ -213,6 +213,12 @@ final class UsageMonitor {
         guard let loopStore else { return }
         start(store: loopStore, live: loopLive)
     }
+
+    /// Giriş yapılmış ama geçerli ölçümü olmayan bir hesap varken canlı sorgu kapalıysa kart onu açmayı önerir.
+    func offersLiveCheck(for accounts: [Account], isOn: Bool) -> Bool {
+        !isOn && accounts.contains { identities[$0.id] != nil && limits[$0.id]?.peak(at: refreshedAt) == nil }
+    }
+
     /// Kullanıcının çözebileceği sorunlar; geçici olanlar burada yer almaz.
     private(set) var liveFailures: [Account.ID: LiveLimits.Failure] = [:]
     /// Hesapların son sorgu sonucu; başarılı olanlar yer almaz.

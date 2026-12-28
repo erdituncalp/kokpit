@@ -1217,6 +1217,39 @@ struct LocalLimitTests {
         #expect(monitor.today[account.id] != nil)
     }
 
+    @Test func canliSorguYalnizcaOlcumEksikkenOnerilir() async throws {
+        let home = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: home) }
+        let account = Account(name: "Deneme")
+        let monitor = UsageMonitor(archive: LimitArchive(file: home.appending(path: "history.json")), home: home)
+        func offered(isOn: Bool = false) async -> Bool {
+            await monitor.refreshAccounts([account])
+            return monitor.offersLiveCheck(for: [account], isOn: isOn)
+        }
+        // Giriş yoksa önce giriş gerekir.
+        #expect(await !offered())
+        func write(_ measured: String) throws {
+            let json = #"{"oauthAccount":{"accountUuid":"a","emailAddress":"test@example.com"}\#(measured)}"#
+            try Data(json.utf8).write(to: home.appending(path: ".claude.json"))
+        }
+        try write("")
+        #expect(await offered())
+        #expect(await !offered(isOn: true))
+        #expect(!monitor.offersLiveCheck(for: [], isOn: false))
+
+        func measurement(age: Int, resetsIn seconds: Int) -> String {
+            let now = Int(Date().timeIntervalSince1970)
+            let reset = Date(timeIntervalSince1970: Double(now + seconds)).ISO8601Format()
+            return #","cachedUsageUtilization":{"accountUuid":"a","fetchedAtMs":\#((now - age) * 1000),"utilization":{"five_hour":{"utilization":40,"resets_at":"\#(reset)"}}}"#
+        }
+        try write(measurement(age: 60, resetsIn: 3600))
+        #expect(await !offered())
+        // Pencere sıfırlandıktan sonra eski ölçüm bir şey söylemez.
+        try write(measurement(age: 7200, resetsIn: -3600))
+        #expect(await offered())
+    }
+
     @Test func kimliksizVeyaGecersizOlcumKullanilmaz() {
         let cached: [String: Any] = ["fetchedAtMs": 1000, "accountUuid": "a", "utilization": ["five_hour": ["utilization": 40]]]
         #expect(LimitSnapshot.parse(["cachedUsageUtilization": cached]) == nil)

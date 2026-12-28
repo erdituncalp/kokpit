@@ -373,8 +373,22 @@ private struct SidebarUsage: View {
                     }
                 }
             }
+            if usage.offersLiveCheck(for: visibleAccounts, isOn: liveUsageEnabled) { liveOffer }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    /// Ayar bütün hesaplar içindir; kaç hesabın ölçümü eksik olursa olsun bir kez gösterilir.
+    private var liveOffer: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Canlı limit sorgusu kapalı. Açarsan Kokpit limitleri yaklaşık 5 dakikada bir Claude Code üzerinden internetten alır.")
+                .font(.caption)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("Canlı sorguyu aç") { liveUsageEnabled = true }
+                .controlSize(.small)
+                .help("Sonra Ayarlar → Hesaplar bölümünden kapatabilirsin.")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func plain(_ label: String, _ value: String) -> some View {

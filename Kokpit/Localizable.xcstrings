@@ -10640,6 +10640,38 @@
         }
       }
     },
+    "Canlı limit sorgusu kapalı. Açarsan Kokpit limitleri yaklaşık 5 dakikada bir Claude Code üzerinden internetten alır." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live limit check is off. If you turn it on, Kokpit gets the limits from the internet through Claude Code about every 5 minutes."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canlı limit sorgusu kapalı. Açarsan Kokpit limitleri yaklaşık 5 dakikada bir Claude Code üzerinden internetten alır."
+          }
+        }
+      }
+    },
+    "Canlı sorguyu aç" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on live check"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canlı sorguyu aç"
+          }
+        }
+      }
+    },
     "Çerezler okunamadı: %@" : {
       "localizations" : {
         "en" : {
@@ -22898,6 +22930,22 @@
         }
       }
     },
+    "Ölçüm yokken canlı sorgu kapalıysa kartta **Canlı sorguyu aç** düğmesi çıkar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If there is no measurement and the live check is off, the card shows a **Turn on live check** button."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ölçüm yokken canlı sorgu kapalıysa kartta **Canlı sorguyu aç** düğmesi çıkar."
+          }
+        }
+      }
+    },
     "Oluştur" : {
       "localizations" : {
         "en" : {
@@ -27466,6 +27514,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Son yanıtta modele giden token sayısı. Bu konuşmada işlenen toplam: %1$@ token, %2$@ çıktı; önbellekten okunanlar sayılmaz."
+          }
+        }
+      }
+    },
+    "Sonra Ayarlar → Hesaplar bölümünden kapatabilirsin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can turn it off later in Settings → Accounts."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonra Ayarlar → Hesaplar bölümünden kapatabilirsin."
           }
         }
       }

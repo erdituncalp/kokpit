@@ -117,6 +117,7 @@ enum HelpContent {
                     "Kenar çubuğunun altındaki kart her hesap için 5 saatlik ve haftalık limitin doluluğunu gösterir.",
                     "Yenile düğmesi canlı sorgu açıksa yeni ölçüm ister, kapalıysa yerel kaydı tekrar okur. Her hesapta son ölçümün zamanı yazar.",
                     "Limit ölçümü alınamayan hesapta bugün bu Mac'te işlenen token sayısı gösterilir; bu bir limit yüzdesi değildir.",
+                    "Ölçüm yokken canlı sorgu kapalıysa kartta **Canlı sorguyu aç** düğmesi çıkar.",
                 ]),
                 .init(title: "Canlı limit sorgusu", items: [
                     "Kokpit her dakika Claude Code’un bu Mac’teki son kaydını okur. Canlı sorgu varsayılan olarak kapalıdır.",
