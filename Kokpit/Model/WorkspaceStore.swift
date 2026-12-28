@@ -346,6 +346,17 @@ final class WorkspaceStore {
         save()
     }
 
+    func chooseDevice(_ device: VirtualDevice, for projectID: Project.ID) {
+        guard let index = state.projects.firstIndex(where: { $0.id == projectID }), state.projects[index].deviceIDs?[device.platform.rawValue] != device.id else { return }
+        state.projects[index].deviceIDs = (state.projects[index].deviceIDs ?? [:]).merging([device.platform.rawValue: device.id]) { $1 }
+        save()
+    }
+
+    /// Bu cihazı seçmiş olan başka bir proje.
+    func otherProject(using device: VirtualDevice, than projectID: Project.ID) -> Project? {
+        state.projects.first { $0.id != projectID && $0.deviceIDs?[device.platform.rawValue] == device.id }
+    }
+
     /// Çalıştır düğmesinin açtığı terminaller. Diske yazılmaz.
     private(set) var runSessions: [Project.ID: [DevicePlatform: Session.ID]] = [:]
 

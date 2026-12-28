@@ -1,7 +1,15 @@
 import AppKit
 import Darwin
 
-/// iOS simülatörleri ve Android emülatörleri: listeler, başlatır, kapatır ve ekranlarına bağlanır. Projeler arasında ortaktır.
+/// Bir projedeki Claude'un son cihaz işlemi.
+struct DeviceUse: Equatable, Sendable {
+    var text: String
+    var sessionID: Session.ID
+    var deviceID: VirtualDevice.ID
+}
+
+/// iOS simülatörleri ve Android emülatörleri: listeler, başlatır, kapatır ve ekranlarına bağlanır. Cihazlar Mac'indir, bütün
+/// projelerde aynı listedir; hangisinin seçili olduğu ve Claude'un izni projeye aittir.
 @MainActor
 @Observable
 final class DeviceHub {
@@ -17,43 +25,60 @@ final class DeviceHub {
     var failure: [VirtualDevice.ID: String] = [:]
     private(set) var rotations: [VirtualDevice.ID: Int] = [:]
     private(set) var darkDevices: Set<VirtualDevice.ID> = []
-    private var chosenIDs: [DevicePlatform: VirtualDevice.ID] = [:]
     private(set) var simulators: [VirtualDevice.ID: KPSimulator] = [:]
     private(set) var screens: [VirtualDevice.ID: AndroidScreen] = [:]
 
-    /// Claude'un son cihaz işlemi ve cihazları kullanıp kullanamayacağı.
-    var agentActivity: [DevicePlatform: String] = [:]
-    var allowsClaude = true
+    private(set) var uses: [Project.ID: [DevicePlatform: DeviceUse]] = [:]
+    /// Kullanıcının, Claude'un cihaz kullanmasını durdurduğu projeler.
+    private(set) var stoppedProjects: Set<Project.ID> = []
 
     /// Kokpit'in başlattığı cihazlar; uygulama kapanırken bunlar da kapatılır.
     @ObservationIgnored private var owned: Set<VirtualDevice.ID> = []
     @ObservationIgnored private var emulators: [VirtualDevice.ID: Process] = [:]
     @ObservationIgnored private var developerDirectory: String?
-    @ObservationIgnored let defaults: UserDefaults
     @ObservationIgnored private let home = NSHomeDirectory()
+    /// Süreçleri çalıştırır; testler gerçek simülatörlere dokunmasın diye değiştirilebilir.
+    @ObservationIgnored private let runner: Runner
 
-    init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
-        for platform in DevicePlatform.allCases { chosenIDs[platform] = defaults.string(forKey: "device.\(platform.rawValue)") }
-    }
+    init(runner: @escaping Runner = DeviceHub.launch) { self.runner = runner }
 
-    /// Seçili cihaz; seçilmediyse açık olan, o da yoksa listedeki ilk iPhone ya da Android cihazı.
-    func chosen(_ platform: DevicePlatform) -> VirtualDevice? {
+    /// Projenin cihazı. Seçilmediyse ya da seçilen silindiyse `nil`: açık olan başka bir cihaz kendiliğinden alınmaz, çünkü başka
+    /// bir projenin olabilir. Mac'te tek cihaz varsa seçim gerekmez.
+    func chosen(_ platform: DevicePlatform, in project: Project) -> VirtualDevice? {
         let all = devices[platform] ?? []
-        return all.first { $0.id == chosenIDs[platform] } ?? all.first(where: \.isRunning) ?? all.first
+        guard let id = project.deviceIDs?[platform.rawValue] else { return all.count == 1 ? all.first : nil }
+        return all.first { $0.id == id }
     }
 
-    func choose(_ device: VirtualDevice) {
-        chosenIDs[device.platform] = device.id
-        defaults.set(device.id, forKey: "device.\(device.platform.rawValue)")
+    // MARK: Claude'un kullanımı
+
+    func allowsClaude(in projectID: Project.ID) -> Bool { !stoppedProjects.contains(projectID) }
+
+    func setAllowsClaude(_ allows: Bool, in projectID: Project.ID) {
+        if allows { stoppedProjects.remove(projectID) } else { stoppedProjects.insert(projectID) }
+    }
+
+    func note(_ text: String?, on device: VirtualDevice, by sessionID: Session.ID, in projectID: Project.ID) {
+        uses[projectID, default: [:]][device.platform] = text.map { DeviceUse(text: $0, sessionID: sessionID, deviceID: device.id) }
+    }
+
+    /// Projenin panelinde gösterilecek işlem: yalnızca o Claude çalışırken. Hook'lar kurulamadıysa turun bittiği bilinmez, satır kalır.
+    func activity(_ platform: DevicePlatform, in project: Project, store: WorkspaceStore) -> String? {
+        guard let use = uses[project.id]?[platform], project.sessions.contains(where: { $0.id == use.sessionID }) else { return nil }
+        if store.hookContext == nil { return use.text }
+        switch store.status(of: use.sessionID) {
+        case .working, .waiting: return use.text
+        case .idle, .done: return nil
+        }
     }
 
     // MARK: Listeleme
 
-    func refresh(_ platform: DevicePlatform) async {
+    /// - id: panelde görünen cihaz.
+    func refresh(_ platform: DevicePlatform, showing id: VirtualDevice.ID? = nil) async {
         switch platform {
         case .ios: await refreshSimulators()
-        case .android: await refreshEmulators()
+        case .android: await refreshEmulators(showing: id)
         }
         isChecked.insert(platform)
         let running = Set((devices[platform] ?? []).filter(\.isRunning).map(\.id))
@@ -78,7 +103,7 @@ final class DeviceHub {
         set(found, found.isEmpty ? .noDevices : nil, .ios)
     }
 
-    private func refreshEmulators() async {
+    private func refreshEmulators(showing id: VirtualDevice.ID?) async {
         guard let sdk else { return set([], .androidStudio, .android) }
         let names = DeviceParser.avds(await run(sdk + "/emulator/emulator", ["-list-avds"]).text)
         var found = names.map { DeviceParser.android(avd: $0, config: config(of: $0)) }
@@ -88,9 +113,9 @@ final class DeviceHub {
                 if let id = record["avd.id"], let port = record["port.serial"] { result[id] = "emulator-" + port }
             }
             let known = Set(serials.values)
-            // Sekme açıkken bu yenileme üç saniyede bir çalışır. Seçili cihazın kaydı varsa adb hiç çağrılmaz; yoksa Unity gibi
+            // Sekme açıkken bu yenileme üç saniyede bir çalışır. Görünen cihazın kaydı varsa adb hiç çağrılmaz; yoksa Unity gibi
             // başka sürüm adb kullanan programlarla sunucuyu sırayla kapatıp açarlar.
-            let isKnown = chosen(.android).map { serials[$0.id] != nil } ?? false
+            let isKnown = id.map { serials[$0] != nil } ?? false
             let list = isKnown ? Output(status: -1, data: Data(), error: "") : await adb(["devices"])
             for serial in DeviceParser.emulatorSerials(list.text) where !known.contains(serial) {
                 let name = await adb(["-s", serial, "emu", "avd", "name"]).text.split(whereSeparator: \.isNewline).first.map { $0.trimmingCharacters(in: .whitespaces) }
@@ -122,7 +147,6 @@ final class DeviceHub {
 
     func start(_ device: VirtualDevice) async {
         guard !starting.contains(device.id), !stopping.contains(device.id) else { return }
-        choose(device)
         failure[device.id] = nil
         starting.insert(device.id)
         defer { starting.remove(device.id) }
@@ -165,7 +189,7 @@ final class DeviceHub {
                 owned.remove(device.id)
                 return
             }
-            await refresh(.android)
+            await refresh(.android, showing: device.id)
             guard let serial = devices[.android]?.first(where: { $0.id == device.id })?.serial else { continue }
             if let screen = screen(of: device) {
                 if await screen.isBooted() { return }
@@ -182,7 +206,7 @@ final class DeviceHub {
         let isAsked = emulators[device.id]?.isRunning == true && screens[device.id]?.shutDown() == true
         forgetScreen(of: device.id)
         owned.remove(device.id)
-        agentActivity[device.platform] = nil
+        for project in uses.keys where uses[project]?[device.platform]?.deviceID == device.id { uses[project]?[device.platform] = nil }
         switch device.platform {
         case .ios: _ = await simctl(["shutdown", device.id])
         case .android:
@@ -196,10 +220,10 @@ final class DeviceHub {
             // Kapanırken durumunu kaydeder; bu birkaç saniye sürer.
             for _ in 0..<20 where devices[.android]?.first(where: { $0.id == device.id })?.isRunning == true {
                 try? await Task.sleep(for: .seconds(1))
-                await refresh(.android)
+                await refresh(.android, showing: device.id)
             }
         }
-        await refresh(device.platform)
+        await refresh(device.platform, showing: device.id)
     }
 
     private func forgetScreen(of id: VirtualDevice.ID) {
@@ -362,7 +386,11 @@ final class DeviceHub {
         return await run(sdk + "/platform-tools/adb", arguments)
     }
 
-    private nonisolated func run(_ path: String, _ arguments: [String], input: Data? = nil) async -> Output {
+    typealias Runner = @Sendable (_ path: String, _ arguments: [String], _ input: Data?) async -> Output
+
+    private func run(_ path: String, _ arguments: [String], input: Data? = nil) async -> Output { await runner(path, arguments, input) }
+
+    private nonisolated static func launch(_ path: String, _ arguments: [String], input: Data?) async -> Output {
         await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
                 let process = Process()

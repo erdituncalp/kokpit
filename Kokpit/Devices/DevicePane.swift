@@ -17,7 +17,7 @@ struct DevicePane: View {
     @State private var notice: String?
     @State private var shot: Data?
 
-    private var device: VirtualDevice? { hub.chosen(platform) }
+    private var device: VirtualDevice? { hub.chosen(platform, in: project) }
     private var runCommand: String? { store.runCommand(platform, for: project) ?? found }
 
     var body: some View {
@@ -28,17 +28,23 @@ struct DevicePane: View {
                 bar(device)
                 Divider()
                 if device.isRunning, !hub.stopping.contains(device.id) { running(device) } else { stopped(device) }
+            } else if hub.isChecked.contains(platform) {
+                chooser
             } else {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             if let notice { noticeBar(notice) }
-            if let activity = hub.agentActivity[platform] { agentBar(activity) }
+            if !hub.allowsClaude(in: project.id) {
+                agentBar(String(localized: "Claude bu projede cihazları kullanamaz"), isAllowed: false)
+            } else if let activity = hub.activity(platform, in: project, store: store) {
+                agentBar(String(localized: "Claude deniyor: \(activity)"), isAllowed: true)
+            }
         }
         .background(Surface.panel)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .task(id: platform) {
             while !Task.isCancelled {
-                await hub.refresh(platform)
+                await hub.refresh(platform, showing: device?.id)
                 try? await Task.sleep(for: .seconds(3))
             }
         }
@@ -99,9 +105,15 @@ struct DevicePane: View {
         let isOn = Binding<Bool> {
             item.id == current.id
         } set: { _ in
-            if item.isRunning { hub.choose(item) } else { Task { await hub.start(item) } }
+            pick(item)
         }
         return Toggle(title, isOn: isOn)
+    }
+
+    /// Cihazı bu projenin yapar; kapalıysa açar.
+    private func pick(_ item: VirtualDevice) {
+        store.chooseDevice(item, for: project.id)
+        if !item.isRunning { Task { await hub.start(item) } }
     }
 
     private func deviceMenuLabel(_ device: VirtualDevice) -> some View {
@@ -122,11 +134,14 @@ struct DevicePane: View {
         isAskingCommand = true
     }
 
+    /// Cihazın listedeki son hali.
+    private func latest(_ device: VirtualDevice) -> VirtualDevice? { hub.devices[platform]?.first { $0.id == device.id } }
+
     private func run(on device: VirtualDevice) {
         guard let runCommand else { return askCommand() }
         Task {
-            if hub.chosen(platform)?.isRunning != true { await hub.start(device) }
-            guard let current = hub.chosen(platform), current.isRunning, hub.failure[current.id] == nil else { return }
+            if latest(device)?.isRunning != true { await hub.start(device) }
+            guard let current = latest(device), current.isRunning, hub.failure[current.id] == nil else { return }
             let filled = RunCommandFinder.fill(runCommand, device: current.serial ?? current.id)
             store.run(directory == project.path ? filled : "cd \(RunCommandFinder.quoted(directory)) && \(filled)", on: platform, in: project.id)
         }
@@ -279,6 +294,56 @@ struct DevicePane: View {
 
     // MARK: Öteki durumlar
 
+    /// Projenin cihazı yokken: hiç seçilmedi ya da seçilen silindi. Açık cihazlar üstte durur.
+    private var chooser: some View {
+        let isGone = project.deviceIDs?[platform.rawValue] != nil
+        let running = (hub.devices[platform] ?? []).filter(\.isRunning)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(isGone ? "Bu projenin cihazı artık yok" : "Bu projede hangi cihazı kullanalım?").font(.title3.weight(.semibold))
+                    Text("Seçimin yalnızca bu projede geçerlidir; sonradan üstteki cihaz adından değiştirirsin.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+                if !running.isEmpty { chooserGroup(String(localized: "Açık olanlar"), running) }
+                ForEach(deviceGroups, id: \.system) { group in
+                    let rest = group.devices.filter { !$0.isRunning }
+                    if !rest.isEmpty { chooserGroup(group.system, rest) }
+                }
+                Button("Cihaz ekle…") { addDevice() }
+            }
+            .font(.callout)
+            .padding(16)
+            .frame(maxWidth: 460, alignment: .leading)
+            .frame(maxWidth: .infinity)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func chooserGroup(_ title: String, _ devices: [VirtualDevice]) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+            ForEach(devices) { chooserRow($0) }
+        }
+    }
+
+    private func chooserRow(_ item: VirtualDevice) -> some View {
+        let detail: String? = store.otherProject(using: item, than: project.id).map { String(localized: "\($0.name) kullanıyor") } ?? (item.isRunning ? item.system : nil)
+        return Button { pick(item) } label: {
+            HStack(spacing: 8) {
+                Circle().fill(item.isRunning ? Surface.done : Color.secondary.opacity(0.5)).frame(width: 7, height: 7).accessibilityHidden(true)
+                Text(item.name).lineLimit(1)
+                Spacer(minLength: 8)
+                if let detail { Text(detail).foregroundStyle(.secondary).lineLimit(1) }
+            }
+            .padding(.horizontal, 10)
+            .frame(height: 32)
+            .background(Surface.raised, in: .rect(cornerRadius: 7))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(item.isRunning ? "Cihaz: \(item.name), açık" : "Cihaz: \(item.name), kapalı")
+    }
+
     /// Alçak alanda (Git açık, pencere küçük) önce resim kalkar, yine sığmazsa içerik kayar; "Başlat" hep erişilir.
     private func stopped(_ device: VirtualDevice) -> some View {
         ViewThatFits(in: .vertical) {
@@ -308,7 +373,7 @@ struct DevicePane: View {
                 if let failure = hub.failure[device.id] {
                     Text(failure).font(.callout).foregroundStyle(Surface.removed).multilineTextAlignment(.center).textSelection(.enabled).frame(maxWidth: 380)
                 }
-                Button("Başlat") { Task { await hub.start(device) } }.buttonStyle(.borderedProminent).controlSize(.large)
+                Button("Başlat") { pick(device) }.buttonStyle(.borderedProminent).controlSize(.large)
             }
         }
         .padding(showsImage ? 20 : 10)
@@ -366,15 +431,15 @@ struct DevicePane: View {
         }
     }
 
-    private func agentBar(_ activity: String) -> some View {
+    private func agentBar(_ text: String, isAllowed: Bool) -> some View {
         VStack(spacing: 0) {
             Divider()
             HStack(spacing: 8) {
-                Circle().fill(hub.allowsClaude ? Surface.accent : Surface.waiting).frame(width: 7, height: 7).accessibilityHidden(true)
-                Text(hub.allowsClaude ? "Claude deniyor: \(activity)" : "Claude cihazları kullanamaz").font(.callout).lineLimit(1).truncationMode(.tail)
+                Circle().fill(isAllowed ? Surface.accent : Surface.waiting).frame(width: 7, height: 7).accessibilityHidden(true)
+                Text(text).font(.callout).lineLimit(1).truncationMode(.tail)
                 Spacer(minLength: 0)
-                Button(hub.allowsClaude ? "Durdur" : "İzin ver") { hub.allowsClaude.toggle() }
-                if !hub.allowsClaude { PanelCloseButton(title: String(localized: "Bildirimi kapat")) { hub.agentActivity[platform] = nil } }
+                Button(isAllowed ? "Durdur" : "İzin ver") { hub.setAllowsClaude(!isAllowed, in: project.id) }
+                    .help(isAllowed ? "Bu projedeki Claude'un cihazları kullanmasını durdurur" : "Bu projedeki Claude cihazları yeniden kullanabilir")
             }
             .padding(.horizontal, 12)
             .frame(height: 40)

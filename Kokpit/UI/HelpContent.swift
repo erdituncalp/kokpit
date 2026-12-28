@@ -415,6 +415,7 @@ enum HelpContent {
             sections: [
                 .init(title: "Cihazı kullanmak", items: [
                     "Üstteki cihaz adından başka bir cihaz seçer, açar ya da kapatırsın. Kokpit'in açtığı cihazlar Kokpit kapanınca kapanır.",
+                    "Her proje kendi cihazını hatırlar. İlk açılışta ve seçtiğin cihaz silinince hangisini kullanacağın sorulur; açık olan başka bir cihaz kendiliğinden seçilmez.",
                     "Fareyle dokunur ve sürüklersin; ekrana tıkladıktan sonra klavyeyle yazarsın.",
                     "Sağdaki düğmeler ana ekrana döner, cihazı çevirir, koyu görünüme geçer ve ekran görüntüsünü panoya kopyalar. Android'de sağ tık geri tuşudur.",
                     "iOS için Xcode, Android için Android Studio ve en az bir sanal cihaz gerekir. Kokpit kendisi bir şey kurmaz.",
@@ -426,7 +427,8 @@ enum HelpContent {
                 ]),
                 .init(title: "Claude ile", items: [
                     "**Claude'a göster** ekran görüntüsünü Claude'un giriş satırına ekler; sorunu yazıp Return'e basarsın.",
-                    "Claude cihazı kendisi de açabilir, ekrana bakabilir, dokunabilir ve yazabilir. O sırada altta ne yaptığı yazar; **Durdur** ile izni kesersin.",
+                    "Claude cihazı kendisi de açabilir, ekrana bakabilir, dokunabilir ve yazabilir. O sırada altta ne yaptığı yazar; **Durdur** o projedeki Claude'un iznini keser.",
+                    "Claude simülatörü terminal komutuyla açtıysa sekme kendiliğinden gelmeyebilir; ⇧⌘I ile açıp cihazı seç.",
                 ]),
             ]),
         HelpTopic(

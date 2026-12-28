@@ -71,7 +71,7 @@ extension SideContext {
         case .tab(.session(let id)):
             return project.sessions.first { $0.id == id }.map(store.title(for:)) ?? SideTab.session(id).title
         case .tab(.device(let platform)):
-            return devices.chosen(platform)?.name ?? platform.label
+            return devices.chosen(platform, in: project)?.name ?? platform.label
         case .tab(let tab): return tab.title
         }
     }
@@ -308,7 +308,7 @@ private struct SideChipIcon: View {
             }
         case .device(let platform):
             Glyph("phone", size).overlay(alignment: .topTrailing) {
-                if context.devices.chosen(platform)?.isRunning == true {
+                if context.devices.chosen(platform, in: project)?.isRunning == true {
                     Circle().fill(Surface.done).frame(width: 6, height: 6).offset(x: 2, y: -1).accessibilityLabel("Cihaz açık")
                 }
             }

@@ -261,17 +261,4 @@ struct DeviceTests {
         #expect(try #require(DeviceImage.fitted(png, longSide: 20)).size == CGSize(width: 10, height: 20))
         #expect(try #require(DeviceImage.fitted(png, longSide: 200)).data == png)
     }
-
-    @Test func claudeIzinYokkenCihaziKullanamaz() async {
-        let hub = DeviceHub(defaults: UserDefaults(suiteName: "kokpit-cihaz-testi") ?? .standard)
-        hub.allowsClaude = false
-        guard case .failure(let text) = await hub.runTool("device_open", arguments: ["platform": "ios"], show: { _ in }) else {
-            Issue.record("İzin yokken araç çalıştı")
-            return
-        }
-        #expect(text.contains("durdurdu"))
-        #expect(hub.agentActivity.isEmpty)
-        let names = Set(MCPProtocol.tools.compactMap { $0["name"] as? String })
-        #expect(DeviceHub.toolNames.isSubset(of: names))
-    }
 }

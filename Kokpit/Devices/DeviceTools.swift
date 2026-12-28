@@ -6,38 +6,50 @@ extension DeviceHub {
     /// Claude'a verilen görüntünün uzun kenarı.
     static let agentLongSide: CGFloat = 1000
 
-    /// - show: ilgili sekmeyi yan panelde açar.
-    func runTool(_ name: String, arguments: [String: Any], show: (DevicePlatform) -> Void) async -> ToolOutput {
-        guard allowsClaude else { return .failure("Kullanıcı cihazları kullanmanı durdurdu. Devam etmek için izin vermesini iste.") }
+    /// - sessionID: aracı çağıran Claude sekmesi. Araçlar yalnızca onun projesinde seçili cihaza dokunur.
+    func runTool(_ name: String, arguments: [String: Any], sessionID: Session.ID, in projectID: Project.ID, store: WorkspaceStore) async -> ToolOutput {
+        guard allowsClaude(in: projectID) else { return .failure("Kullanıcı bu projede cihazları kullanmanı durdurdu. Devam etmek için izin vermesini iste.") }
         guard let platform = (arguments["platform"] as? String).flatMap(DevicePlatform.init) else { return .failure("platform \"ios\" ya da \"android\" olmalı.") }
-        await refresh(platform)
+        func chosen() -> VirtualDevice? { store.projects.first { $0.id == projectID }.flatMap { self.chosen(platform, in: $0) } }
+        await refresh(platform, showing: chosen()?.id)
         switch missing[platform] {
         case .xcode: return .failure("Bu Mac'te Xcode yok; iOS simülatörü kullanılamaz.")
         case .androidStudio: return .failure("Bu Mac'te Android emülatörü yok.")
         case .noDevices: return .failure("Kurulu sanal cihaz yok.")
         case nil: break
         }
-        if name == "device_open" { return await open(platform, named: arguments["device"] as? String, show: show) }
-        guard let device = chosen(platform), device.isRunning else { return .failure("Açık cihaz yok. Önce device_open kullan.") }
+        if name == "device_open" {
+            let all = devices[platform] ?? [], wanted = (arguments["device"] as? String ?? "").trimmingCharacters(in: .whitespaces)
+            guard let device = wanted.isEmpty ? chosen() : Self.match(wanted, in: all) else {
+                let reason = wanted.isEmpty ? "Bu projede seçili cihaz yok. device ile hangisini açacağını söyle; açık olanlar başka bir işe ait olabilir." : "\"\(wanted)\" bulunamadı."
+                return .failure(reason + " Olanlar: " + all.map { describe($0, for: projectID, store: store) }.joined(separator: ", "))
+            }
+            store.chooseDevice(device, for: projectID)
+            store.openSideTab(.device(platform), for: projectID)
+            self.note(String(localized: "\(device.name) cihazını açtı"), on: device, by: sessionID, in: projectID)
+            return await open(device)
+        }
+        guard let device = chosen(), device.isRunning else { return .failure("Bu projede açık cihaz yok. Önce device_open kullan.") }
+        func note(_ text: String) { self.note(text, on: device, by: sessionID, in: projectID) }
         switch name {
         case "device_screenshot":
-            agentActivity[platform] = String(localized: "ekrana baktı")
+            note(String(localized: "ekrana baktı"))
             guard let shot = await screenshot(of: device, prefersLive: true), let fitted = DeviceImage.fitted(shot, longSide: Self.agentLongSide) else { return .failure("Ekran görüntüsü alınamadı.") }
             return .image(fitted.data)
         case "device_tap":
             guard let point = await point(arguments, "x", "y", on: device) else { return .failure("x ve y son ekran görüntüsünün içinde olmalı.") }
-            agentActivity[platform] = String(localized: "ekrana dokundu")
+            note(String(localized: "ekrana dokundu"))
             let seconds = min(max(arguments["seconds"] as? Double ?? 0.08, 0.05), 5)
             return await drag(device, from: point, to: point, seconds: seconds)
         case "device_swipe":
             guard let from = await point(arguments, "x", "y", on: device), let to = await point(arguments, "to_x", "to_y", on: device) else {
                 return .failure("x, y, to_x ve to_y son ekran görüntüsünün içinde olmalı.")
             }
-            agentActivity[platform] = String(localized: "ekranı kaydırdı")
+            note(String(localized: "ekranı kaydırdı"))
             return await drag(device, from: from, to: to, seconds: min(max(arguments["seconds"] as? Double ?? 0.3, 0.1), 5))
         case "device_type":
             guard let text = arguments["text"] as? String, !text.isEmpty, text.count <= 5000 else { return .failure("text boş olamaz.") }
-            agentActivity[platform] = String(localized: "yazı yazdı")
+            note(String(localized: "yazı yazdı"))
             if platform == .android {
                 guard let screen = screen(of: device) else { return foreign }
                 await screen.type(text)
@@ -48,27 +60,29 @@ extension DeviceHub {
             }
             return .text("Yazıldı. Sonucu görmek için device_screenshot kullan.")
         case "device_press":
-            return await press(arguments["key"] as? String ?? "", on: device)
+            return await press(arguments["key"] as? String ?? "", on: device, note: note)
         default: return .failure("Bilinmeyen araç: \(name)")
         }
     }
 
     private var foreign: ToolOutput { .failure("Bu emülatör Kokpit dışında açılmış. Kullanıcı kapatıp Kokpit'ten başlatmalı.") }
 
-    private func open(_ platform: DevicePlatform, named name: String?, show: (DevicePlatform) -> Void) async -> ToolOutput {
-        let all = devices[platform] ?? []
-        if let name, !name.isEmpty {
-            guard let match = all.first(where: { $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame }) ?? all.first(where: { $0.name.localizedCaseInsensitiveContains(name) }) else {
-                return .failure("\"\(name)\" bulunamadı. Olanlar: " + all.map(\.name).joined(separator: ", "))
-            }
-            choose(match)
-        }
-        guard let device = chosen(platform) else { return .failure("Kurulu sanal cihaz yok.") }
-        show(platform)
-        agentActivity[platform] = String(localized: "\(device.name) cihazını açtı")
+    /// Kimlik ya da ad; ad tam tutmuyorsa içinde geçtiği ilk cihaz.
+    static func match(_ text: String, in all: [VirtualDevice]) -> VirtualDevice? {
+        all.first { $0.id.caseInsensitiveCompare(text) == .orderedSame } ?? all.first { $0.name.localizedCaseInsensitiveCompare(text) == .orderedSame }
+            ?? all.first { $0.name.localizedCaseInsensitiveContains(text) }
+    }
+
+    private func describe(_ device: VirtualDevice, for projectID: Project.ID, store: WorkspaceStore) -> String {
+        let other = store.otherProject(using: device, than: projectID).map { "\($0.name) projesi kullanıyor" }
+        return device.name + " (" + [device.system, device.isRunning ? "açık" : nil, other].compactMap(\.self).joined(separator: ", ") + ")"
+    }
+
+    private func open(_ device: VirtualDevice) async -> ToolOutput {
         if !device.isRunning { await start(device) }
         if let failure = failure[device.id] { return .failure(failure) }
-        guard let current = chosen(platform), current.isRunning else { return .failure("Cihaz açılamadı.") }
+        let all = devices[device.platform] ?? []
+        guard let current = all.first(where: { $0.id == device.id }), current.isRunning else { return .failure("Cihaz açılamadı.") }
         return .text("\(current.name) (\(current.system)) açık. Kimliği: \(current.serial ?? current.id). Diğer cihazlar: "
             + all.filter { $0.id != current.id }.prefix(20).map(\.name).joined(separator: ", "))
     }
@@ -116,7 +130,7 @@ extension DeviceHub {
         }
     }
 
-    private func press(_ key: String, on device: VirtualDevice) async -> ToolOutput {
+    private func press(_ key: String, on device: VirtualDevice, note: (String) -> Void) async -> ToolOutput {
         switch (key, device.platform) {
         case ("home", _): goHome(device)
         case ("back", .android), ("recents", .android), ("enter", .android):
@@ -127,8 +141,9 @@ extension DeviceHub {
         case ("dark_mode", _): await toggleAppearance(device)
         default: return .failure("key şunlardan biri olmalı: home, enter, rotate, dark_mode; Android'de ayrıca back ve recents.")
         }
-        agentActivity[device.platform] = ["home": String(localized: "ana ekrana döndü"), "back": String(localized: "geri gitti"), "recents": String(localized: "son uygulamaları açtı"), "enter": String(localized: "Enter'a bastı"),
-                                          "rotate": String(localized: "ekranı döndürdü"), "dark_mode": String(localized: "koyu görünümü değiştirdi")][key]
+        let done = ["home": String(localized: "ana ekrana döndü"), "back": String(localized: "geri gitti"), "recents": String(localized: "son uygulamaları açtı"), "enter": String(localized: "Enter'a bastı"),
+                    "rotate": String(localized: "ekranı döndürdü"), "dark_mode": String(localized: "koyu görünümü değiştirdi")]
+        if let text = done[key] { note(text) }
         try? await Task.sleep(for: .milliseconds(600))
         return .text("Yapıldı. Sonucu görmek için device_screenshot kullan.")
     }

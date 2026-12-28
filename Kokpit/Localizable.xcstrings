@@ -2738,6 +2738,22 @@
         }
       }
     },
+    "%@ kullanıyor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used by %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kullanıyor"
+          }
+        }
+      }
+    },
     "%@ kuralını kaldır" : {
       "localizations" : {
         "en" : {
@@ -5972,6 +5988,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Açık görünüm"
+          }
+        }
+      }
+    },
+    "Açık olanlar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık olanlar"
           }
         }
       }
@@ -9680,6 +9712,22 @@
         }
       }
     },
+    "Bu projede hangi cihazı kullanalım?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which device should this project use?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu projede hangi cihazı kullanalım?"
+          }
+        }
+      }
+    },
     "Bu projede hazır bir komut bulunamadı; kendin yazabilirsin." : {
       "localizations" : {
         "en" : {
@@ -9708,6 +9756,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu projede kayıtlı konuşma yok"
+          }
+        }
+      }
+    },
+    "Bu projedeki Claude cihazları yeniden kullanabilir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lets Claude use devices in this project again"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu projedeki Claude cihazları yeniden kullanabilir"
+          }
+        }
+      }
+    },
+    "Bu projedeki Claude'un cihazları kullanmasını durdurur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stops Claude from using devices in this project"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu projedeki Claude'un cihazları kullanmasını durdurur"
+          }
+        }
+      }
+    },
+    "Bu projenin cihazı artık yok" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This project’s device no longer exists"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu projenin cihazı artık yok"
           }
         }
       }
@@ -11102,6 +11198,22 @@
         }
       }
     },
+    "Claude bu projede cihazları kullanamaz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude can’t use devices in this project"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude bu projede cihazları kullanamaz"
+          }
+        }
+      }
+    },
     "Claude bu sekmede çalışıyor. Tur bitince %@ hesabına geçebilirsin; şimdi kopyalanan konuşma yarım kalırdı." : {
       "localizations" : {
         "en" : {
@@ -11406,34 +11518,18 @@
         }
       }
     },
-    "Claude cihazı kendisi de açabilir, ekrana bakabilir, dokunabilir ve yazabilir. O sırada altta ne yaptığı yazar; **Durdur** ile izni kesersin." : {
+    "Claude cihazı kendisi de açabilir, ekrana bakabilir, dokunabilir ve yazabilir. O sırada altta ne yaptığı yazar; **Durdur** o projedeki Claude'un iznini keser." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude can also open the device itself, look at the screen, tap and type. While it does, what it is doing is written at the bottom; **Stop** takes the permission away."
+            "value" : "Claude can also open the device, look at the screen, tap and type. While it does, the bottom row says what it is doing; **Stop** turns this off for Claude in that project."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude cihazı kendisi de açabilir, ekrana bakabilir, dokunabilir ve yazabilir. O sırada altta ne yaptığı yazar; **Durdur** ile izni kesersin."
-          }
-        }
-      }
-    },
-    "Claude cihazları kullanamaz" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Claude cannot use the devices"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Claude cihazları kullanamaz"
+            "value" : "Claude cihazı kendisi de açabilir, ekrana bakabilir, dokunabilir ve yazabilir. O sırada altta ne yaptığı yazar; **Durdur** o projedeki Claude'un iznini keser."
           }
         }
       }
@@ -11898,6 +11994,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Claude sekmesinin alt çubuğundaki **Model** ve **Efor** menüleri seçimi o oturuma komut olarak gönderir."
+          }
+        }
+      }
+    },
+    "Claude simülatörü terminal komutuyla açtıysa sekme kendiliğinden gelmeyebilir; ⇧⌘I ile açıp cihazı seç." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If Claude started a simulator with a terminal command, the tab may not appear by itself; open it with ⇧⌘I and choose the device."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude simülatörü terminal komutuyla açtıysa sekme kendiliğinden gelmeyebilir; ⇧⌘I ile açıp cihazı seç."
           }
         }
       }
@@ -17806,6 +17918,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Her proje bir klasördür; içinde istediğin kadar Claude oturumu ve terminal sekmesi açabilirsin."
+          }
+        }
+      }
+    },
+    "Her proje kendi cihazını hatırlar. İlk açılışta ve seçtiğin cihaz silinince hangisini kullanacağın sorulur; açık olan başka bir cihaz kendiliğinden seçilmez." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each project remembers its own device. You are asked which one to use the first time and when the device you chose has been deleted; another running device is never chosen by itself."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her proje kendi cihazını hatırlar. İlk açılışta ve seçtiğin cihaz silinince hangisini kullanacağın sorulur; açık olan başka bir cihaz kendiliğinden seçilmez."
           }
         }
       }
@@ -26010,6 +26138,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seçimi kaldır"
+          }
+        }
+      }
+    },
+    "Seçimin yalnızca bu projede geçerlidir; sonradan üstteki cihaz adından değiştirirsin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your choice applies only to this project; you can change it later from the device name at the top."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçimin yalnızca bu projede geçerlidir; sonradan üstteki cihaz adından değiştirirsin."
           }
         }
       }

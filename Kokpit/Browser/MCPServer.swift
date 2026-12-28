@@ -58,8 +58,8 @@ enum MCPProtocol {
         let platform: [String: Any] = ["type": "string", "enum": ["ios", "android"], "description": "ios: iOS Simulator, android: Android Emulator"]
         let x = number("X in pixels of the latest device_screenshot, from the left"), y = number("Y in pixels of the latest device_screenshot, from the top")
         return [
-            tool("device_open", "Open an iOS Simulator or Android Emulator in the Kokpit side panel, starting it if needed, and return its identifier for build tools. Use the device_* tools to see and use an app you built.",
-                 ["platform": platform, "device": text("Device name such as \"iPhone 18 Pro\"; omit for the one the user selected")], required: ["platform"]),
+            tool("device_open", "Open an iOS Simulator or Android Emulator in the Kokpit side panel, starting it if needed, and return its identifier for build tools. Use the device_* tools to see and use an app you built. Each project has its own device: name it the first time. If you booted a simulator with a terminal command, call this with its UDID so that the user sees it in the panel of this project.",
+                 ["platform": platform, "device": text("Device name such as \"iPhone 18 Pro\", or its identifier; omit for the one selected in this project")], required: ["platform"]),
             tool("device_screenshot", "Take a PNG screenshot of the open simulator or emulator. Coordinates of the other device tools refer to this image.",
                  ["platform": platform], required: ["platform"]),
             tool("device_tap", "Tap a point on the device screen.",

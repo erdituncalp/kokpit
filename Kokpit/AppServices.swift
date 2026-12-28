@@ -75,7 +75,7 @@ final class AppServices {
                     return .failure("Tarayıcıya erişmek için proje ve Claude sekmesi aynı hesapta açık olmalı.")
                 }
                 if DeviceHub.toolNames.contains(name) {
-                    return await devices.runTool(name, arguments: arguments) { store.openSideTab(.device($0), for: project.id) }
+                    return await devices.runTool(name, arguments: arguments, sessionID: sessionID, in: project.id, store: store)
                 }
                 if name == "show_file" {
                     let session = project.sessions.first { $0.id == sessionID }

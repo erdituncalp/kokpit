@@ -101,7 +101,8 @@ macOS mark that shows it came from the internet.
 Claude's device tools see the screen of the iOS simulator or Android emulator in
 the side panel, tap on it and type. Personal information in screenshots is not
 filtered. Typed text can pass through the device's clipboard. The **Stop** button
-in the device tab turns this access off.
+in the device tab turns this access off for Claude in that project. These
+tools act only on the device chosen in that project.
 
 Check the target account and the sites under **Settings → Browser**. Choosing a
 site can include its subdomains. Imported cookies can grant signed-in access.

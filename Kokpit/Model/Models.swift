@@ -108,6 +108,8 @@ struct Project: Identifiable, Codable, Hashable, Sendable {
     var splitSessionID: Session.ID?
     /// Çalıştır düğmesinin elle yazılan komutları (`DevicePlatform.rawValue` → komut). `nil`: projede bulunan komut kullanılır.
     var runCommands: [String: String]?
+    /// Cihaz sekmelerinde seçilen cihazlar (`DevicePlatform.rawValue` → cihazın kimliği). `nil`: bu projede henüz seçilmedi.
+    var deviceIDs: [String: String]?
     /// Altta Git geçmişi paneli açık mı.
     var showsHistory: Bool?
     /// Dosyalar panelinde açık dosyaların tam yolları, sırasıyla.
