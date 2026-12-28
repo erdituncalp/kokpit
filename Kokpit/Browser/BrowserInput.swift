@@ -19,7 +19,7 @@ extension BrowserController {
                                                windowNumber: webView.window?.windowNumber ?? 0, context: nil, characters: characters,
                                                charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code) else { continue }
             KeyGuard.shared.expect(event)
-            if type == .keyDown { webView.keyDown(with: event) } else { webView.keyUp(with: event) }
+            if type == .keyDown { webView.send(event) } else { webView.keyUp(with: event) }
         }
     }
 
@@ -83,9 +83,26 @@ extension BrowserController {
 final class PageView: WKWebView {
     /// Kullanıcı fareyi bu sayfada basılı tutuyor (ör. metin seçiyor).
     private(set) var isHeldByUser = false
+    private var lastUserInput: ContinuousClock.Instant?
+
+    /// Kullanıcı bu sayfaya az önce tıkladı ya da yazdı; sayfanın o anki isteği onun isteği sayılır. Araçların girdisi sayılmaz.
+    var wasJustUsedByUser: Bool { isHeldByUser || lastUserInput.map { ContinuousClock.now - $0 < .seconds(5) } ?? false }
+
+    func forgetUserInput() { lastUserInput = nil }
+
+    override func mouseUp(with event: NSEvent) {
+        lastUserInput = .now
+        super.mouseUp(with: event)
+    }
+
+    override func keyDown(with event: NSEvent) {
+        lastUserInput = .now
+        super.keyDown(with: event)
+    }
 
     override func mouseDown(with event: NSEvent) {
         isHeldByUser = true
+        lastUserInput = .now
         super.mouseDown(with: event)
         // Sürükle bırakta `mouseUp` buraya gelmez; düğmenin kalkması izlenir.
         Task { [weak self] in
@@ -94,12 +111,12 @@ final class PageView: WKWebView {
         }
     }
 
-    /// Aracın basması ya da bırakması; sayfa gerçek farenin o anki durumunu değil, tıklamanınkini görür.
+    /// Aracın tuşu, basması ya da bırakması; sayfa gerçek farenin o anki durumunu değil, tıklamanınkini görür.
     func send(_ event: NSEvent) {
-        if event.type == .leftMouseDown {
-            MouseButtons.report(1) { super.mouseDown(with: event) }
-        } else {
-            MouseButtons.report(0) { super.mouseUp(with: event) }
+        switch event.type {
+        case .keyDown: super.keyDown(with: event)
+        case .leftMouseDown: MouseButtons.report(1) { super.mouseDown(with: event) }
+        default: MouseButtons.report(0) { super.mouseUp(with: event) }
         }
     }
 

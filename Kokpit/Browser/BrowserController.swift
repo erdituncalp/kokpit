@@ -26,6 +26,8 @@ final class BrowserController: NSObject, Identifiable, WKNavigationDelegate, WKU
     @ObservationIgnored var isOpenedByPage = false
     /// İnen dosyalar; projenin bütün sekmeleri aynı listeyi kullanır.
     @ObservationIgnored var downloads = BrowserDownloads()
+    /// Tarayıcının açamadığı adresi (`mailto:`, `zoommtg:`) ait olduğu uygulamada açar.
+    @ObservationIgnored var openInOtherApp: (URL) -> Void = { NSWorkspace.shared.open($0) }
     var addressText = ""
     private(set) var pageTitle = ""
     /// Sitenin simgesi; sayfa yüklenince bulunur, başka siteye geçince silinir.
@@ -402,6 +404,8 @@ final class BrowserController: NSObject, Identifiable, WKNavigationDelegate, WKU
         // Yükleme başlarken değil, sayfa değişirken temizlenir: iptal edilen istekler ("Load failed") eski sayfanındır.
         console.removeAll()
         pageGeneration += 1
+        // Önceki sayfadaki tıklama yeni sayfaya izin vermez.
+        self.webView.forgetUserInput()
         // Seçme betiği eski sayfayla birlikte gitti.
         cancelPicking()
         sync()
@@ -416,6 +420,24 @@ final class BrowserController: NSObject, Identifiable, WKNavigationDelegate, WKU
 
     /// Sekmede henüz hiçbir sayfa açılmadı.
     private var isBlank: Bool { webView.backForwardList.currentItem == nil && pageTitle.isEmpty }
+
+    /// Bu yöntem olmadan WebKit, açamadığı her adresi sormadan macOS'e verir: sayfa kendiliğinden başka uygulama açabilir, uygulama
+    /// yoksa kullanıcının önüne "uygulama yok" penceresi gelir. TikTok sayfaları her yüklemede `bytedance:` ister.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
+        decisionHandler(isForOtherApp(navigationAction) ? .cancel : navigationAction.shouldPerformDownload ? .download : .allow)
+    }
+
+    /// Tarayıcının açamadığı bir adres istendi. Uygulaması yalnızca kullanıcı bu sayfaya az önce dokunduysa açılır.
+    private func isForOtherApp(_ action: WKNavigationAction) -> Bool {
+        guard let url = action.request.url, let scheme = url.scheme, !WKWebView.handlesURLScheme(scheme) else { return false }
+        // Tıklanan bağlantının uygulaması yoksa bunu macOS söyler; betiğin isteği sessizce düşer.
+        if webView.wasJustUsedByUser, action.navigationType == .linkActivated || NSWorkspace.shared.urlForApplication(toOpen: url) != nil {
+            openInOtherApp(url)
+        } else if isDrivenByClaude {
+            console.append("engellendi: sayfa başka bir uygulama açmak istedi — \(scheme):")
+        }
+        return true
+    }
 
     /// Tarayıcının gösteremediği türler ve sunucunun "ek" olarak gönderdiği dosyalar iner. Bu yöntem ve aşağıdakiler
     /// olmadan WebKit indirmeleri sessizce iptal eder.
@@ -477,7 +499,7 @@ final class BrowserController: NSObject, Identifiable, WKNavigationDelegate, WKU
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction,
                  windowFeatures: WKWindowFeatures) -> WKWebView? {
         let address = navigationAction.request.url?.absoluteString ?? ""
-        guard navigationAction.targetFrame == nil, ["", "about:blank"].contains(address) || Self.normalizedURL(address) != nil else { return nil }
+        guard !isForOtherApp(navigationAction), navigationAction.targetFrame == nil, ["", "about:blank"].contains(address) || Self.normalizedURL(address) != nil else { return nil }
         if let tab = onNewWindow?(configuration) { return tab.webView }
         // Sekme sınırı doluysa adres bu sekmede açılır.
         open(address)
