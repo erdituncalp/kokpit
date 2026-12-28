@@ -359,6 +359,16 @@ struct ProcessEnvironmentTests {
         #expect((try? JSONDecoder().decode(Preferences.self, from: JSONEncoder().encode(quiet)))?.promptSuggestions == false)
     }
 
+    @Test func resimDestegiYalnizcaIsteninceSoylenir() {
+        let key = ProcessEnvironment.terminalImagesKey
+        #expect(ProcessEnvironment.make(from: [key: "1"], configDir: nil)[key] == nil)
+        #expect(ProcessEnvironment.make(from: [:], configDir: nil, terminalImages: true)[key] == "1")
+        #expect((try? JSONDecoder().decode(Preferences.self, from: Data("{}".utf8)))?.terminalImages == false)
+        var shown = Preferences()
+        shown.terminalImages = true
+        #expect((try? JSONDecoder().decode(Preferences.self, from: JSONEncoder().encode(shown)))?.terminalImages == true)
+    }
+
     @Test func claudeSekmesiCikincaKabukKalir() {
         #expect(ProcessEnvironment.arguments(for: .shell, shell: "/bin/zsh") == ["-l", "-i"])
         #expect(ProcessEnvironment.arguments(for: .claude, shell: "/bin/zsh") == ["-l", "-i", "-c", "command claude; exec '/bin/zsh' -l -i"])
