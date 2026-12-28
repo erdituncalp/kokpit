@@ -5,6 +5,14 @@ import Testing
 /// Başka Mac'teki Kokpit'e bağlanmak: proje bağlantıları, seçim ve gerçek sunucuyla uçtan uca bağlantı.
 @MainActor
 struct RemoteMacTests {
+    /// Başka bir Mac tam ekranda izlerken terminal o boyuta büyür; bu Mac'in penceresi küçük diye kırpılmaz.
+    @Test func izleyeninBoyutuPencereyeSigdirilmaz() throws {
+        let fit = try #require(TerminalFit(cols: 200, rows: 60))
+        let size = try #require(RemoteFitFrame.terminalSize(fit: fit, cell: CGSize(width: 7, height: 15)))
+        #expect(size.width >= 200 * 7 && size.height >= 60 * 15)
+        #expect(RemoteFitFrame.terminalSize(fit: nil, cell: CGSize(width: 7, height: 15)) == nil)
+    }
+
     /// Bağlanamayınca sistemin hata kodu ("POSIXErrorCode 61") değil, ne yapılacağı yazar.
     @MainActor @Test func baglanamayincaNedeniniSoyler() {
         let refused = RemoteMacConnection.text(for: .failed(.posix(.ECONNREFUSED)), mac: "Ev")
