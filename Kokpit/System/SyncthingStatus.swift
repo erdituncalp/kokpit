@@ -18,12 +18,12 @@ enum SyncthingStatus {
         var isUpToDate: Bool { incoming == 0 && outgoing == 0 && errors == 0 }
 
         var summary: String {
-            if errors > 0 { return "Syncthing: \(errors) dosya eşitlenemedi" }
+            if errors > 0 { return String(localized: "Syncthing: \(errors) dosya eşitlenemedi") }
             var parts: [String] = []
-            if incoming > 0 { parts.append("\(incoming) öğe gelecek") }
-            if outgoing > 0 { parts.append("\(outgoing) öğe gidecek") }
-            let state = parts.isEmpty ? "güncel" : parts.joined(separator: ", ")
-            return "Syncthing: \(state)" + (peerConnected ? "" : " · diğer Mac bağlı değil")
+            if incoming > 0 { parts.append(String(localized: "\(incoming) öğe gelecek")) }
+            if outgoing > 0 { parts.append(String(localized: "\(outgoing) öğe gidecek")) }
+            let state = parts.isEmpty ? String(localized: "güncel") : parts.joined(separator: ", ")
+            return peerConnected ? "Syncthing: \(state)" : String(localized: "Syncthing: \(state) · diğer Mac bağlı değil")
         }
     }
 

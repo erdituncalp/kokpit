@@ -320,6 +320,22 @@
         }
       }
     },
+    "**Ağdaki Mac'ler** listesinden **Eşleştir**'e bas; diğer Mac'te çıkan pencerede **İzin Ver**'e basınca eşleşir. Onay o Mac'in başında verilir." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Ağdaki Mac'ler** listesinden **Eşleştir**'e bas; diğer Mac'te çıkan pencerede **İzin Ver**'e basınca eşleşir. Onay o Mac'in başında verilir."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click **Pair** in the **Macs on the network** list; the Macs are paired when **Allow** is clicked in the window that opens on the other Mac. The approval is given at that Mac."
+          }
+        }
+      }
+    },
     "**Alt çubuk:** solda Git, branch, commit edilmemiş dosya sayısı, Pull ve Push; sağda model, efor, hesap ve performans göstergesi." : {
       "localizations" : {
         "en" : {
@@ -668,6 +684,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "**Dil:** Türkçe, English ya da sistemle aynı. Yeni dil, Kokpit yeniden başlayınca geçerli olur. Sistem dili Türkçe değilse Kokpit İngilizce açılır."
+          }
+        }
+      }
+    },
+    "**Dosya yollarında sağ tık menüsü:** terminaldeki bir dosya yoluna sağ tıklayınca dosyayı varsayılan uygulamasında (resim için Önizleme) ya da dış editörde açma, Finder'da gösterme ve yolunu kopyalama seçenekleri çıkar. Claude Code'un tam ekran görünümünde de çalışır. Başlangıçta kapalıdır." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Dosya yollarında sağ tık menüsü:** terminaldeki bir dosya yoluna sağ tıklayınca dosyayı varsayılan uygulamasında (resim için Önizleme) ya da dış editörde açma, Finder'da gösterme ve yolunu kopyalama seçenekleri çıkar. Claude Code'un tam ekran görünümünde de çalışır. Başlangıçta kapalıdır."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Context menu on file paths:** right-clicking a file path in the terminal offers to open the file in its default app (Preview for images) or in the external editor, show it in Finder and copy its path. It also works in Claude Code's full-screen view. Off by default."
           }
         }
       }
@@ -1216,6 +1248,22 @@
         }
       }
     },
+    "**Resimleri terminalde göster:** Claude'un okuduğu resimler ve tarayıcıdan aldığı ekran görüntüleri sohbette resim olarak çizilir. Yeni açılan Claude sekmelerinde geçerlidir ve resimler yalnızca Claude Code'un tam ekran çizicisinde (`/tui fullscreen`) görünür. Başlangıçta kapalıdır." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Resimleri terminalde göster:** Claude'un okuduğu resimler ve tarayıcıdan aldığı ekran görüntüleri sohbette resim olarak çizilir. Yeni açılan Claude sekmelerinde geçerlidir ve resimler yalnızca Claude Code'un tam ekran çizicisinde (`/tui fullscreen`) görünür. Başlangıçta kapalıdır."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Show images in the terminal:** images Claude reads and screenshots it takes in the browser are drawn as images in the conversation. It applies to newly opened Claude tabs, and images appear only in Claude Code's full-screen renderer (`/tui fullscreen`). Off by default."
+          }
+        }
+      }
+    },
     "**Sekme çubuğu:** seçili projenin sekmeleri. Üstündeki satırda projenin adı, hesap seçici ve arama durur." : {
       "localizations" : {
         "en" : {
@@ -1260,6 +1308,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "**Sonucu düzenle** bloğun yerine geçecek metni serbestçe yazdırır: satır ekleyebilir, silebilir, iki tarafı harmanlayabilirsin. Metin o anki seçiminle başlar. **Seçime dön** yazdığını bırakır ve satır seçimine döner."
+          }
+        }
+      }
+    },
+    "**Syncthing eşitleme durumunu göster** açıksa bu ekranlarda eşitlemenin bitip bitmediği yazar; Eve dön eşitleme bitince açılır." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Syncthing eşitleme durumunu göster** açıksa bu ekranlarda eşitlemenin bitip bitmediği yazar; Eve dön eşitleme bitince açılır."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When **Show Syncthing sync status** is on, these screens say whether syncing has finished; Return home becomes available once syncing is done."
           }
         }
       }
@@ -1440,6 +1504,22 @@
         }
       }
     },
+    "%@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@"
+          }
+        }
+      }
+    },
     "%@\n\nStash'teki değişiklikler listeden kalkar. Sonuç iletisindeki komutla bir süre geri getirilebilir." : {
       "localizations" : {
         "en" : {
@@ -1468,6 +1548,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@\n%2$@\nGeçerli branch olduğu repolar: %3$@"
+          }
+        }
+      }
+    },
+    "%@\n%@ üzerinde çalışır" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@\n%2$@ üzerinde çalışır"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@\nRuns on %2$@"
+          }
+        }
+      }
+    },
+    "%@\n%@ üzerinde çalışır · şu an bağlı değil" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@\n%2$@ üzerinde çalışır · şu an bağlı değil"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@\nRuns on %2$@ · not connected right now"
           }
         }
       }
@@ -1782,6 +1894,22 @@
         }
       }
     },
+    "%@ artık %@ üzerindeki Kokpit'te yok. Kenar çubuğundan kaldırabilirsin." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ artık %2$@ üzerindeki Kokpit'te yok. Kenar çubuğundan kaldırabilirsin."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ is no longer in Kokpit on %2$@. You can remove it from the sidebar."
+          }
+        }
+      }
+    },
     "%@ artık diskte yok. Metin bu sekmede duruyor." : {
       "localizations" : {
         "en" : {
@@ -1794,6 +1922,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ artık diskte yok. Metin bu sekmede duruyor."
+          }
+        }
+      }
+    },
+    "%@ Ayarlar › Uzak Mac'ler'den eşleştirmeyi kaldırıp yeniden ekle." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Ayarlar › Uzak Mac'ler'den eşleştirmeyi kaldırıp yeniden ekle."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Remove the pairing in Settings › Remote Macs and add it again."
+          }
+        }
+      }
+    },
+    "%@ bağlanıyor…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bağlanıyor…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting to %@…"
+          }
+        }
+      }
+    },
+    "%@ bağlantıyı reddetti" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bağlantıyı reddetti"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ refused the connection"
           }
         }
       }
@@ -2210,6 +2386,54 @@
         }
       }
     },
+    "%@ bu Mac'te açılır ve Claude konuşmaları buradaki hesapla sürdürülür. Dosyalar bu Mac'teki kopyada değişir." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bu Mac'te açılır ve Claude konuşmaları buradaki hesapla sürdürülür. Dosyalar bu Mac'teki kopyada değişir."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ opens on this Mac and its Claude conversations continue with the account here. Files change in this Mac's copy."
+          }
+        }
+      }
+    },
+    "%@ bu Mac'te açılır ve oradaki %lld Claude konuşması buradaki hesapla sürdürülür. Dosyalar bu Mac'teki kopyada değişir." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ bu Mac'te açılır ve oradaki %2$lld Claude konuşması buradaki hesapla sürdürülür. Dosyalar bu Mac'teki kopyada değişir."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ opens on this Mac and its %2$lld Claude conversations there continue with the account here. Files change in this Mac's copy."
+          }
+        }
+      }
+    },
+    "%@ bu Mac'te açılır ve yeni bir Claude sekmesi başlar. Dosyalar bu Mac'teki kopyada değişir." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bu Mac'te açılır ve yeni bir Claude sekmesi başlar. Dosyalar bu Mac'teki kopyada değişir."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ opens on this Mac and a new Claude tab starts. Files change in this Mac's copy."
+          }
+        }
+      }
+    },
     "%@ bu Mac'te bulunamadı ya da hiç çerezi yok." : {
       "localizations" : {
         "en" : {
@@ -2222,6 +2446,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ bu Mac'te bulunamadı ya da hiç çerezi yok."
+          }
+        }
+      }
+    },
+    "%@ bu Mac'te yok; burada devam edilemez." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bu Mac'te yok; burada devam edilemez."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is not on this Mac; you cannot continue here."
           }
         }
       }
@@ -2482,6 +2722,102 @@
         }
       }
     },
+    "%@ eşleştirmesi kaldırılsın mı?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ eşleştirmesi kaldırılsın mı?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the pairing with %@?"
+          }
+        }
+      }
+    },
+    "%@ geri geldi. Bu projeye bu Mac'te devam ediyordun." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ geri geldi. Bu projeye bu Mac'te devam ediyordun."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is back. You were continuing this project on this Mac."
+          }
+        }
+      }
+    },
+    "%@ gönderilemedi: %@ bağlı değil." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ gönderilemedi: %2$@ bağlı değil."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not send %1$@: %2$@ is not connected."
+          }
+        }
+      }
+    },
+    "%@ gönderilemedi: %@ yanıt vermedi." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ gönderilemedi: %2$@ yanıt vermedi."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not send %1$@: %2$@ did not respond."
+          }
+        }
+      }
+    },
+    "%@ gönderilemedi: en fazla %lld MB olabilir." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ gönderilemedi: en fazla %2$lld MB olabilir."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not send %1$@: it can be at most %2$lld MB."
+          }
+        }
+      }
+    },
+    "%@ gönderilemedi: klasörler gönderilmez, dosya en fazla %lld MB olabilir." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ gönderilemedi: klasörler gönderilmez, dosya en fazla %2$lld MB olabilir."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not send %1$@: folders are not sent and a file can be at most %2$lld MB."
+          }
+        }
+      }
+    },
     "%@ hesabı" : {
       "localizations" : {
         "en" : {
@@ -2622,6 +2958,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ içinde satır numarası yaz"
+          }
+        }
+      }
+    },
+    "%@ ile aç" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ile aç"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open with %@"
+          }
+        }
+      }
+    },
+    "%@ ile bağlantı kesildi, yeniden bağlanıyor…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ile bağlantı kesildi, yeniden bağlanıyor…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lost the connection to %@, reconnecting…"
           }
         }
       }
@@ -3298,6 +3666,38 @@
         }
       }
     },
+    "%@ ulaşılamıyor" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ulaşılamıyor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cannot be reached"
+          }
+        }
+      }
+    },
+    "%@ üzerinde yeni sekme" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ üzerinde yeni sekme"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New tab on %@"
+          }
+        }
+      }
+    },
     "%@ worktree'si kaldırıldı. %@ branch'i duruyor." : {
       "localizations" : {
         "en" : {
@@ -3358,6 +3758,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ worktree'sini terminalde aç"
+          }
+        }
+      }
+    },
+    "%@ yanıt vermedi" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yanıt vermedi"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ did not respond"
           }
         }
       }
@@ -3818,6 +4234,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@:%2$@"
+          }
+        }
+      }
+    },
+    "%@. Mac açık ve Tailscale'e bağlı mı? Kendiliğinden yeniden denenecek." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Mac açık ve Tailscale'e bağlı mı? Kendiliğinden yeniden denenecek."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Is the Mac on and connected to Tailscale? Kokpit will try again on its own."
           }
         }
       }
@@ -4554,6 +4986,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld kayıt"
+          }
+        }
+      }
+    },
+    "%lld öğe gelecek" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld öğe gelecek"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld items to receive"
+          }
+        }
+      }
+    },
+    "%lld öğe gidecek" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld öğe gidecek"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld items to send"
           }
         }
       }
@@ -6024,6 +6488,22 @@
         }
       }
     },
+    "Açık sekme yok" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık sekme yok"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No open tabs"
+          }
+        }
+      }
+    },
     "Açık sekmeler de %@ hesabına geçsin mi?" : {
       "localizations" : {
         "en" : {
@@ -6468,6 +6948,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ağaçtan seç, adını yazarak aç ya da terminaldeki bir dosya yoluna ⌘ ile tıkla."
+          }
+        }
+      }
+    },
+    "Ağdaki Mac'ler" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağdaki Mac'ler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macs on the network"
           }
         }
       }
@@ -7304,6 +7800,22 @@
         }
       }
     },
+    "Ayarlar › Uzak Mac'ler'den aç." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar › Uzak Mac'ler'den aç."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn it on in Settings › Remote Macs."
+          }
+        }
+      }
+    },
     "Ayarlar (⌘,)" : {
       "localizations" : {
         "en" : {
@@ -7496,6 +8008,38 @@
         }
       }
     },
+    "Bağlanılıyor" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlanılıyor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting"
+          }
+        }
+      }
+    },
+    "Bağlanıyor…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlanıyor…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting…"
+          }
+        }
+      }
+    },
     "Bağlantı 60 saniye sonra Mac panosundan kaldırılır." : {
       "localizations" : {
         "en" : {
@@ -7528,6 +8072,70 @@
         }
       }
     },
+    "Bağlantı kesildi" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantı kesildi"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection lost"
+          }
+        }
+      }
+    },
+    "Bağlantı koptu; dosya gönderilemedi." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantı koptu; dosya gönderilemedi."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The connection dropped; the file could not be sent."
+          }
+        }
+      }
+    },
+    "Bağlantı kopunca" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantı kopunca"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the connection drops"
+          }
+        }
+      }
+    },
+    "Bağlantı yeniden kurulunca yenile." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantı yeniden kurulunca yenile."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh when the connection is back."
+          }
+        }
+      }
+    },
     "Bağlantılar ve dosya yolları" : {
       "localizations" : {
         "en" : {
@@ -7556,6 +8164,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bağlantının gösterdiği dosya yok: %@"
+          }
+        }
+      }
+    },
+    "Bağlı" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlı"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected"
+          }
+        }
+      }
+    },
+    "Bağlı değil" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlı değil"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not connected"
+          }
+        }
+      }
+    },
+    "Başka bir Mac'te çalışan Kokpit projelerini bu pencerede açarsın: sekmeler o Mac'te çalışır, terminal burada görünür ve klavye oraya gider. Örneğin evdeki Mac'te çalışan Claude oturumlarına dizüstünden devam etmek için." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir Mac'te çalışan Kokpit projelerini bu pencerede açarsın: sekmeler o Mac'te çalışır, terminal burada görünür ve klavye oraya gider. Örneğin evdeki Mac'te çalışan Claude oturumlarına dizüstünden devam etmek için."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Kokpit projects that run on another Mac in this window: the tabs run on that Mac, the terminal shows here and the keyboard goes there. For example, to continue Claude sessions running on the Mac at home from a laptop."
+          }
+        }
+      }
+    },
+    "Başka bir Mac'te çalışan projeleri bu pencerede açarsın: sekmeler o Mac'te çalışır, terminal burada görünür ve klavye oraya gider. Dosyalar o Mac'te değişir." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir Mac'te çalışan projeleri bu pencerede açarsın: sekmeler o Mac'te çalışır, terminal burada görünür ve klavye oraya gider. Dosyalar o Mac'te değişir."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open projects that run on another Mac in this window: the tabs run on that Mac, the terminal shows here and the keyboard goes there. Files change on that Mac."
           }
         }
       }
@@ -7642,6 +8314,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Başka hesapla devam etmek"
+          }
+        }
+      }
+    },
+    "Başka Mac'lerdeki Kokpit'e bağlan" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka Mac'lerdeki Kokpit'e bağlan"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect to Kokpit on other Macs"
+          }
+        }
+      }
+    },
+    "Başka Mac'lerdeki Kokpit'e bağlan, Mac eşleştir ya da eşleştirmeyi kaldır, Syncthing eşitleme durumunu göster." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka Mac'lerdeki Kokpit'e bağlan, Mac eşleştir ya da eşleştirmeyi kaldır, Syncthing eşitleme durumunu göster."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect to Kokpit on other Macs, pair a Mac or remove a pairing, show the Syncthing sync status."
           }
         }
       }
@@ -9466,6 +10170,38 @@
         }
       }
     },
+    "Bu Mac'te **Ayarlar › Uzak Mac'ler › Başka Mac'lerdeki Kokpit'e bağlan**'ı aç. Varsayılan olarak kapalıdır." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Mac'te **Ayarlar › Uzak Mac'ler › Başka Mac'lerdeki Kokpit'e bağlan**'ı aç. Varsayılan olarak kapalıdır."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this Mac, turn on **Settings › Remote Macs › Connect to Kokpit on other Macs**. It is off by default."
+          }
+        }
+      }
+    },
+    "Bu Mac'te devam et" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Mac'te devam et"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue on this Mac"
+          }
+        }
+      }
+    },
     "Bu Mac’te işlenen tokenlar alt ajanları içerir. Önbellek okumaları hariçtir. Plan limitleri ayrı ölçülür." : {
       "localizations" : {
         "en" : {
@@ -9478,6 +10214,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu Mac’te işlenen tokenlar alt ajanları içerir. Önbellek okumaları hariçtir. Plan limitleri ayrı ölçülür."
+          }
+        }
+      }
+    },
+    "Bu Mac'teki kopyaya git" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Mac'teki kopyaya git"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to the copy on this Mac"
+          }
+        }
+      }
+    },
+    "Bu Mac'ten eklenen projeler kenar çubuğundan çıkar. O Mac'teki sekmeler çalışmayı sürdürür. Yeniden eklemek için tekrar eşleştir." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Mac'ten eklenen projeler kenar çubuğundan çıkar. O Mac'teki sekmeler çalışmayı sürdürür. Yeniden eklemek için tekrar eşleştir."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects added from this Mac leave the sidebar. The tabs on that Mac keep running. Pair again to add them back."
           }
         }
       }
@@ -9724,6 +10492,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu projenin kullandığı Claude hesabı. Değiştirince açık Claude sekmeleri de yeni hesapla yeniden başlayabilir."
+          }
+        }
+      }
+    },
+    "Bu projenin Mac'i (%@) artık eşleşmiş değil. Ayarlar › Uzak Mac'ler'den yeniden ekle." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu projenin Mac'i (%@) artık eşleşmiş değil. Ayarlar › Uzak Mac'ler'den yeniden ekle."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This project's Mac (%@) is no longer paired. Add it again in Settings › Remote Macs."
           }
         }
       }
@@ -10444,6 +11228,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Çalışma kopyası (%1$@) ve %2$@ dalı silinmez, yerinde kalır. Sonradan dönmek için o klasörü proje olarak ekleyebilirsin."
+          }
+        }
+      }
+    },
+    "Çalışma kopyası son commit ile aynı." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çalışma kopyası son commit ile aynı."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The working copy matches the last commit."
           }
         }
       }
@@ -13186,6 +13986,22 @@
         }
       }
     },
+    "Değişiklik yok" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklik yok"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No changes"
+          }
+        }
+      }
+    },
     "Değişiklikler" : {
       "localizations" : {
         "en" : {
@@ -13198,6 +14014,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Değişiklikler"
+          }
+        }
+      }
+    },
+    "Değişiklikler (%@ üzerindeki çalışma kopyası)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklikler (%@ üzerindeki çalışma kopyası)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes (working copy on %@)"
+          }
+        }
+      }
+    },
+    "Değişiklikler düğmesi o Mac'teki çalışma kopyasının değişikliklerini ve diff'ini gösterir; salt okunurdur, commit o Mac'te yapılır." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklikler düğmesi o Mac'teki çalışma kopyasının değişikliklerini ve diff'ini gösterir; salt okunurdur, commit o Mac'te yapılır."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Changes button shows the changes and diff of the working copy on that Mac; it is read-only, and commits are made on that Mac."
           }
         }
       }
@@ -13294,6 +14142,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Değişikliklerde göster"
+          }
+        }
+      }
+    },
+    "Değişiklikleri kapat" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklikleri kapat"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close changes"
           }
         }
       }
@@ -13618,6 +14482,22 @@
         }
       }
     },
+    "Diff çok uzun; yalnızca başı gösteriliyor." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diff çok uzun; yalnızca başı gösteriliyor."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The diff is too long; only its beginning is shown."
+          }
+        }
+      }
+    },
     "Diğer" : {
       "localizations" : {
         "en" : {
@@ -13646,6 +14526,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diğer hesaplar ve ayarlar"
+          }
+        }
+      }
+    },
+    "Diğer Mac'te **Ayarlar › Telefon**'da **Telefondan erişime izin ver** ve **Telefon kodsuz eşleştirme isteyebilsin** açık olmalı. İki Mac aynı Tailscale ağında olmalı." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer Mac'te **Ayarlar › Telefon**'da **Telefondan erişime izin ver** ve **Telefon kodsuz eşleştirme isteyebilsin** açık olmalı. İki Mac aynı Tailscale ağında olmalı."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the other Mac, **Allow access from the phone** and **Let phones ask to pair without a code** must be on in **Settings › Phone**. Both Macs must be on the same Tailscale network."
+          }
+        }
+      }
+    },
+    "Diğer Mac'te Kokpit › Ayarlar › Telefon'da **Telefondan erişime izin ver** ve **Telefon kodsuz eşleştirme isteyebilsin** açık olmalı. Eşleştir'e basınca o Mac'te onay penceresi çıkar; İzin Ver'e basınca eşleşir. Onay o Mac'in başında verilir." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer Mac'te Kokpit › Ayarlar › Telefon'da **Telefondan erişime izin ver** ve **Telefon kodsuz eşleştirme isteyebilsin** açık olmalı. Eşleştir'e basınca o Mac'te onay penceresi çıkar; İzin Ver'e basınca eşleşir. Onay o Mac'in başında verilir."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the other Mac, **Allow access from the phone** and **Let phones ask to pair without a code** must be on in Kokpit › Settings › Phone. Clicking Pair opens an approval window on that Mac; the Macs are paired when Allow is clicked. The approval is given at that Mac."
           }
         }
       }
@@ -14098,6 +15010,22 @@
         }
       }
     },
+    "Dosya gönderilemedi" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya gönderilemedi"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not send the file"
+          }
+        }
+      }
+    },
     "Dosya ikili olabilir ya da yalnızca kipi değişmiş olabilir." : {
       "localizations" : {
         "en" : {
@@ -14286,6 +15214,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dosya yazılamadı: %@"
+          }
+        }
+      }
+    },
+    "Dosya yollarında sağ tık menüsü" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya yollarında sağ tık menüsü"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Context menu on file paths"
           }
         }
       }
@@ -15178,6 +16122,22 @@
         }
       }
     },
+    "Eklemek için kenar çubuğundaki **+** menüsünden Mac'i ve projeyi seç. Yalnızca seçtiğin projeler listede durur; listeden kaldırmak o Mac'teki projeye dokunmaz." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eklemek için kenar çubuğundaki **+** menüsünden Mac'i ve projeyi seç. Yalnızca seçtiğin projeler listede durur; listeden kaldırmak o Mac'teki projeye dokunmaz."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To add one, choose the Mac and the project from the **+** menu in the sidebar. Only the projects you choose stay in the list; removing one from the list does not touch the project on that Mac."
+          }
+        }
+      }
+    },
     "ekran geç çizildi" : {
       "localizations" : {
         "en" : {
@@ -15626,6 +16586,22 @@
         }
       }
     },
+    "Eşitlenen paylaşımlar: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşitlenen paylaşımlar: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synced folders: %@"
+          }
+        }
+      }
+    },
     "Eski hâline döndür" : {
       "localizations" : {
         "en" : {
@@ -15770,6 +16746,38 @@
         }
       }
     },
+    "Eşleşmiş Mac'ler" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşleşmiş Mac'ler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paired Macs"
+          }
+        }
+      }
+    },
+    "Eşleştir" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşleştir"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pair"
+          }
+        }
+      }
+    },
     "Eşleştirme" : {
       "localizations" : {
         "en" : {
@@ -15834,6 +16842,22 @@
         }
       }
     },
+    "Eşleştirme kaydedilemedi. Dosya izinlerini kontrol et." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşleştirme kaydedilemedi. Dosya izinlerini kontrol et."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The pairing could not be saved. Check the file permissions."
+          }
+        }
+      }
+    },
     "Eşleştirme kodu" : {
       "localizations" : {
         "en" : {
@@ -15878,6 +16902,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eşleştirme sıfırlansın mı?"
+          }
+        }
+      }
+    },
+    "Eşleştirmeler kaydedilemedi: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşleştirmeler kaydedilemedi: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The pairings could not be saved: %@"
           }
         }
       }
@@ -16006,6 +17046,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "etkin sekmeye yazar"
+          }
+        }
+      }
+    },
+    "Eve dön" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eve dön"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return home"
+          }
+        }
+      }
+    },
+    "Eve dönünce bu Mac'teki sekmeler kapanır, %@ üzerindeki Claude sekmeleri buradaki konuşmayla yeniden başlar. Önce dosyaların ve konuşmaların eşitlendiğinden emin ol." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eve dönünce bu Mac'teki sekmeler kapanır, %@ üzerindeki Claude sekmeleri buradaki konuşmayla yeniden başlar. Önce dosyaların ve konuşmaların eşitlendiğinden emin ol."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you return home, the tabs on this Mac close and the Claude tabs on %@ restart with the conversation from here. First make sure the files and conversations have synced."
           }
         }
       }
@@ -16278,6 +17350,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finder'da göster"
+          }
+        }
+      }
+    },
+    "Finder’da göster" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder’da göster"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in Finder"
           }
         }
       }
@@ -16906,6 +17994,22 @@
         }
       }
     },
+    "Git deposu bulunamadı" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git deposu bulunamadı"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Git repository found"
+          }
+        }
+      }
+    },
     "Git geçmişi" : {
       "localizations" : {
         "en" : {
@@ -17322,6 +18426,22 @@
         }
       }
     },
+    "güncel" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "güncel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "up to date"
+          }
+        }
+      }
+    },
     "Güncellemeler" : {
       "localizations" : {
         "en" : {
@@ -17614,6 +18734,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HEAD'e tag ekle"
+          }
+        }
+      }
+    },
+    "Henüz eşleşmiş Mac yok." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz eşleşmiş Mac yok."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No paired Macs yet."
           }
         }
       }
@@ -18386,6 +19522,22 @@
         }
       }
     },
+    "İki tarafta aynı anda çalışma: iki kopya ayrı ayrı değişir ve eşitleme çakışabilir. Geçişte bir tarafı bırak." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İki tarafta aynı anda çalışma: iki kopya ayrı ayrı değişir ve eşitleme çakışabilir. Geçişte bir tarafı bırak."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do not work on both sides at once: the two copies change separately and syncing can conflict. Leave one side when you switch."
+          }
+        }
+      }
+    },
     "İkili dosyalar editörde açılmaz; onlar için bir tarafın halini bütünüyle al." : {
       "localizations" : {
         "en" : {
@@ -19090,18 +20242,18 @@
         }
       }
     },
-    "İzin verirsen bu telefon Mac’teki sekmeleri görebilir ve terminalde komut çalıştırabilir. İsteği sen göndermediysen reddet." : {
+    "İzin verirsen bu cihaz Mac’teki sekmeleri görebilir ve terminalde komut çalıştırabilir. İsteği sen göndermediysen reddet." : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If you allow it, this phone can see the tabs on the Mac and run commands in the terminal. Deny the request if you did not send it."
-          }
-        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İzin verirsen bu telefon Mac’teki sekmeleri görebilir ve terminalde komut çalıştırabilir. İsteği sen göndermediysen reddet."
+            "value" : "İzin verirsen bu cihaz Mac’teki sekmeleri görebilir ve terminalde komut çalıştırabilir. İsteği sen göndermediysen reddet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you allow it, this device can see the tabs on the Mac and run commands in the terminal. Deny the request if you did not send it."
           }
         }
       }
@@ -19198,6 +20350,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaldır"
+          }
+        }
+      }
+    },
+    "Kaldır…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldır…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove…"
           }
         }
       }
@@ -19698,6 +20866,22 @@
         }
       }
     },
+    "Kenar çubuğundaki **+** menüsünde eşleşmiş Mac'ler listelenir; o Mac'in projelerinden istediklerini işaretle. Yalnızca seçtiğin projeler listede durur ve Mac'in adıyla görünür." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kenar çubuğundaki **+** menüsünde eşleşmiş Mac'ler listelenir; o Mac'in projelerinden istediklerini işaretle. Yalnızca seçtiğin projeler listede durur ve Mac'in adıyla görünür."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The **+** menu in the sidebar lists the paired Macs; check the projects you want from that Mac. Only the projects you choose stay in the list, shown with the Mac's name."
+          }
+        }
+      }
+    },
     "Kenar çubuğunun altındaki kart her hesap için 5 saatlik ve haftalık limitin doluluğunu gösterir." : {
       "localizations" : {
         "en" : {
@@ -19902,6 +21086,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Klasör seç…"
+          }
+        }
+      }
+    },
+    "Klasör seç… (⌘O)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klasör seç… (⌘O)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose folder… (⌘O)"
           }
         }
       }
@@ -21122,6 +22322,22 @@
         }
       }
     },
+    "Kopma: %@." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopma: %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dropped at %@."
+          }
+        }
+      }
+    },
     "Kopyala" : {
       "localizations" : {
         "en" : {
@@ -21682,6 +22898,22 @@
         }
       }
     },
+    "Listeden kaldırmak yalnızca bu Mac'teki kısayolu siler; o Mac'teki proje ve sekmeleri çalışmayı sürdürür." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listeden kaldırmak yalnızca bu Mac'teki kısayolu siler; o Mac'teki proje ve sekmeleri çalışmayı sürdürür."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removing it from the list only deletes the shortcut on this Mac; the project and its tabs on that Mac keep running."
+          }
+        }
+      }
+    },
     "Listenin ilk satırı commit edilmemiş dosyalardır. Seçince sağda dosyalar ve ileti alanı görünür; işaretini kaldırdığın dosya commit'e girmez." : {
       "localizations" : {
         "en" : {
@@ -21858,6 +23090,22 @@
         }
       }
     },
+    "Mac bağlantıyı kapattı." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac bağlantıyı kapattı."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Mac closed the connection."
+          }
+        }
+      }
+    },
     "Mac başka bir eşleştirme isteğini bekliyor. Biraz sonra tekrar dene." : {
       "localizations" : {
         "en" : {
@@ -21886,6 +23134,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mac boyutuna dön"
+          }
+        }
+      }
+    },
+    "Mac eşleşmiş değil" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac eşleşmiş değil"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac not paired"
+          }
+        }
+      }
+    },
+    "Mac geri gelince uzak projede **Eve dön** çıkar: buradaki sekmeler kapanır, o Mac'teki Claude sekmeleri buradaki konuşma kaydıyla yeniden başlar." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac geri gelince uzak projede **Eve dön** çıkar: buradaki sekmeler kapanır, o Mac'teki Claude sekmeleri buradaki konuşma kaydıyla yeniden başlar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the Mac is back, **Return home** appears in the remote project: the tabs here close and the Claude tabs on that Mac restart with the conversation record from here."
           }
         }
       }
@@ -21922,6 +23202,22 @@
         }
       }
     },
+    "Mac yanıt vermedi" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac yanıt vermedi"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Mac did not respond"
+          }
+        }
+      }
+    },
     "Mac'e o an ulaşılamazsa görsel telefonda sıraya alınır ve Kokpit uygulaması açılıp Mac'e bağlanınca gönderilir. O sırada sekme kapanmışsa görsel silinmez; sekme listesinin başında başka bir sekme seçersin." : {
       "localizations" : {
         "en" : {
@@ -21934,6 +23230,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mac'e o an ulaşılamazsa görsel telefonda sıraya alınır ve Kokpit uygulaması açılıp Mac'e bağlanınca gönderilir. O sırada sekme kapanmışsa görsel silinmez; sekme listesinin başında başka bir sekme seçersin."
+          }
+        }
+      }
+    },
+    "Mac'e ulaşılamadı: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac'e ulaşılamadı: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Mac could not be reached: %@"
+          }
+        }
+      }
+    },
+    "Mac’e ulaşılamadı. Mac açık mı ve Kokpit › Ayarlar › Telefon’da “Telefon kodsuz eşleştirme isteyebilsin” açık mı?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac’e ulaşılamadı. Mac açık mı ve Kokpit › Ayarlar › Telefon’da “Telefon kodsuz eşleştirme isteyebilsin” açık mı?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Mac could not be reached. Is the Mac on, and is “Let phones ask to pair without a code” on in Kokpit › Settings › Phone?"
           }
         }
       }
@@ -21982,6 +23310,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mac'in belleği doldu."
+          }
+        }
+      }
+    },
+    "Mac’in yanıtı anlaşılamadı." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac’in yanıtı anlaşılamadı."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Mac's answer could not be understood."
           }
         }
       }
@@ -22658,6 +24002,38 @@
         }
       }
     },
+    "O Mac'in eşleştirme anahtarı değişmiş; yeniden eşleştir." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Mac'in eşleştirme anahtarı değişmiş; yeniden eşleştir."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That Mac's pairing key has changed; pair again."
+          }
+        }
+      }
+    },
+    "O Mac'te onayla" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Mac'te onayla"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve on that Mac"
+          }
+        }
+      }
+    },
     "O projede başka hesapla açık Claude sekmeleri de geçer: sekmedeki Claude kapatılır ve yeni hesapta yeniden başlatılır. Sekme yerinde kalır; eski hesaptaki konuşma kaydı silinmez." : {
       "localizations" : {
         "en" : {
@@ -22750,6 +24126,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Okumak"
+          }
+        }
+      }
+    },
+    "Okunan resimler ve tarayıcı ekran görüntüleri sohbette resim olarak çizilir. Yalnızca tam ekran çizicide (/tui fullscreen) görünür." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okunan resimler ve tarayıcı ekran görüntüleri sohbette resim olarak çizilir. Yalnızca tam ekran çizicide (/tui fullscreen) görünür."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images Claude reads and browser screenshots are drawn as images in the conversation. They appear only in the full-screen renderer (/tui fullscreen)."
           }
         }
       }
@@ -23982,6 +25374,22 @@
         }
       }
     },
+    "Proje bulunamadı" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje bulunamadı"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project not found"
+          }
+        }
+      }
+    },
     "Proje dışındaki dosya" : {
       "localizations" : {
         "en" : {
@@ -24090,6 +25498,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Proje klasörü aç…"
+          }
+        }
+      }
+    },
+    "Proje klasörü bu Mac'te de varsa (örneğin Syncthing ile eşitleniyorsa) **Bu Mac'te devam et** çıkar: klasör yerel proje olarak açılır ve o Mac'te açık olan Claude konuşmaları buradaki hesapla sürdürülür. Konuşmaların sürmesi için Claude konuşma kayıtlarının da eşitlenmesi gerekir." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje klasörü bu Mac'te de varsa (örneğin Syncthing ile eşitleniyorsa) **Bu Mac'te devam et** çıkar: klasör yerel proje olarak açılır ve o Mac'te açık olan Claude konuşmaları buradaki hesapla sürdürülür. Konuşmaların sürmesi için Claude konuşma kayıtlarının da eşitlenmesi gerekir."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the project folder is also on this Mac (for example, synced with Syncthing), **Continue on this Mac** appears: the folder opens as a local project and the Claude conversations open on that Mac continue with the account here. For the conversations to continue, Claude's conversation records must be synced too."
           }
         }
       }
@@ -24362,6 +25786,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projenin hesabını değiştirmek"
+          }
+        }
+      }
+    },
+    "Projesi yok" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projesi yok"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No projects"
           }
         }
       }
@@ -24942,6 +26382,22 @@
         }
       }
     },
+    "Reddedildi" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reddedildi"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Declined"
+          }
+        }
+      }
+    },
     "Reddet" : {
       "localizations" : {
         "en" : {
@@ -25162,6 +26618,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reponun ilk commit'i silinemez."
+          }
+        }
+      }
+    },
+    "Resimleri terminalde göster" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resimleri terminalde göster"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show images in the terminal"
           }
         }
       }
@@ -26174,18 +27646,18 @@
         }
       }
     },
-    "Sekme kendi görünümünü hatırlar. İstem önerileri yeni oturumlarda ikinci turdan itibaren görünür ve ek kullanım harcar. Giriş boşken Return öneriyi gönderir." : {
+    "Sekme kendi görünümünü hatırlar. İstem önerileri yeni oturumlarda ikinci turdan itibaren görünür ve ek kullanım harcar. Giriş boşken Return öneriyi gönderir. Resimler yeni açılan sekmelerde ve yalnızca Claude Code'un tam ekran çizicisinde (/tui fullscreen) görünür." : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Each tab remembers its own view. Prompt suggestions appear from the second turn in new sessions and use extra tokens. When the input is empty, Return sends the suggestion."
-          }
-        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sekme kendi görünümünü hatırlar. İstem önerileri yeni oturumlarda ikinci turdan itibaren görünür ve ek kullanım harcar. Giriş boşken Return öneriyi gönderir."
+            "value" : "Sekme kendi görünümünü hatırlar. İstem önerileri yeni oturumlarda ikinci turdan itibaren görünür ve ek kullanım harcar. Giriş boşken Return öneriyi gönderir. Resimler yeni açılan sekmelerde ve yalnızca Claude Code'un tam ekran çizicisinde (/tui fullscreen) görünür."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each tab remembers its own view. Prompt suggestions appear from the second turn in new sessions and use extra tokens. When the input is empty, Return sends the suggestion. Images appear in newly opened tabs and only in Claude Code's full-screen renderer (/tui fullscreen)."
           }
         }
       }
@@ -26362,6 +27834,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sekmeye sağ tıklayıp **Başka hesapla devam et**'i seçince konuşma öbür hesabın klasörüne kopyalanır ve o hesapla yeni bir sekmede sürdürülür."
+          }
+        }
+      }
+    },
+    "Sekmeyi %@ üzerinde kapat" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sekmeyi %@ üzerinde kapat"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close the tab on %@"
           }
         }
       }
@@ -28110,6 +29598,102 @@
         }
       }
     },
+    "Syncthing durumu açıksa Kokpit bu Mac'teki Syncthing'in ayar dosyasından arayüz anahtarını okur ve yalnızca bu Mac'teki adresine sorar; anahtar saklanmaz." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncthing durumu açıksa Kokpit bu Mac'teki Syncthing'in ayar dosyasından arayüz anahtarını okur ve yalnızca bu Mac'teki adresine sorar; anahtar saklanmaz."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the Syncthing status is on, Kokpit reads the GUI key from the configuration file of Syncthing on this Mac and asks only its address on this Mac; the key is not stored."
+          }
+        }
+      }
+    },
+    "Syncthing durumu okunamadı" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncthing durumu okunamadı"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not read the Syncthing status"
+          }
+        }
+      }
+    },
+    "Syncthing eşitleme durumunu göster" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncthing eşitleme durumunu göster"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Syncthing sync status"
+          }
+        }
+      }
+    },
+    "Syncthing eşitlemeyi bitirince açılır" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncthing eşitlemeyi bitirince açılır"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available once Syncthing finishes syncing"
+          }
+        }
+      }
+    },
+    "Syncthing: %@ · diğer Mac bağlı değil" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncthing: %@ · diğer Mac bağlı değil"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncthing: %@ · the other Mac is not connected"
+          }
+        }
+      }
+    },
+    "Syncthing: %lld dosya eşitlenemedi" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncthing: %lld dosya eşitlenemedi"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncthing: %lld files could not be synced"
+          }
+        }
+      }
+    },
     "Tag adı (ör. v1.2.0)" : {
       "localizations" : {
         "en" : {
@@ -28234,6 +29818,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tags"
+          }
+        }
+      }
+    },
+    "Tailscale ağında eşleşmemiş Mac bulunamadı." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tailscale ağında eşleşmemiş Mac bulunamadı."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No unpaired Mac found on the Tailscale network."
           }
         }
       }
@@ -29246,6 +30846,22 @@
         }
       }
     },
+    "Terminalde son görülen hali duruyor." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminalde son görülen hali duruyor."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The terminal shows what was last seen."
+          }
+        }
+      }
+    },
     "Terminalde yanıtla" : {
       "localizations" : {
         "en" : {
@@ -29258,6 +30874,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminalde yanıtla"
+          }
+        }
+      }
+    },
+    "Terminaldeki bir dosya yoluna sağ tıklayınca dosyayı açma, Finder’da gösterme ve yolunu kopyalama seçenekleri çıkar." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminaldeki bir dosya yoluna sağ tıklayınca dosyayı açma, Finder’da gösterme ve yolunu kopyalama seçenekleri çıkar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right-clicking a file path in the terminal offers to open the file, show it in Finder and copy its path."
           }
         }
       }
@@ -29854,6 +31486,102 @@
         }
       }
     },
+    "Uzak Mac'ler" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzak Mac'ler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remote Macs"
+          }
+        }
+      }
+    },
+    "Uzak Mac'ler açıksa bu Mac eşleştiği Mac'lere Tailscale üzerinden bağlanır. Eşleştirme anahtarları `remote-macs` dosyasında, yalnızca senin okuyabileceğin biçimde durur." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzak Mac'ler açıksa bu Mac eşleştiği Mac'lere Tailscale üzerinden bağlanır. Eşleştirme anahtarları `remote-macs` dosyasında, yalnızca senin okuyabileceğin biçimde durur."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When Remote Macs is on, this Mac connects to the Macs it is paired with over Tailscale. The pairing keys are kept in the `remote-macs` file, readable only by you."
+          }
+        }
+      }
+    },
+    "Uzak Mac'ler kapalı" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzak Mac'ler kapalı"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remote Macs is off"
+          }
+        }
+      }
+    },
+    "Uzak projenin klasörü Syncthing ile bu Mac'e de eşitleniyorsa, bağlantı kopunca ve eve dönerken eşitlemenin bitip bitmediği gösterilir. Kokpit bu Mac'teki Syncthing'e yerel arayüzünden, Syncthing'in kendi ayar dosyasındaki anahtarla sorar." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzak projenin klasörü Syncthing ile bu Mac'e de eşitleniyorsa, bağlantı kopunca ve eve dönerken eşitlemenin bitip bitmediği gösterilir. Kokpit bu Mac'teki Syncthing'e yerel arayüzünden, Syncthing'in kendi ayar dosyasındaki anahtarla sorar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the remote project's folder is also synced to this Mac with Syncthing, Kokpit shows whether syncing has finished when the connection drops and when you return home. Kokpit asks Syncthing on this Mac through its local GUI, with the key from Syncthing's own configuration file."
+          }
+        }
+      }
+    },
+    "Uzak projenin sekme çubuğundaki **+** o Mac'te yeni Claude ya da terminal sekmesi açar, **×** sekmeyi orada kapatır. Bir sekmeyi izlerken o Mac'teki terminal bu pencerenin boyutuna uyar." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzak projenin sekme çubuğundaki **+** o Mac'te yeni Claude ya da terminal sekmesi açar, **×** sekmeyi orada kapatır. Bir sekmeyi izlerken o Mac'teki terminal bu pencerenin boyutuna uyar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the remote project's tab bar, **+** opens a new Claude or terminal tab on that Mac and **×** closes the tab there. While you watch a tab, the terminal on that Mac fits the size of this window."
+          }
+        }
+      }
+    },
+    "Uzak sekmeye bırakılan ya da yapıştırılan (⌘V, Claude'da ⌃V) dosyalar ve görüntüler o Mac'e gönderilir; orada kaydedilip yolları istem satırına yazılır. Dosya başına sınır 5 MB, klasörler gönderilmez." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzak sekmeye bırakılan ya da yapıştırılan (⌘V, Claude'da ⌃V) dosyalar ve görüntüler o Mac'e gönderilir; orada kaydedilip yolları istem satırına yazılır. Dosya başına sınır 5 MB, klasörler gönderilmez."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files and images dropped or pasted (⌘V, ⌃V in Claude) into a remote tab are sent to that Mac, saved there, and their paths are typed into the prompt. The limit is 5 MB per file; folders are not sent."
+          }
+        }
+      }
+    },
     "Uzaktan erişim" : {
       "localizations" : {
         "en" : {
@@ -29994,6 +31722,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vazgeç"
+          }
+        }
+      }
+    },
+    "Vazgeçildi." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazgeçildi."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canceled."
           }
         }
       }
@@ -31068,6 +32812,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeni bir Claude sekmesi istemle açıldı. Dosya değişince çerçeve kendiliğinden yenilenir."
+          }
+        }
+      }
+    },
+    "Yeni bir Claude ya da terminal sekmesi aç. Sekme %@ üzerinde çalışır." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni bir Claude ya da terminal sekmesi aç. Sekme %@ üzerinde çalışır."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a new Claude or terminal tab. The tab runs on %@."
           }
         }
       }

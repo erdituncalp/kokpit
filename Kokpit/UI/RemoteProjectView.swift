@@ -57,7 +57,7 @@ struct RemoteProjectView: View {
                             .opacity(connection.isConnected ? 1 : 0.55)
                             .allowsHitTesting(connection.isConnected)
                     } else {
-                        placeholder("Açık sekme yok", detail: "Yeni bir Claude ya da terminal sekmesi aç. Sekme \(connection.name) üzerinde çalışır.")
+                        placeholder(String(localized: "Açık sekme yok"), detail: String(localized: "Yeni bir Claude ya da terminal sekmesi aç. Sekme \(connection.name) üzerinde çalışır."))
                     }
                     if showsChanges {
                         Divider()
@@ -100,7 +100,7 @@ struct RemoteProjectView: View {
         if let sync {
             Label(sync.summary, systemImage: sync.isUpToDate ? "checkmark.circle" : "arrow.triangle.2.circlepath")
                 .foregroundStyle(sync.isUpToDate ? Surface.done : Surface.waiting)
-                .help("Eşitlenen paylaşımlar: " + sync.folders.joined(separator: ", "))
+                .help(String(localized: "Eşitlenen paylaşımlar: \(sync.folders.joined(separator: ", "))"))
         } else if store.preferences.syncthingStatus {
             Label("Syncthing durumu okunamadı", systemImage: "questionmark.circle").foregroundStyle(.secondary)
         }
@@ -184,25 +184,25 @@ struct RemoteProjectView: View {
     @ViewBuilder
     private var unavailable: some View {
         if !macs.isEnabled {
-            placeholder("Uzak Mac'ler kapalı", detail: "Ayarlar › Uzak Mac'ler'den aç.")
+            placeholder(String(localized: "Uzak Mac'ler kapalı"), detail: String(localized: "Ayarlar › Uzak Mac'ler'den aç."))
         } else if let connection {
             switch connection.phase {
             case .denied(let reason):
-                placeholder("\(connection.name) bağlantıyı reddetti", detail: reason + " Ayarlar › Uzak Mac'ler'den eşleştirmeyi kaldırıp yeniden ekle.")
+                placeholder(String(localized: "\(connection.name) bağlantıyı reddetti"), detail: String(localized: "\(reason) Ayarlar › Uzak Mac'ler'den eşleştirmeyi kaldırıp yeniden ekle."))
             case .connected:
-                placeholder("Proje bulunamadı", detail: "\(link.name) artık \(connection.name) üzerindeki Kokpit'te yok. Kenar çubuğundan kaldırabilirsin.")
+                placeholder(String(localized: "Proje bulunamadı"), detail: String(localized: "\(link.name) artık \(connection.name) üzerindeki Kokpit'te yok. Kenar çubuğundan kaldırabilirsin."))
             case .idle, .connecting:
                 // Bağlantı koptuktan sonraki denemelerde çevrimdışı ekranı kalır; düğmeler kaybolup geri gelmez.
                 if connection.lostAt != nil {
-                    offline(connection, reason: "Bağlantı kesildi")
+                    offline(connection, reason: String(localized: "Bağlantı kesildi"))
                 } else {
-                    placeholder("\(connection.name) bağlanıyor…", detail: nil, progress: true)
+                    placeholder(String(localized: "\(connection.name) bağlanıyor…"), detail: nil, progress: true)
                 }
             case .failed(let reason):
                 offline(connection, reason: reason)
             }
         } else {
-            placeholder("Mac eşleşmiş değil", detail: "Bu projenin Mac'i (\(link.host)) artık eşleşmiş değil. Ayarlar › Uzak Mac'ler'den yeniden ekle.")
+            placeholder(String(localized: "Mac eşleşmiş değil"), detail: String(localized: "Bu projenin Mac'i (\(link.host)) artık eşleşmiş değil. Ayarlar › Uzak Mac'ler'den yeniden ekle."))
         }
     }
 
@@ -228,9 +228,9 @@ struct RemoteProjectView: View {
     }
 
     private func lostDetail(_ connection: RemoteMacConnection) -> String {
-        var parts = ["Terminalde son görülen hali duruyor."]
+        var parts = [String(localized: "Terminalde son görülen hali duruyor.")]
         if case .failed(let reason) = connection.phase { parts.append(reason + ".") }
-        if let lostAt = connection.lostAt { parts.append("Kopma: \(lostAt.formatted(date: .omitted, time: .shortened)).") }
+        if let lostAt = connection.lostAt { parts.append(String(localized: "Kopma: \(lostAt.formatted(date: .omitted, time: .shortened)).")) }
         return parts.joined(separator: " ")
     }
 
@@ -458,7 +458,7 @@ final class RemoteTerminalView: TerminalView, TerminalViewDelegate {
             }
             guard let self, !problems.isEmpty else { return }
             let alert = NSAlert()
-            alert.messageText = "Dosya gönderilemedi"
+            alert.messageText = String(localized: "Dosya gönderilemedi")
             alert.informativeText = problems.joined(separator: "\n")
             if let window = self.window { alert.beginSheetModal(for: window, completionHandler: nil) } else { alert.runModal() }
         }
@@ -479,7 +479,7 @@ enum RemoteUpload {
     }
 
     nonisolated static func skippedText(_ name: String) -> String {
-        "\(name) gönderilemedi: klasörler gönderilmez, dosya en fazla \(RemoteProtocol.attachmentLimit / 1_048_576) MB olabilir."
+        String(localized: "\(name) gönderilemedi: klasörler gönderilmez, dosya en fazla \(RemoteProtocol.attachmentLimit / 1_048_576) MB olabilir.")
     }
 
     nonisolated static func read(_ urls: [URL]) -> Batch {
@@ -530,7 +530,7 @@ struct RemoteChangesPane: View {
                 }
                 Button { Task { await reload() } } label: { Glyph("refresh", 15) }
                     .help("Değişiklikleri yeniden oku").accessibilityLabel("Yenile")
-                PanelCloseButton(title: "Değişiklikleri kapat", close: onClose)
+                PanelCloseButton(title: String(localized: "Değişiklikleri kapat"), close: onClose)
             }
             .font(.callout).monospacedDigit().padding(10)
             Divider()

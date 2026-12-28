@@ -66,7 +66,7 @@ final class RemoteMacConnection {
         self.socket = socket
         socket.onReady = { [weak socket] in
             let device = Host.current().localizedName ?? "Mac"
-            if let data = RemoteCoding.encode(ClientMessage.hello(token: token, device: device, version: RemoteProtocol.version)) {
+            if let data = RemoteCoding.encode(ClientMessage.hello(token: token, device: device, version: RemoteProtocol.version, language: AppLanguage.current)) {
                 socket?.send(data)
             }
         }
@@ -89,16 +89,16 @@ final class RemoteMacConnection {
             guard !Task.isCancelled, let self, current == self.attempt, self.phase == .connecting else { return }
             self.socket?.close()
             self.socket = nil
-            self.lost("Mac yanıt vermedi")
+            self.lost(String(localized: "Mac yanıt vermedi"))
         }
     }
 
     /// Bağlantının bitişi için kullanıcıya gösterilen metin.
     private static func text(for ending: RemoteSocket.Ending) -> String {
         switch ending {
-        case .dropped: "Bağlantı kesildi"
-        case .keyMismatch: "O Mac'in eşleştirme anahtarı değişmiş; yeniden eşleştir."
-        case .failed(let error): "Mac'e ulaşılamadı: \(error.localizedDescription)"
+        case .dropped: String(localized: "Bağlantı kesildi")
+        case .keyMismatch: String(localized: "O Mac'in eşleştirme anahtarı değişmiş; yeniden eşleştir.")
+        case .failed(let error): String(localized: "Mac'e ulaşılamadı: \(error.localizedDescription)")
         }
     }
 
@@ -126,7 +126,7 @@ final class RemoteMacConnection {
     private func failWaiters() {
         for key in Array(changeWaiters.keys) { finishChanges(key, nil) }
         for key in Array(diffWaiters.keys) { finishDiff(key, nil) }
-        for id in Array(attachWaiters.keys) { finishAttach(id, "Bağlantı koptu; dosya gönderilemedi.") }
+        for id in Array(attachWaiters.keys) { finishAttach(id, String(localized: "Bağlantı koptu; dosya gönderilemedi.")) }
     }
 
     private func lost(_ reason: String) {
@@ -156,7 +156,7 @@ final class RemoteMacConnection {
                 guard !alive, self.lastMessage < start, self.phase == .connected, self.socket === socket else { continue }
                 socket.close()
                 self.socket = nil
-                self.lost("Mac yanıt vermedi")
+                self.lost(String(localized: "Mac yanıt vermedi"))
                 return
             }
         }
@@ -276,20 +276,20 @@ final class RemoteMacConnection {
     /// Gönderildiyse `nil`, gönderilemediyse nedeni.
     func attach(_ data: Data, name: String, to session: UUID) async -> String? {
         guard !data.isEmpty, data.count <= RemoteProtocol.attachmentLimit else {
-            return "\(name) gönderilemedi: en fazla \(RemoteProtocol.attachmentLimit / 1_048_576) MB olabilir."
+            return String(localized: "\(name) gönderilemedi: en fazla \(RemoteProtocol.attachmentLimit / 1_048_576) MB olabilir.")
         }
-        guard phase == .connected else { return "\(name) gönderilemedi: \(self.name) bağlı değil." }
+        guard phase == .connected else { return String(localized: "\(name) gönderilemedi: \(self.name) bağlı değil.") }
         let id = UUID()
         return await withCheckedContinuation { continuation in
             attachWaiters[id] = continuation
             guard send(.attach(id: id, session: session, name: name, data: data)) else {
-                finishAttach(id, "\(name) gönderilemedi: \(self.name) bağlı değil.")
+                finishAttach(id, String(localized: "\(name) gönderilemedi: \(self.name) bağlı değil."))
                 return
             }
             Task { [weak self] in
                 try? await Task.sleep(for: .seconds(40))
                 guard let self else { return }
-                self.finishAttach(id, "\(name) gönderilemedi: \(self.name) yanıt vermedi.")
+                self.finishAttach(id, String(localized: "\(name) gönderilemedi: \(self.name) yanıt vermedi."))
             }
         }
     }
@@ -394,7 +394,7 @@ final class RemoteMacs {
         let saved = Saved(host: pairing.host, port: pairing.port, token: pairing.token, name: peer.name)
         var all = Self.load(from: fileURL).filter { $0.host != saved.host }
         all.append(saved)
-        guard write(all) else { return .declined("Eşleştirme kaydedilemedi. Dosya izinlerini kontrol et.") }
+        guard write(all) else { return .declined(String(localized: "Eşleştirme kaydedilemedi. Dosya izinlerini kontrol et.")) }
         connection(for: saved.host)?.stop()
         connections.removeAll { $0.host == saved.host }
         let connection = makeConnection(saved)
@@ -419,7 +419,7 @@ final class RemoteMacs {
             failure = nil
             return true
         } catch {
-            failure = "Eşleştirmeler kaydedilemedi: \(error.localizedDescription)"
+            failure = String(localized: "Eşleştirmeler kaydedilemedi: \(error.localizedDescription)")
             return false
         }
     }

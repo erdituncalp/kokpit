@@ -205,7 +205,8 @@ struct SidebarView: View {
             }
         }
         .tag(Item.remote(link.id))
-        .help("\(link.path)\n\(connection?.name ?? link.host) üzerinde çalışır" + (connection?.isConnected == true ? "" : " · şu an bağlı değil"))
+        .help(connection?.isConnected == true ? String(localized: "\(link.path)\n\(connection?.name ?? link.host) üzerinde çalışır")
+                                                : String(localized: "\(link.path)\n\(connection?.name ?? link.host) üzerinde çalışır · şu an bağlı değil"))
         .contextMenu {
             if let connection, connection.isConnected {
                 Button("Claude oturumu aç") { connection.newSession(in: link.projectID, kind: "claude"); store.selectedRemoteID = link.id }
