@@ -6,8 +6,8 @@ options:
     iOS: "26.0"
 packages:
   SwiftTerm:
-    url: https://github.com/migueldeicaza/SwiftTerm
-    exactVersion: "1.99.6"
+    url: https://github.com/erdituncalp/SwiftTerm
+    revision: ce86331f10849ed35083a1e0791c28a86ca89527
   # Yalnızca imzalı Mac sürümünde güncelleme denetler; kaynaktan derlemede kapalıdır.
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
