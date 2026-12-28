@@ -25,6 +25,14 @@ struct RemoteMacTests {
         #expect(RemoteFitFrame.terminalSize(fit: nil, cell: CGSize(width: 7, height: 15)) == nil)
     }
 
+    /// Terminal bu Mac'in penceresinden uzunsa üstü kırpılır; alttaki istem görünür kalır.
+    @Test func tasanTerminalinAltiGorunur() {
+        let limit = CGSize(width: 800, height: 500)
+        #expect(RemoteFitFrame.alignment(size: CGSize(width: 1400, height: 900), limit: limit) == .bottomLeading)
+        #expect(RemoteFitFrame.alignment(size: CGSize(width: 400, height: 300), limit: limit) == .topLeading)
+        #expect(RemoteFitFrame.alignment(size: nil, limit: limit) == .topLeading)
+    }
+
     /// Bağlanamayınca sistemin hata kodu ("POSIXErrorCode 61") değil, ne yapılacağı yazar.
     @MainActor @Test func baglanamayincaNedeniniSoyler() {
         let refused = RemoteMacConnection.text(for: .failed(.posix(.ECONNREFUSED)), mac: "Ev")
