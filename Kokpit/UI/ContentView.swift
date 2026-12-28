@@ -580,8 +580,9 @@ private struct ProjectView: View {
                         onTitle: { store.setLiveTitle($0, for: live.session.id) },
                         onExit: { store.markExited(live.session.id, $0) }
                     )
-                    // Telefon bu sekmeyi izliyorsa terminal telefonun sütun ve satır sayısına daralır; ikisi aynı ekranı görür.
+                    // Telefon ya da başka bir Mac bu sekmeyi izliyorsa terminal onun sütun ve satır sayısını alır; ikisi aynı ekranı görür.
                     .modifier(RemoteFitFrame(fit: store.appliedRemoteFit(for: live.session.id), isWatched: store.remoteFits[live.session.id] != nil,
+                                             viewer: store.remoteViewers[live.session.id],
                                              setIgnored: { store.setRemoteFitIgnored($0, for: live.session.id) },
                                              cell: TerminalPane.cellSize(of: live.session.id),
                                              limit: CGSize(width: area.width - 24, height: area.height - 12)))
@@ -903,8 +904,10 @@ enum TaskName {
 /// İzlenen sekmeyi izleyenin (telefon, başka Mac) sütun ve satır sayısına getirir ve nedenini yanında söyler.
 struct RemoteFitFrame: ViewModifier {
     let fit: TerminalFit?
-    /// Telefon sekmeyi izliyor; `fit` yoksa Mac boyutu seçilmiştir.
+    /// Telefon ya da başka bir Mac sekmeyi izliyor; `fit` yoksa bu Mac'in boyutu seçilmiştir.
     let isWatched: Bool
+    /// İzleyen cihazın adı.
+    let viewer: String?
     let setIgnored: (Bool) -> Void
     let cell: CGSize?
     /// Pencerede terminale ayrılan alan.
@@ -917,6 +920,16 @@ struct RemoteFitFrame: ViewModifier {
         return TerminalPane.size(for: fit, cell: cell)
     }
 
+    /// İzleyen telefon da olabilir başka bir Mac de; adı biliniyorsa söylenir.
+    static func watchText(viewer: String?, fitsViewer: Bool) -> String {
+        switch (viewer.flatMap { $0.isEmpty ? nil : $0 }, fitsViewer) {
+        case (let name?, true): String(localized: "\(name) bu sekmeyi izliyor; terminal onun boyutunda.")
+        case (let name?, false): String(localized: "\(name) bu sekmeyi izliyor; terminal bu Mac'in boyutunda.")
+        case (nil, true): String(localized: "Bu sekme başka bir cihazdan izleniyor; terminal onun boyutunda.")
+        case (nil, false): String(localized: "Bu sekme başka bir cihazdan izleniyor; terminal bu Mac'in boyutunda.")
+        }
+    }
+
     /// Görünümün yapısı iki durumda da aynıdır: yapı değişseydi terminal görünümü yeniden kurulur ve sekmedeki süreç sonlanırdı.
     func body(content: Content) -> some View {
         let size = Self.terminalSize(fit: fit, cell: cell)
@@ -927,12 +940,11 @@ struct RemoteFitFrame: ViewModifier {
             .overlay(alignment: .bottomTrailing) {
                 if isWatched {
                     HStack(spacing: 8) {
-                        Label(fit != nil ? "Telefon bu sekmeyi izliyor; terminal telefonun boyutunda." : "Telefon bu sekmeyi izliyor; terminal Mac boyutunda.",
-                              systemImage: "iphone")
+                        Label(Self.watchText(viewer: viewer, fitsViewer: fit != nil), systemImage: "eye")
                             .foregroundStyle(.secondary)
-                        Button(fit != nil ? "Mac boyutuna dön" : "Telefon boyutuna dön") { setIgnored(fit != nil) }
+                        Button(fit != nil ? "Bu Mac'in boyutuna dön" : "İzleyenin boyutuna dön") { setIgnored(fit != nil) }
                             .controlSize(.small)
-                            .help(fit != nil ? "Terminali pencereye yayar; telefonda satırlar küçülür ya da kayar." : "Terminali telefonun sütun ve satır sayısına daraltır.")
+                            .help(fit != nil ? "Terminali pencereye yayar; izleyen cihazda satırlar küçülür, kayar ya da boş kalır." : "Terminali izleyen cihazın sütun ve satır sayısına getirir.")
                     }
                     .font(.caption)
                     .padding(8)

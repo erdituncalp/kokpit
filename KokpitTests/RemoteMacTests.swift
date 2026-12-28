@@ -5,6 +5,18 @@ import Testing
 /// Başka Mac'teki Kokpit'e bağlanmak: proje bağlantıları, seçim ve gerçek sunucuyla uçtan uca bağlantı.
 @MainActor
 struct RemoteMacTests {
+    /// İzleme çubuğu izleyeni adıyla söyler; telefon da olabilir başka bir Mac de. İzleme bitince ad da silinir.
+    @Test func izlemeCubuguIzleyeninAdiniSoyler() throws {
+        #expect(RemoteFitFrame.watchText(viewer: "Dizüstü", fitsViewer: true) == "Dizüstü bu sekmeyi izliyor; terminal onun boyutunda.")
+        #expect(RemoteFitFrame.watchText(viewer: "", fitsViewer: false) == "Bu sekme başka bir cihazdan izleniyor; terminal bu Mac'in boyutunda.")
+        let store = WorkspaceStore(fileURL: FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).json"))
+        let session = UUID()
+        store.setRemoteFit(try #require(TerminalFit(cols: 80, rows: 24)), for: session, viewer: " Dizüstü ")
+        #expect(store.remoteViewers[session] == "Dizüstü")
+        store.setRemoteFit(nil, for: session, viewer: "Dizüstü")
+        #expect(store.remoteViewers[session] == nil)
+    }
+
     /// Başka bir Mac tam ekranda izlerken terminal o boyuta büyür; bu Mac'in penceresi küçük diye kırpılmaz.
     @Test func izleyeninBoyutuPencereyeSigdirilmaz() throws {
         let fit = try #require(TerminalFit(cols: 200, rows: 60))

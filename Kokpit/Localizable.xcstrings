@@ -2514,6 +2514,38 @@
         }
       }
     },
+    "%@ bu sekmeyi izliyor; terminal bu Mac'in boyutunda." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bu sekmeyi izliyor; terminal bu Mac'in boyutunda."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is watching this tab; the terminal has this Mac's size."
+          }
+        }
+      }
+    },
+    "%@ bu sekmeyi izliyor; terminal onun boyutunda." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bu sekmeyi izliyor; terminal onun boyutunda."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is watching this tab; the terminal has its size."
+          }
+        }
+      }
+    },
     "%@ Çalıştır, komutu yan panelde bir terminalde başlatır. %@ yerine seçili cihazın kimliği yazılır." : {
       "localizations" : {
         "en" : {
@@ -10234,6 +10266,22 @@
         }
       }
     },
+    "Bu Mac'in boyutuna dön" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Mac'in boyutuna dön"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to this Mac's size"
+          }
+        }
+      }
+    },
     "Bu Mac'te **Ayarlar › Uzak Mac'ler › Başka Mac'lerdeki Kokpit'e bağlan**'ı aç. Varsayılan olarak kapalıdır." : {
       "localizations" : {
         "tr" : {
@@ -10668,6 +10716,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu satırlar yeni"
+          }
+        }
+      }
+    },
+    "Bu sekme başka bir cihazdan izleniyor; terminal bu Mac'in boyutunda." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sekme başka bir cihazdan izleniyor; terminal bu Mac'in boyutunda."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This tab is watched from another device; the terminal has this Mac's size."
+          }
+        }
+      }
+    },
+    "Bu sekme başka bir cihazdan izleniyor; terminal onun boyutunda." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sekme başka bir cihazdan izleniyor; terminal onun boyutunda."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This tab is watched from another device; the terminal has its size."
           }
         }
       }
@@ -20354,6 +20434,22 @@
         }
       }
     },
+    "İzleyenin boyutuna dön" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzleyenin boyutuna dön"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to the viewer's size"
+          }
+        }
+      }
+    },
     "Kabuk" : {
       "localizations" : {
         "en" : {
@@ -23182,22 +23278,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mac başka bir eşleştirme isteğini bekliyor. Biraz sonra tekrar dene."
-          }
-        }
-      }
-    },
-    "Mac boyutuna dön" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Back to Mac size"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac boyutuna dön"
           }
         }
       }
@@ -30382,54 +30462,6 @@
         }
       }
     },
-    "Telefon boyutuna dön" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Back to phone size"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Telefon boyutuna dön"
-          }
-        }
-      }
-    },
-    "Telefon bu sekmeyi izliyor; terminal Mac boyutunda." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A phone is viewing this tab; the terminal is at the Mac's size."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Telefon bu sekmeyi izliyor; terminal Mac boyutunda."
-          }
-        }
-      }
-    },
-    "Telefon bu sekmeyi izliyor; terminal telefonun boyutunda." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A phone is viewing this tab; the terminal is at the phone's size."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Telefon bu sekmeyi izliyor; terminal telefonun boyutunda."
-          }
-        }
-      }
-    },
     "Telefon kodsuz eşleştirme isteyebilsin" : {
       "localizations" : {
         "en" : {
@@ -30990,34 +31022,34 @@
         }
       }
     },
-    "Terminali pencereye yayar; telefonda satırlar küçülür ya da kayar." : {
+    "Terminali izleyen cihazın sütun ve satır sayısına getirir." : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spreads the terminal across the window; on the phone, lines get smaller or scroll sideways."
-          }
-        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminali pencereye yayar; telefonda satırlar küçülür ya da kayar."
+            "value" : "Terminali izleyen cihazın sütun ve satır sayısına getirir."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gives the terminal the columns and rows of the watching device."
           }
         }
       }
     },
-    "Terminali telefonun sütun ve satır sayısına daraltır." : {
+    "Terminali pencereye yayar; izleyen cihazda satırlar küçülür, kayar ya da boş kalır." : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Narrows the terminal to the phone's number of columns and rows."
-          }
-        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminali telefonun sütun ve satır sayısına daraltır."
+            "value" : "Terminali pencereye yayar; izleyen cihazda satırlar küçülür, kayar ya da boş kalır."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spreads the terminal over the window; on the watching device lines shrink, scroll or leave empty space."
           }
         }
       }

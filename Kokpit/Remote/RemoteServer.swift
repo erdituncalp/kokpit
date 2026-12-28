@@ -208,8 +208,9 @@ final class RemoteServer {
     /// Sekmeyi izleyen telefonlardan en son isteyenin boyutu geçerlidir. Ölü bir bağlantının geç kapanması, aynı
     /// telefonun yeni bağlantısıyla istediği boyutu silmez.
     private func applyFit(to session: UUID) {
-        let newest = (Array(clients.values) + departed).compactMap { $0.fits[session] }.max { $0.order < $1.order }
-        store.setRemoteFit(newest?.fit, for: session)
+        let newest = (Array(clients.values) + departed).compactMap { client in client.fits[session].map { (request: $0, device: client.device) } }
+            .max { $0.request.order < $1.request.order }
+        store.setRemoteFit(newest?.request.fit, for: session, viewer: newest?.device)
         // Gizli pencerede SwiftUI yerleşimi bekletebilir; telefon o sırada eski boyutu görürdü.
         DispatchQueue.main.async {
             guard let window = TerminalPane.views[session]?.window, !window.occlusionState.contains(.visible) else { return }
