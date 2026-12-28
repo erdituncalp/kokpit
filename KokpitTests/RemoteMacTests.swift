@@ -5,6 +5,15 @@ import Testing
 /// Başka Mac'teki Kokpit'e bağlanmak: proje bağlantıları, seçim ve gerçek sunucuyla uçtan uca bağlantı.
 @MainActor
 struct RemoteMacTests {
+    /// Bağlanamayınca sistemin hata kodu ("POSIXErrorCode 61") değil, ne yapılacağı yazar.
+    @MainActor @Test func baglanamayincaNedeniniSoyler() {
+        let refused = RemoteMacConnection.text(for: .failed(.posix(.ECONNREFUSED)), mac: "Ev")
+        #expect(refused.contains("Kokpit bağlantıyı kabul etmiyor") && !refused.contains("61"))
+        #expect(RemoteMacConnection.text(for: .failed(.posix(.EHOSTUNREACH)), mac: "Ev").contains("Tailscale açık mı"))
+        #expect(RemoteMacConnection.text(for: nil, mac: "Ev").hasPrefix("Ev yanıt vermedi"))
+        #expect(RemoteMacConnection.text(for: .dropped, mac: "Ev") == "Bağlantı kesildi")
+    }
+
     let folder: URL
 
     init() throws {

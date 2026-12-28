@@ -216,6 +216,7 @@ struct RemoteProjectView: View {
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
+            retryButton(connection)
             if let localID = link.localProjectID, store.hasLocalContinuation(link) {
                 Button("Bu Mac'teki kopyaya git") { store.selectProject(localID) }
             } else if hasLocalCopy {
@@ -238,8 +239,9 @@ struct RemoteProjectView: View {
     private func offline(_ connection: RemoteMacConnection, reason: String) -> some View {
         VStack(spacing: 12) {
             Text("\(connection.name) ulaşılamıyor").font(.title3.weight(.semibold))
-            Text("\(reason). Mac açık ve Tailscale'e bağlı mı? Kendiliğinden yeniden denenecek.")
+            Text("\(reason). Kendiliğinden yeniden denenir.")
                 .foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 440)
+            retryButton(connection)
             if let localID = link.localProjectID, store.hasLocalContinuation(link) {
                 Button("Bu Mac'teki kopyaya git") { store.selectProject(localID) }
                     .buttonStyle(.borderedProminent)
@@ -257,6 +259,13 @@ struct RemoteProjectView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// Kendiliğinden deneme 30 saniyeye kadar aralıklarla yapılır; beklemek istemeyen hemen dener.
+    private func retryButton(_ connection: RemoteMacConnection) -> some View {
+        Button("Şimdi dene") { connection.retryNow() }
+            .disabled(connection.phase == .connecting)
+            .help("\(connection.name) adresine hemen yeniden bağlanmayı dener.")
     }
 
     private func placeholder(_ title: String, detail: String?, progress: Bool = false) -> some View {
