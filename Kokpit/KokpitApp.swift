@@ -199,6 +199,7 @@ struct KokpitApp: App {
                 Tab("Tarayıcı", image: SettingsTab.browser.image, value: SettingsTab.browser.rawValue) { BrowserSettingsView(store: store) }
                 Tab("Uzaktan erişim", image: SettingsTab.phone.image, value: SettingsTab.phone.rawValue) { RemoteSettingsView(store: store, remote: services.remote, macs: services.macs) }
                 Tab("Kısayollar", systemImage: SettingsTab.shortcuts.image, value: SettingsTab.shortcuts.rawValue) { ShortcutsSettingsView(shortcuts: shortcuts, hotkey: services.hotkey) }
+                Tab("Eklentiler", systemImage: SettingsTab.extensions.image, value: SettingsTab.extensions.rawValue) { ExtensionsSettingsView(extensions: services.extensions) }
             }
             .environment(\.locale, AppLanguage.locale)
             .tint(Surface.accent)

@@ -160,6 +160,22 @@
         }
       }
     },
+    "“%@” kimliği başka bir eklentide de var" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” kimliği başka bir eklentide de var"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another extension also uses the ID “%@”"
+          }
+        }
+      }
+    },
     "(%@)" : {
       "localizations" : {
         "en" : {
@@ -4232,6 +4248,22 @@
         }
       }
     },
+    "%@; yeniden başlatılacak" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@; yeniden başlatılacak"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@; it will be restarted"
+          }
+        }
+      }
+    },
     "%@: “%@” kısayol olarak anlaşılmadı" : {
       "localizations" : {
         "en" : {
@@ -4442,6 +4474,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%%%lld dolunca"
+          }
+        }
+      }
+    },
+    "%d çıkış koduyla kapandı" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d çıkış koduyla kapandı"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exited with code %d"
+          }
+        }
+      }
+    },
+    "%d sinyaliyle kapandı" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d sinyaliyle kapandı"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped by signal %d"
           }
         }
       }
@@ -7800,6 +7864,54 @@
         }
       }
     },
+    "Ayar dosyası okunamadı: geçerli bir JSON değil. Düzeltilene kadar eklentiler çalışmaz." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayar dosyası okunamadı: geçerli bir JSON değil. Düzeltilene kadar eklentiler çalışmaz."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't read the config file: it isn't valid JSON. Extensions don't run until it's fixed."
+          }
+        }
+      }
+    },
+    "Ayar dosyası yazılamadı: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayar dosyası yazılamadı: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't write the config file: %@"
+          }
+        }
+      }
+    },
+    "Ayar dosyasında “extensions” › “enabled” eklenti kimliklerinin listesi olmalı" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayar dosyasında “extensions” › “enabled” eklenti kimliklerinin listesi olmalı"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the config file, “extensions” › “enabled” must be a list of extension IDs"
+          }
+        }
+      }
+    },
     "Ayar şu an değiştiriliyor; biraz sonra yeniden dene." : {
       "localizations" : {
         "en" : {
@@ -8586,6 +8698,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Başlat"
+          }
+        }
+      }
+    },
+    "Başlatılamadı: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlatılamadı: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't start: %@"
           }
         }
       }
@@ -10138,6 +10266,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu dosyayı commit'e kat"
+          }
+        }
+      }
+    },
+    "Bu eklentinin gösterecek bir şeyi yok." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu eklentinin gösterecek bir şeyi yok."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This extension has nothing to show."
           }
         }
       }
@@ -16474,6 +16618,54 @@
         }
       }
     },
+    "eklenti" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "eklenti"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "extension"
+          }
+        }
+      }
+    },
+    "Eklenti klasörü" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eklenti klasörü"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extensions folder"
+          }
+        }
+      }
+    },
+    "Eklentiler" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eklentiler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extensions"
+          }
+        }
+      }
+    },
     "ekran geç çizildi" : {
       "localizations" : {
         "en" : {
@@ -17482,6 +17674,70 @@
         }
       }
     },
+    "extension.json bulunamadı" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "extension.json bulunamadı"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "extension.json not found"
+          }
+        }
+      }
+    },
+    "extension.json geçerli bir JSON değil" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "extension.json geçerli bir JSON değil"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "extension.json isn't valid JSON"
+          }
+        }
+      }
+    },
+    "extension.json içinde “run” ile başlatılacak program yazılmalı" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "extension.json içinde “run” ile başlatılacak program yazılmalı"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "extension.json must name the program to start in “run”"
+          }
+        }
+      }
+    },
+    "Eylemler" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eylemler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions"
+          }
+        }
+      }
+    },
     "Fareyle dokunur ve sürüklersin; ekrana tıkladıktan sonra klavyeyle yazarsın." : {
       "localizations" : {
         "en" : {
@@ -17782,6 +18038,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "geçersiz ifade"
+          }
+        }
+      }
+    },
+    "Geçersiz kimlik “%@”: yalnızca harf, rakam, nokta, tire ve alt çizgi kullanılabilir" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçersiz kimlik “%@”: yalnızca harf, rakam, nokta, tire ve alt çizgi kullanılabilir"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid ID “%@”: use only letters, digits, dots, hyphens and underscores"
           }
         }
       }
@@ -19026,6 +19298,22 @@
         }
       }
     },
+    "Hata çıktısı" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hata çıktısı"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error output"
+          }
+        }
+      }
+    },
     "Hayır" : {
       "localizations" : {
         "en" : {
@@ -19230,6 +19518,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Her blok için bir karar gerekir; sağ üstteki sayaç kaçının karara bağlandığını gösterir. Hepsi tamamlanınca **Kaydet ve çözüldü işaretle** dosyayı yazar ve çözüldü olarak işaretler. **Vazgeç** dosyaya dokunmaz."
+          }
+        }
+      }
+    },
+    "Her eklenti bu klasörde, içinde extension.json olan bir klasördür. Açtığın eklentinin programı senin kullanıcınla çalışır; yalnızca güvendiğin eklentileri aç. Açık eklentiler ayar dosyasında “extensions” › “enabled” altında durur." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her eklenti bu klasörde, içinde extension.json olan bir klasördür. Açtığın eklentinin programı senin kullanıcınla çalışır; yalnızca güvendiğin eklentileri aç. Açık eklentiler ayar dosyasında “extensions” › “enabled” altında durur."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each extension is a folder in this folder with an extension.json inside. An extension you turn on runs its program as your user, so only turn on extensions you trust. Turned-on extensions are listed in the config file under “extensions” › “enabled”."
           }
         }
       }
@@ -20802,6 +21106,22 @@
         }
       }
     },
+    "Kapalı" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapalı"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        }
+      }
+    },
     "Kapalı, Mac normal uyuyor" : {
       "localizations" : {
         "en" : {
@@ -21646,6 +21966,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Klasörleri kapat"
+          }
+        }
+      }
+    },
+    "Klasörü aç" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klasörü aç"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Folder"
           }
         }
       }
@@ -23038,6 +23374,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kural ekle"
+          }
+        }
+      }
+    },
+    "Kurulu eklenti yok." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurulu eklenti yok."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No extensions installed."
           }
         }
       }
@@ -25774,6 +26126,22 @@
         }
       }
     },
+    "Program bulunamadı: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Program bulunamadı: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Program not found: %@"
+          }
+        }
+      }
+    },
     "Proje" : {
       "localizations" : {
         "en" : {
@@ -27616,6 +27984,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seç"
+          }
+        }
+      }
+    },
+    "Seç…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seç…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose…"
           }
         }
       }

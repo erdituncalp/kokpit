@@ -15,6 +15,8 @@ final class AppServices {
     let shortcuts = Shortcuts.shared
     /// Kokpit'i her uygulamadan gösterip gizleyen kısayol.
     let hotkey = GlobalHotkey()
+    /// `~/.config/kokpit/extensions` altındaki eklentiler; yalnızca açılanlar çalışır.
+    let extensions = Extensions.shared
     let updater = Updater()
     let remote: RemoteAccess
     let performance: PerformanceMonitor
@@ -206,7 +208,13 @@ final class AppServices {
         scrollbackTimer = Timer.scheduledTimer(withTimeInterval: 120, repeats: true) { _ in
             MainActor.assumeIsolated { if !NSApp.isActive { saveScrollback() } }
         }
+        let extensions = extensions
+        extensions.onNotify = { [notifier] manifest, title, body in
+            notifier.post(title: title, body: body, identifier: "extension-\(manifest.id)-\(UUID().uuidString)")
+        }
+        extensions.activate()
         let shutdown: @MainActor () -> Void = { [weak self] in
+            extensions.stopAll()
             remote.stop()
             self?.mcp?.stop()
             devices.shutdown()
@@ -235,8 +243,9 @@ final class AppServices {
         observers.append(center.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated {
                 store.isAppActive = true
-                // Kısayol dosyası elle düzenlenmiş olabilir.
+                // Kısayol dosyası elle düzenlenmiş, eklenti kurulmuş olabilir.
                 shortcuts.reload()
+                extensions.reload()
             }
         })
         observers.append(center.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { _ in

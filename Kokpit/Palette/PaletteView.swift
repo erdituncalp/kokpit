@@ -202,6 +202,7 @@ struct PaletteView: View {
         case .newWorktree: "branch"
         case .toggleSideSession: "split"
         case .relaunch: "refresh"
+        case .extensionCommand: "agent"
         }
     }
 
@@ -283,6 +284,12 @@ struct PaletteView: View {
         items.append(PaletteItem(id: "c-settings", group: .commands, title: String(localized: "Ayarlar…"), subtitle: String(localized: "Hesaplar ve kayıtlı istemler"), hint: "⌘,", action: .settings))
         items.append(PaletteItem(id: "c-relaunch", group: .commands, title: String(localized: "Kokpit'i yeniden başlat"),
                                  subtitle: String(localized: "Sekmeler yeniden açılır, Claude konuşmaları kaldığı yerden sürer"), hint: Shortcuts.shared.hint(for: .relaunch), action: .relaunch))
+        for runner in Extensions.shared.active {
+            for command in runner.commands {
+                items.append(PaletteItem(id: "x-\(runner.id)-\(command.id)", group: .commands, title: "\(runner.manifest.name): \(command.title)",
+                                         subtitle: String(localized: "eklenti"), action: .extensionCommand(extension: runner.id, command: command.id)))
+            }
+        }
         return items
     }
 
@@ -349,6 +356,13 @@ struct PaletteView: View {
         case .toggleSideSession: store.toggleSideSession()
         // Palet kapandıktan sonra çalışır; çıkış uyarısı paletin üstünde açılmasın.
         case .relaunch: DispatchQueue.main.async { Relaunch.request() }
+        // Onay ya da form isterse palet kapandıktan sonra açılır.
+        case .extensionCommand(let id, let command):
+            DispatchQueue.main.async {
+                let extensions = Extensions.shared
+                guard let action = extensions.runners[id]?.commands.first(where: { $0.id == command }) else { return }
+                extensions.perform(action, in: id, origin: .main)
+            }
         }
     }
 }
