@@ -28670,6 +28670,22 @@
         }
       }
     },
+    "Sekmenin güncel ekranı %@ üzerinden alınıyor; o zamana kadar son görülen hâli gösterilir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting the tab's current screen from %@; until then the last screen seen here is shown."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sekmenin güncel ekranı %@ üzerinden alınıyor; o zamana kadar son görülen hâli gösterilir."
+          }
+        }
+      }
+    },
     "sekmeye geç" : {
       "localizations" : {
         "en" : {
@@ -34476,6 +34492,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yüklemeyi durdur"
+          }
+        }
+      }
+    },
+    "Yükleniyor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yükleniyor"
           }
         }
       }

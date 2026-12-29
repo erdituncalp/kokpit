@@ -159,6 +159,14 @@ struct RemoteProjectView: View {
                 }
                 .padding(.horizontal, 8)
             }
+            if let current, connection.loading.contains(current.id) {
+                HStack(spacing: 6) {
+                    ProgressView().controlSize(.small)
+                    Text("Yükleniyor").font(.caption).foregroundStyle(.secondary)
+                }
+                .padding(.horizontal, 6)
+                .help("Sekmenin güncel ekranı \(connection.name) üzerinden alınıyor; o zamana kadar son görülen hâli gösterilir.")
+            }
             Menu {
                 Button("Claude oturumu aç") { connection.newSession(in: link.projectID, kind: "claude") }
                 Button("Terminal aç") { connection.newSession(in: link.projectID, kind: "shell") }
@@ -319,7 +327,7 @@ struct RemoteTerminal: NSViewRepresentable {
     }
 
     static func dismantleNSView(_ view: RemoteTerminalView, coordinator: ()) {
-        view.connection?.unsubscribe(view.sessionID, owner: view)
+        view.connection?.unsubscribe(view.sessionID, owner: view, screen: TerminalReplay.seed(of: view))
     }
 }
 
