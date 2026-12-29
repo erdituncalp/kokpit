@@ -11,6 +11,8 @@ final class AppServices {
     let usage = UsageMonitor()
     let turns = TurnLog()
     let sleep = SleepLock()
+    /// Kokpit'i her uygulamadan gösterip gizleyen kısayol (Ayarlar › Genel).
+    let hotkey = GlobalHotkey()
     let updater = Updater()
     let remote: RemoteAccess
     let performance: PerformanceMonitor
@@ -169,6 +171,8 @@ final class AppServices {
 
         remote.apply()
         macs.apply()
+        hotkey.onPress = { WindowVisibility.toggle() }
+        hotkey.apply(store.preferences.showHideHotkey)
         let notifier = notifier
         notifier.onOpen = { id in
             NSApp.activate()

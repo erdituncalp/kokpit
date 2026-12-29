@@ -75,6 +75,8 @@ struct ContentView: View {
             for window in new where !old.contains(window) { openWindow(id: "side", value: window) }
             for window in old where !new.contains(window) { dismissWindow(id: "side", value: window) }
         }
+        // Göster/gizle kısayolu ana pencere kapatılmışsa onu bu yoldan yeniden açar.
+        .onAppear { WindowVisibility.openMainWindow = { [openWindow] in openWindow(id: "main") } }
         .fileImporter(isPresented: $store.isPickingProject, allowedContentTypes: [.folder]) { result in
             if case .success(let url) = result { store.addProject(at: url) }
         }

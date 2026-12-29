@@ -191,7 +191,7 @@ struct KokpitApp: App {
 
         Settings {
             TabView(selection: $settingsTab) {
-                Tab("Genel", image: SettingsTab.general.image, value: SettingsTab.general.rawValue) { GeneralSettingsView(store: store, updater: services.updater) }
+                Tab("Genel", image: SettingsTab.general.image, value: SettingsTab.general.rawValue) { GeneralSettingsView(store: store, updater: services.updater, hotkey: services.hotkey) }
                 Tab("Yan panel", systemImage: SettingsTab.side.image, value: SettingsTab.side.rawValue) { SidePanelSettingsView(store: store) }
                 Tab("Hesaplar", image: SettingsTab.accounts.image, value: SettingsTab.accounts.rawValue) { AccountsSettingsView(store: store) }
                 Tab("İstemler", image: SettingsTab.prompts.image, value: SettingsTab.prompts.rawValue) { PromptsSettingsView(store: store) }
