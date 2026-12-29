@@ -47,6 +47,11 @@ final class RemoteMacConnection {
     @ObservationIgnored private var changeWaiters: [String: [CheckedContinuation<RemoteChanges?, Never>]] = [:]
     @ObservationIgnored private var diffWaiters: [String: [CheckedContinuation<(lines: [RemoteDiffLine], truncated: Bool)?, Never>]] = [:]
     @ObservationIgnored private var attachWaiters: [UUID: CheckedContinuation<String?, Never>] = [:]
+    /// Kapanan sekme görünümlerinin son ekranı. Sekme yeniden açılınca Mac'ten çıktı gelene kadar bu gösterilir; yalnızca
+    /// bellekte durur, Mac'te kapanan sekmeninki atılır.
+    @ObservationIgnored private var screens: [UUID: Data] = [:]
+    /// Abone olunmuş ama Mac'ten henüz çıktısı gelmemiş sekmeler; ekranda yükleniyor göstergesi çıkar.
+    private(set) var loading: Set<UUID> = []
 
     init(pairing: RemoteMacs.Saved) {
         self.pairing = pairing
@@ -149,6 +154,7 @@ final class RemoteMacConnection {
     private func lost(_ reason: String) {
         heartbeat?.cancel()
         failWaiters()
+        loading.removeAll()
         if phase == .connected || lostAt == nil { lostAt = .now }
         phase = .failed(reason)
         failures += 1
@@ -189,6 +195,7 @@ final class RemoteMacConnection {
             startHeartbeat()
             // Yeniden bağlanınca izlenen sekmeler baştan istenir; Mac son çıktıyı yeniden gönderir.
             for session in handlers.keys {
+                loading.insert(session)
                 send(.subscribe(session: session))
                 if let fit = fits[session] { send(.fit(session: session, cols: fit.cols, rows: fit.rows)) }
             }
@@ -198,8 +205,11 @@ final class RemoteMacConnection {
             socket = nil
         case .snapshot(let snapshot):
             self.snapshot = snapshot
+            let open = Set(snapshot.projects.flatMap { $0.sessions.map(\.id) })
+            screens = screens.filter { open.contains($0.key) }
             onSnapshot?(snapshot)
         case .output(let session, let data, let reset, let cols, let rows):
+            loading.remove(session)
             handlers[session]?.handle(data, reset, cols, rows)
         case .changes(let project, let session, let result):
             finishChanges(Self.key(project, session), result)
@@ -221,15 +231,21 @@ final class RemoteMacConnection {
 
     // MARK: Sekmeler
 
+    /// Sekmeyi izlemeye başlar. Daha önce gösterilmişse son ekranı hemen verilir; Mac'in gönderdiği ekran gelince
+    /// onun yerini alır.
     func subscribe(_ session: UUID, owner: AnyObject, handler: @escaping OutputHandler) {
         handlers[session] = (ObjectIdentifier(owner), handler)
-        send(.subscribe(session: session))
+        if let screen = screens[session] { handler(screen, true, 0, 0) }
+        if send(.subscribe(session: session)) { loading.insert(session) }
     }
 
-    func unsubscribe(_ session: UUID, owner: AnyObject) {
+    /// `screen`: görünümün son ekranı; sekme yeniden açılınca beklemeden gösterilir.
+    func unsubscribe(_ session: UUID, owner: AnyObject, screen: Data? = nil) {
         guard handlers[session]?.owner == ObjectIdentifier(owner) else { return }
         handlers[session] = nil
         fits[session] = nil
+        loading.remove(session)
+        if let screen, !screen.isEmpty { screens[session] = screen }
         send(.unsubscribe(session: session))
     }
 

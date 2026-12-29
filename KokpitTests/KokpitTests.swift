@@ -390,6 +390,20 @@ struct ProcessEnvironmentTests {
         #expect(view.optionAsMetaKey && view.optionAsMetaSide == .both)
     }
 
+    @Test @MainActor func uzakSekmeYenidenAcilincaSonEkraniHemenGosterir() {
+        let connection = RemoteMacConnection(pairing: .init(host: "100.64.0.9", port: 1, token: "t", name: "Mac"))
+        let session = UUID()
+        let first = NSObject(), second = NSObject()
+        var shown: [(Data, Bool)] = []
+        connection.subscribe(session, owner: first) { data, reset, _, _ in shown.append((data, reset)) }
+        #expect(shown.isEmpty)
+        connection.unsubscribe(session, owner: first, screen: Data("ekran".utf8))
+        connection.subscribe(session, owner: second) { data, reset, _, _ in shown.append((data, reset)) }
+        #expect(shown.count == 1 && shown.first?.0 == Data("ekran".utf8) && shown.first?.1 == true)
+        // Bağlı değilken yükleniyor gösterilmez; bağlantı uyarısı zaten görünür.
+        #expect(connection.loading.isEmpty)
+    }
+
     @Test func goreliYolKlasorunIcindekiDosyadaSatiriylaVerilir() {
         #expect(FileLink(path: "/p/src/a.swift", line: 42).relativePath(to: "/p") == "src/a.swift:42")
         #expect(FileLink(path: "/p/src/a.swift").relativePath(to: "/p/") == "src/a.swift")
