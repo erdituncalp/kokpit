@@ -915,10 +915,16 @@ struct RemoteFitFrame: ViewModifier {
     let limit: CGSize
 
     /// Terminal görünümünün boyutu. Pencereye sığdırılmaz: başka bir Mac tam ekranda izlerken bu Mac'in penceresi daha
-    /// küçük olabilir ve terminal büyümezdi. Pencereyi taşan kısım burada kırpılır; izleyen tam ekranı görür.
+    /// küçük olabilir ve terminal büyümezdi. Pencereyi taşan kısım burada kırpılır (bkz. `alignment`); izleyen tam ekranı görür.
     static func terminalSize(fit: TerminalFit?, cell: CGSize?) -> CGSize? {
         guard let fit, let cell else { return nil }
         return TerminalPane.size(for: fit, cell: cell)
+    }
+
+    /// Terminal pencereye sığmıyorsa alt kenarı görünür kalır: istem ve son çıktı oradadır, kırpılan eski satırlardır.
+    static func alignment(size: CGSize?, limit: CGSize) -> Alignment {
+        guard let size, size.height > limit.height else { return .topLeading }
+        return .bottomLeading
     }
 
     /// İzleyen telefon da olabilir başka bir Mac de; adı biliniyorsa söylenir.
@@ -936,7 +942,7 @@ struct RemoteFitFrame: ViewModifier {
         let size = Self.terminalSize(fit: fit, cell: cell)
         content
             .frame(width: size?.width, height: size?.height)
-            .frame(width: max(limit.width, 0), height: max(limit.height, 0), alignment: .topLeading)
+            .frame(width: max(limit.width, 0), height: max(limit.height, 0), alignment: Self.alignment(size: size, limit: limit))
             .clipped()
             .overlay(alignment: .bottomTrailing) {
                 if isWatched {
