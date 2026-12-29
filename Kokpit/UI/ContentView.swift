@@ -51,6 +51,8 @@ struct ContentView: View {
         }
         // Tam ekranda araç çubuğu ayrı ve opak bir pencerede çizilir; fare ekranın üstüne gidince menü çubuğuyla birlikte iner.
         .windowToolbarFullScreenVisibility(.onHover)
+        // Eklenti eylemlerinin onayı ve formu: alt çubuktaki panelden ve komut paletinden gelenler.
+        .extensionPrompts(Extensions.shared, origin: .main)
         .overlay {
             if store.isPaletteOpen { PaletteView(store: store) }
             if store.quickOpenQuery != nil, let project = store.selectedProject { QuickOpenView(store: store, files: files, project: project).id(project.id) }

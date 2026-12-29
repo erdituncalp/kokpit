@@ -10,6 +10,7 @@ struct BottomBar: View {
     let directory: String
     @State private var width: CGFloat = 1000
     @State private var confirmsPush = false
+    private let extensions = Extensions.shared
 
     private var session: Session? { store.activeSession }
     private var isWorking: Bool { session.map { store.status(of: $0.id) == .working } ?? false }
@@ -35,6 +36,10 @@ struct BottomBar: View {
                 }
             }
             Spacer(minLength: 8)
+            if extensions.active.contains(where: { $0.status != nil }) {
+                ExtensionStatusItems(extensions: extensions, compact: width < 820)
+                if session != nil || performance.status != nil { rule }
+            }
             if let session { sessionInfo(session) }
             if performance.status != nil {
                 if session != nil { rule }
