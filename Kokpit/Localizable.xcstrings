@@ -8440,6 +8440,22 @@
         }
       }
     },
+    "Bağlantıyı kopyala" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy link"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantıyı kopyala"
+          }
+        }
+      }
+    },
     "Bağlı" : {
       "localizations" : {
         "tr" : {
@@ -9070,18 +9086,18 @@
         }
       }
     },
-    "Bir dosya yoluna sağ tıklarsan dosyayı varsayılan uygulamasında (resim için Önizleme) ya da dış editörde açma, Finder'da gösterme ve yolunu kopyalama seçenekleri çıkar. Claude Code'un tam ekran görünümünde de çalışır." : {
+    "Bir dosya yoluna sağ tıklarsan dosyayı Dosyalar panelinde, varsayılan uygulamasında (resim için Önizleme) ya da dış editörde açma, Finder'da gösterme, yolunu ve projeye göre yolunu kopyalama seçenekleri çıkar. Bir web adresine sağ tıklarsan Kokpit'in tarayıcısında ya da varsayılan tarayıcında açabilir, bağlantıyı kopyalayabilirsin. Claude Code'un tam ekran görünümünde de çalışır." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Right-click a file path to open the file in its default app (Preview for an image) or in your external editor, show it in Finder, or copy its path. This also works in Claude Code's full-screen view."
+            "value" : "Right-click a file path to open the file in the Files panel, in its default app (Preview for an image) or in your external editor, show it in Finder, or copy its full path or its path in the project. Right-click a web address to open it in Kokpit's browser or your default browser, or copy the link. This also works in Claude Code's full-screen view."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir dosya yoluna sağ tıklarsan dosyayı varsayılan uygulamasında (resim için Önizleme) ya da dış editörde açma, Finder'da gösterme ve yolunu kopyalama seçenekleri çıkar. Claude Code'un tam ekran görünümünde de çalışır."
+            "value" : "Bir dosya yoluna sağ tıklarsan dosyayı Dosyalar panelinde, varsayılan uygulamasında (resim için Önizleme) ya da dış editörde açma, Finder'da gösterme, yolunu ve projeye göre yolunu kopyalama seçenekleri çıkar. Bir web adresine sağ tıklarsan Kokpit'in tarayıcısında ya da varsayılan tarayıcında açabilir, bağlantıyı kopyalayabilirsin. Claude Code'un tam ekran görünümünde de çalışır."
           }
         }
       }
@@ -16034,6 +16050,22 @@
         }
       }
     },
+    "Dosyalar panelinde aç" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Files panel"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosyalar panelinde aç"
+          }
+        }
+      }
+    },
     "Dosyalar panelindeki \"Dış editörde aç\" ve ⌥⌘ ile tıklanan yollar bu editörde, biliniyorsa satırında açılır" : {
       "localizations" : {
         "en" : {
@@ -18918,6 +18950,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gönderilen gerçek bir istemdir ve o hesabın kullanımından harcar. Aynı hata için bir kez, sekme başına en çok yarım saatte bir gönderilir."
+          }
+        }
+      }
+    },
+    "Göreli yolu kopyala" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy relative path"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Göreli yolu kopyala"
           }
         }
       }
@@ -22542,6 +22590,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kokpit parolanı görmez ve saklamaz; giriş Claude Code'un kendi akışıdır."
+          }
+        }
+      }
+    },
+    "Kokpit tarayıcısında aç" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Kokpit's browser"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kokpit tarayıcısında aç"
           }
         }
       }
@@ -31018,6 +31082,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tarayıcı verilerini temizle ve kaldır"
+          }
+        }
+      }
+    },
+    "Tarayıcıda aç" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in browser"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarayıcıda aç"
           }
         }
       }
