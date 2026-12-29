@@ -292,6 +292,18 @@ struct BrowserLargePageTests {
         #expect(try await js("kopya") == "0")
     }
 
+    /// Basınca donan sayfa farenin bırakılmasını geç alır; menünün katmanı ondan önce geri konursa seçim kaybolur.
+    @Test func donanSayfadaMenuSecimiKaybolmaz() async throws {
+        defer { tab.teardown() }
+        try await show("menu-and-inputs")
+        #expect(await run("click", ["text": "Tarih aralığı"]).ok)
+        _ = try await tab.webView.evaluateJavaScript("buay.onmousedown = () => { const s = performance.now(); while (performance.now() - s < 700); }; 1")
+        let picked = await run("click", ["role": "menuitemradio", "name": "Bu ay"])
+        #expect(picked.ok && !picked.text.contains("Değişiklik: yok"), "\(picked.text)")
+        #expect(try await js("secilen") == "Bu ay")
+        #expect(try await js("arka.style.pointerEvents") == "")
+    }
+
     /// Dar panelde küçültülmüş sayfada ve çerçevenin içinde de tıklama öğenin tam üstüne gelir; kullanıcının yazdığı yer odakta kalır.
     @Test func kucultulmusSayfadaTiklamaYerineGelirOdagiCalmaz() async throws {
         let window = showInPanel(), host = try #require(window.contentView)

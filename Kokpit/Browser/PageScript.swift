@@ -123,8 +123,13 @@ enum PageScript {
       // Katman hedefin kendi menüsünün mü: hedef bir menüdedir ve onun dışında açık başka menü yoktur.
       const isOwnLayer = (at, x) => { const p = popup(at); return !!p && !inside(x, p) && isClear(x) && !all().some(q => POPUPS.includes(role(q)) && q !== p && !inside(p, q) && shown(q)) };
       const blocker = (t, p) => { const x = cover(t, p); if (x) return x; let q = p; for (let f = view(t.at).frameElement; f; f = view(f).frameElement) { const r = f.getBoundingClientRect(); q = {x: q.x + r.left + f.clientLeft, y: q.y + r.top + f.clientTop}; const o = f.getRootNode().elementFromPoint(q.x, q.y); if (o !== f) return o || document.documentElement } return null };
-      let lifted = [];
-      const release = () => { aside(() => { for (const [x, v, p] of lifted) v ? x.style.setProperty('pointer-events', v, p) : x.style.removeProperty('pointer-events') }); lifted = [] };
+      let lifted = [], landing = null;
+      // Farenin bırakılması sayfaya ulaştı mı. Basınca donan sayfa onu geç alır; katman ondan önce geri konursa tıklama katmana gider.
+      const watchUp = at => { const w = [...new Set([window, view(at)])], l = {up: false, stop: () => w.forEach(x => x.removeEventListener('mouseup', seen, true))}, seen = e => { if (e.isTrusted) l.up = true };
+        w.forEach(x => x.addEventListener('mouseup', seen, true)); return l };
+      // Sınır süre değil turdur: sayfanın donduğu süre tek tur sayılır.
+      const landed = async () => { for (let i = 0; landing && !landing.up && i < 100; i++) await new Promise(r => setTimeout(r, 10)) };
+      const release = () => { if (landing) landing.stop(); landing = null; aside(() => { for (const [x, v, p] of lifted) v ? x.style.setProperty('pointer-events', v, p) : x.style.removeProperty('pointer-events') }); lifted = [] };
 
       // Hedefi görünür ve durağan hale getirir, tıklanacak noktayı bulur. `flag`: tıklamayı uygulama gerçek fare olayıyla yapar;
       // değilse (dosya alanı, seçiciyle verilen gizli ya da örtülü öğe) burada betikle yapılmıştır.
@@ -139,9 +144,10 @@ enum PageScript {
         const top = over && over !== document.documentElement ? info(over) : null;
         if (over && !t.loose) { release(); return {status: 'covered', target, items: top ? [top] : [], flag: !!top && isClear(over)} }
         if (over) return byScript(p, top ? [top] : []);
+        if (lifted.length) landing = watchUp(g.at);
         observe(t.e); clicking = {e: t.e, wrapped: g.at !== t.at && tag(g.at) !== 'label'}; return {status: 'ok', flag: true, items: [], ...result(p)} };
       let clicking = null;
-      const clicked = async () => { release(); await settled(); let r = changes(); const c = clicking; clicking = null;
+      const clicked = async () => { await landed(); release(); await settled(); let r = changes(); const c = clicking; clicking = null;
         // Kabı tıklamaya tepki vermeyen gizli kutu: kutunun kendisine tıklanır.
         if (c && c.wrapped && c.e.isConnected && !r.altered && !r.mutations) { c.e.click(); await settled(); r = changes() } return {status: 'ok', ...r} };
 
