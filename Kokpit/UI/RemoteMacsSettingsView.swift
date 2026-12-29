@@ -17,6 +17,11 @@ struct RemoteMacsSettingsView: View {
                 Text("Başka bir Mac'te çalışan projeleri bu pencerede açarsın: sekmeler o Mac'te çalışır, terminal burada görünür ve klavye oraya gider. Dosyalar o Mac'te değişir.")
             }
             if macs.isEnabled {
+                Section {
+                    Toggle("Syncthing eşitleme durumunu göster", isOn: $store.preferences.syncthingStatus)
+                } footer: {
+                    Text("Uzak projenin klasörü Syncthing ile bu Mac'e de eşitleniyorsa, bağlantı kopunca ve eve dönerken eşitlemenin bitip bitmediği gösterilir. Kokpit bu Mac'teki Syncthing'e yerel arayüzünden, Syncthing'in kendi ayar dosyasındaki anahtarla sorar.")
+                }
                 Section("Eşleşmiş Mac'ler") {
                     if macs.connections.isEmpty {
                         Text("Henüz eşleşmiş Mac yok.").foregroundStyle(.secondary)

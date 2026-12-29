@@ -20,6 +20,7 @@ struct RemoteProjectView: View {
     let macs: RemoteMacs
     let link: RemoteProjectLink
 
+    @State private var sync: SyncthingStatus.Report?
     private var connection: RemoteMacConnection? { macs.connection(for: link.host) }
     private var project: RemoteProject? { connection?.snapshot.projects.first { $0.id == link.projectID } }
     private var sessions: [RemoteSession] { project?.sessions.filter(\.isRunning) ?? [] }
@@ -28,6 +29,10 @@ struct RemoteProjectView: View {
         get { store.remoteSessionSelection[link.id] }
         nonmutating set { store.remoteSessionSelection[link.id] = newValue }
     }
+    private var showsChanges: Bool {
+        get { store.remoteChangesShown.contains(link.id) }
+        nonmutating set { if newValue { store.remoteChangesShown.insert(link.id) } else { store.remoteChangesShown.remove(link.id) } }
+    }
     private var current: RemoteSession? {
         sessions.first { $0.id == selected } ?? sessions.first { $0.id == project?.selectedSessionID } ?? sessions.first
     }
@@ -35,20 +40,90 @@ struct RemoteProjectView: View {
     var body: some View {
         VStack(spacing: 0) {
             if let connection, connection.isConnected, project != nil {
+                if store.hasLocalContinuation(link) { returnBanner(connection) }
                 tabs(connection)
                 Divider()
-                if let session = current {
-                    RemoteTerminal(connection: connection, sessionID: session.id, fontSize: store.preferences.fontSize)
-                        .id("\(link.host)|\(session.id)")
-                        .padding(.leading, 6)
-                } else {
-                    placeholder("Açık sekme yok", detail: "Yeni bir Claude ya da terminal sekmesi aç. Sekme \(connection.name) üzerinde çalışır.")
+                HStack(spacing: 0) {
+                    if let session = current {
+                        RemoteTerminal(connection: connection, sessionID: session.id, fontSize: store.preferences.fontSize)
+                            .id("\(link.host)|\(session.id)")
+                            .padding(.leading, 6)
+                    } else {
+                        placeholder("Açık sekme yok", detail: "Yeni bir Claude ya da terminal sekmesi aç. Sekme \(connection.name) üzerinde çalışır.")
+                    }
+                    if showsChanges {
+                        Divider()
+                        RemoteChangesPane(connection: connection, link: link, session: current) { showsChanges = false }
+                            .frame(width: 440)
+                            .background(Surface.panel)
+                    }
                 }
             } else {
                 unavailable
             }
         }
         .background { Surface.terminal.ignoresSafeArea() }
+        .task(id: "\(link.id)|\(store.preferences.syncthingStatus)") {
+            guard store.preferences.syncthingStatus else {
+                sync = nil
+                return
+            }
+            while !Task.isCancelled {
+                sync = await SyncthingStatus.check(paths: syncPaths)
+                try? await Task.sleep(for: .seconds(4))
+            }
+        }
+    }
+
+    /// Projenin klasörü ve bu Mac'te onun konuşmalarının tutulduğu klasör.
+    private var syncPaths: [String] {
+        let configDir = store.account(forPath: link.path).configDir
+        let history = HistoryReader.directory(projectPath: link.path, configDir: configDir, home: URL.homeDirectory)
+        return [link.path, history.path(percentEncoded: false)]
+    }
+
+    private var hasLocalCopy: Bool {
+        var isDirectory: ObjCBool = false
+        return FileManager.default.fileExists(atPath: link.path, isDirectory: &isDirectory) && isDirectory.boolValue
+    }
+
+    @ViewBuilder
+    private var syncLine: some View {
+        if let sync {
+            Label(sync.summary, systemImage: sync.isUpToDate ? "checkmark.circle" : "arrow.triangle.2.circlepath")
+                .foregroundStyle(sync.isUpToDate ? Surface.done : Surface.waiting)
+                .help("Eşitlenen paylaşımlar: " + sync.folders.joined(separator: ", "))
+        } else if store.preferences.syncthingStatus {
+            Label("Syncthing durumu okunamadı", systemImage: "questionmark.circle").foregroundStyle(.secondary)
+        }
+    }
+
+    /// Bağlantı yokken bu Mac'te devam edilmişti, Mac geri geldi: yerel sekmeler kapanıp oradaki konuşmalar sürdürülür.
+    private func returnBanner(_ connection: RemoteMacConnection) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "arrow.uturn.backward.circle.fill").font(.title2).foregroundStyle(Surface.accent)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("\(connection.name) geri geldi. Bu projeye bu Mac'te devam ediyordun.").fontWeight(.semibold)
+                Text("Eve dönünce bu Mac'teki sekmeler kapanır, \(connection.name) üzerindeki Claude sekmeleri buradaki konuşmayla yeniden başlar. Önce dosyaların ve konuşmaların eşitlendiğinden emin ol.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                syncLine.font(.caption)
+            }
+            Spacer()
+            Button("Eve dön") { returnHome(connection) }
+                .buttonStyle(.borderedProminent)
+                .disabled(store.preferences.syncthingStatus && sync?.isUpToDate != true)
+                .help(store.preferences.syncthingStatus && sync?.isUpToDate != true ? "Syncthing eşitlemeyi bitirince açılır" : "")
+        }
+        .padding(12)
+        .background(Surface.raised)
+    }
+
+    private func returnHome(_ connection: RemoteMacConnection) {
+        let conversations = Set(store.returnToRemote(link.id))
+        // Konuşması burada ilerleyen ve orada hâlâ açık olan Claude sekmeleri yeni kayıtla yeniden başlar.
+        for session in sessions where session.isClaude {
+            if let id = session.conversationID, conversations.contains(id) { connection.restartSession(session.id) }
+        }
     }
 
     private func tabs(_ connection: RemoteMacConnection) -> some View {
@@ -83,6 +158,12 @@ struct RemoteProjectView: View {
             }
             .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
             .help("\(connection.name) üzerinde yeni sekme")
+            Button { showsChanges.toggle() } label: {
+                Image("kp-changes").foregroundStyle(showsChanges ? Surface.accent : Color.secondary)
+            }
+            .buttonStyle(.borderless)
+            .help("Değişiklikler (\(connection.name) üzerindeki çalışma kopyası)")
+            .accessibilityLabel("Değişiklikler")
             .padding(.trailing, 10)
         }
         .frame(height: 40)
@@ -103,13 +184,43 @@ struct RemoteProjectView: View {
             case .connected:
                 placeholder("Proje bulunamadı", detail: "\(link.name) artık \(connection.name) üzerindeki Kokpit'te yok. Kenar çubuğundan kaldırabilirsin.")
             case .idle, .connecting:
-                placeholder("\(connection.name) bağlanıyor…", detail: nil, progress: true)
+                // Bağlantı koptuktan sonraki denemelerde çevrimdışı ekranı kalır; düğmeler kaybolup geri gelmez.
+                if connection.lostAt != nil {
+                    offline(connection, reason: "Bağlantı kesildi")
+                } else {
+                    placeholder("\(connection.name) bağlanıyor…", detail: nil, progress: true)
+                }
             case .failed(let reason):
-                placeholder("\(connection.name) ulaşılamıyor", detail: "\(reason). Mac açık ve Tailscale'e bağlı mı? Kendiliğinden yeniden denenecek.")
+                offline(connection, reason: reason)
             }
         } else {
             placeholder("Mac eşleşmiş değil", detail: "Bu projenin Mac'i (\(link.host)) artık eşleşmiş değil. Ayarlar › Uzak Mac'ler'den yeniden ekle.")
         }
+    }
+
+    /// Mac'e ulaşılamıyor: klasör bu Mac'te de varsa (örneğin Syncthing ile) burada devam edilebilir.
+    private func offline(_ connection: RemoteMacConnection, reason: String) -> some View {
+        VStack(spacing: 12) {
+            Text("\(connection.name) ulaşılamıyor").font(.title3.weight(.semibold))
+            Text("\(reason). Mac açık ve Tailscale'e bağlı mı? Kendiliğinden yeniden denenecek.")
+                .foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 440)
+            if let localID = link.localProjectID, store.hasLocalContinuation(link) {
+                Button("Bu Mac'teki kopyaya git") { store.selectProject(localID) }
+                    .buttonStyle(.borderedProminent)
+            } else if hasLocalCopy {
+                let count = link.conversations?.count ?? 0
+                Button("Bu Mac'te devam et") { store.continueLocally(link.id) }
+                    .buttonStyle(.borderedProminent)
+                Text(count > 0
+                     ? "\(link.path.abbreviatingHome) bu Mac'te açılır ve oradaki \(count) Claude konuşması buradaki hesapla sürdürülür. Dosyalar bu Mac'teki kopyada değişir."
+                     : "\(link.path.abbreviatingHome) bu Mac'te açılır ve yeni bir Claude sekmesi başlar. Dosyalar bu Mac'teki kopyada değişir.")
+                    .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 440)
+                syncLine.font(.caption)
+            } else {
+                Text("\(link.path.abbreviatingHome) bu Mac'te yok; burada devam edilemez.").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func placeholder(_ title: String, detail: String?, progress: Bool = false) -> some View {
@@ -224,4 +335,126 @@ final class RemoteTerminalView: TerminalView, TerminalViewDelegate {
     }
     func iTermContent(source: TerminalView, content: ArraySlice<UInt8>) {}
     func rangeChanged(source: TerminalView, startY: Int, endY: Int) {}
+}
+
+/// Uzak projenin değişiklikleri: liste ve diff o Mac'te hesaplanır, burada salt okunur gösterilir.
+struct RemoteChangesPane: View {
+    let connection: RemoteMacConnection
+    let link: RemoteProjectLink
+    let session: RemoteSession?
+    let onClose: () -> Void
+    @State private var changes: RemoteChanges?
+    @State private var selectedPath: String?
+    @State private var diff: [DiffLine] = []
+    @State private var truncated = false
+    @State private var isLoading = false
+    @State private var failed = false
+
+    /// Sekme değişince ya da Claude bir turu bitirince liste yenilenir.
+    private var refreshKey: String { "\(session?.id.uuidString ?? "")|\(session?.status.rawValue ?? "")" }
+
+    var body: some View {
+        let files = changes?.files ?? []
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                Label("Değişiklikler", image: "kp-changes").font(.headline).lineLimit(1).layoutPriority(1)
+                if let branch = changes?.branch {
+                    Label(branch, systemImage: "arrow.triangle.branch").font(.caption).lineLimit(1).truncationMode(.middle)
+                        .padding(.horizontal, 7).padding(.vertical, 3).background(.quaternary, in: .capsule).help(branch)
+                }
+                Spacer()
+                if !files.isEmpty {
+                    Text("\(files.count) dosya").foregroundStyle(.secondary).lineLimit(1)
+                    Text("+\(files.compactMap(\.added).reduce(0, +))").foregroundStyle(Surface.done)
+                    Text("−\(files.compactMap(\.removed).reduce(0, +))").foregroundStyle(.red)
+                }
+                Button { Task { await reload() } } label: { Glyph("refresh", 15) }
+                    .help("Değişiklikleri yeniden oku").accessibilityLabel("Yenile")
+                PanelCloseButton(title: "Değişiklikleri kapat", close: onClose)
+            }
+            .font(.callout).monospacedDigit().padding(10)
+            Divider()
+            if failed {
+                ContentUnavailableView("\(connection.name) yanıt vermedi", systemImage: "exclamationmark.triangle",
+                                       description: Text("Bağlantı yeniden kurulunca yenile."))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if changes?.isRepository != true {
+                ContentUnavailableView {
+                    Label { Text(isLoading || changes == nil ? "Okunuyor…" : "Git deposu bulunamadı") } icon: { Glyph("folder", 32) }
+                } description: {
+                    Text(link.path.abbreviatingHome).lineLimit(2).truncationMode(.middle)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if files.isEmpty {
+                ContentUnavailableView {
+                    Label { Text("Değişiklik yok") } icon: { Glyph("done", 32).foregroundStyle(Surface.done) }
+                } description: {
+                    Text("Çalışma kopyası son commit ile aynı.")
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                List(files, selection: $selectedPath) { file in
+                    HStack(spacing: 8) {
+                        Text(file.status).font(.caption.monospaced()).foregroundStyle(.secondary).frame(width: 22, alignment: .leading)
+                        Text(file.path).font(.callout.monospaced()).lineLimit(1).truncationMode(.head)
+                        Spacer()
+                        if let added = file.added { Text("+\(added)").foregroundStyle(Surface.done) }
+                        if let removed = file.removed { Text("−\(removed)").foregroundStyle(.red) }
+                    }
+                    .font(.caption)
+                    .tag(file.path)
+                }
+                .scrollContentBackground(.hidden)
+                .frame(height: min(CGFloat(files.count) * 26 + 14, 170))
+                Divider()
+                GeometryReader { geometry in
+                    ScrollView([.vertical, .horizontal]) {
+                        LazyVStack(alignment: .leading, spacing: 0) {
+                            ForEach(diff) { DiffLineRow(line: $0) }
+                            if truncated {
+                                Text("Diff çok uzun; yalnızca başı gösteriliyor.").font(.caption).foregroundStyle(.secondary).padding(8)
+                            }
+                        }
+                        .frame(minWidth: geometry.size.width, alignment: .leading)
+                        .padding(.vertical, 6)
+                    }
+                }
+                .background(Surface.terminal)
+            }
+        }
+        .task(id: refreshKey) { await reload() }
+        .onChange(of: selectedPath) { Task { await loadDiff() } }
+    }
+
+    private func reload() async {
+        isLoading = true
+        defer { isLoading = false }
+        guard let result = await connection.changes(in: link.projectID, session: session?.id) else {
+            failed = true
+            return
+        }
+        failed = false
+        changes = result
+        if let selectedPath, !result.files.contains(where: { $0.path == selectedPath }) { self.selectedPath = nil }
+        if selectedPath == nil { selectedPath = result.files.first?.path } else { await loadDiff() }
+    }
+
+    private func loadDiff() async {
+        guard let path = selectedPath else {
+            diff = []
+            return
+        }
+        guard let result = await connection.diff(of: path, in: link.projectID, session: session?.id), selectedPath == path else { return }
+        diff = result.lines.enumerated().map { index, line in
+            let kind: DiffLine.Kind = switch line.kind {
+            case .header: .header
+            case .hunk: .hunk
+            case .added: .added
+            case .removed: .removed
+            case .context: .context
+            }
+            return DiffLine(id: index, kind: kind, text: line.text)
+        }
+        truncated = result.truncated
+    }
 }
