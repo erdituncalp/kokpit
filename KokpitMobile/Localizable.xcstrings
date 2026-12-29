@@ -2084,6 +2084,22 @@
         }
       }
     },
+    "Kokpit ve paylaşım Mac’e Tailscale adıyla bağlanır; VPN kapalıysa iOS onu açar. Tailscale uygulamasında Ayarlar › VPN On Demand açık, kurallar “Do Nothing” ve MagicDNS eşleştirme açık olmalı. Ad bilinmiyor ya da çözülemiyorsa IP adresi denenir. VPN kendiliğinden kapanmaz." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kokpit ve paylaşım Mac’e Tailscale adıyla bağlanır; VPN kapalıysa iOS onu açar. Tailscale uygulamasında Ayarlar › VPN On Demand açık, kurallar “Do Nothing” ve MagicDNS eşleştirme açık olmalı. Ad bilinmiyor ya da çözülemiyorsa IP adresi denenir. VPN kendiliğinden kapanmaz."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kokpit and sharing connect to the Mac by its Tailscale name; if the VPN is off, iOS turns it on. In the Tailscale app, Settings › VPN On Demand must be on, its rules set to “Do Nothing”, and MagicDNS matching on. If the name is unknown or cannot be resolved, the IP address is tried. The VPN does not turn itself off."
+          }
+        }
+      }
+    },
     "kokpit://pair?…" : {
       "localizations" : {
         "tr" : {
@@ -3744,6 +3760,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign in to Tailscale"
+          }
+        }
+      }
+    },
+    "Tailscale'i gerektiğinde aç" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tailscale'i gerektiğinde aç"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Tailscale when needed"
           }
         }
       }

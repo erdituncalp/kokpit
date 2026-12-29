@@ -427,14 +427,14 @@ final class KokpitTerminalView: LocalProcessTerminalView {
         let menu = NSMenu()
         let url = URL(filePath: file.path)
         let appName = file.defaultAppName
-        menu.addItem(ClosureMenuItem(appName.map { "\($0) ile aç" } ?? "Aç") { NSWorkspace.shared.open(url) })
+        menu.addItem(ClosureMenuItem(appName.map { String(localized: "\($0) ile aç") } ?? String(localized: "Aç")) { NSWorkspace.shared.open(url) })
         if editor != .system {
             let editor = editor
-            menu.addItem(ClosureMenuItem("\(editor.label) ile aç") { file.open(with: editor) })
+            menu.addItem(ClosureMenuItem(String(localized: "\(editor.label) ile aç")) { file.open(with: editor) })
         }
         menu.addItem(.separator())
-        menu.addItem(ClosureMenuItem("Finder’da göster") { NSWorkspace.shared.activateFileViewerSelecting([url]) })
-        menu.addItem(ClosureMenuItem("Yolu kopyala") {
+        menu.addItem(ClosureMenuItem(String(localized: "Finder’da göster")) { NSWorkspace.shared.activateFileViewerSelecting([url]) })
+        menu.addItem(ClosureMenuItem(String(localized: "Yolu kopyala")) {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(file.path, forType: .string)
         })
