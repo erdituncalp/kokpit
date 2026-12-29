@@ -899,26 +899,30 @@ enum TaskName {
     }
 }
 
-/// Telefonun izlediği sekmeyi telefonun boyutuna daraltır ve nedenini yanında söyler.
-private struct RemoteFitFrame: ViewModifier {
+/// İzlenen sekmeyi izleyenin (telefon, başka Mac) sütun ve satır sayısına getirir ve nedenini yanında söyler.
+struct RemoteFitFrame: ViewModifier {
     let fit: TerminalFit?
     /// Telefon sekmeyi izliyor; `fit` yoksa Mac boyutu seçilmiştir.
     let isWatched: Bool
     let setIgnored: (Bool) -> Void
     let cell: CGSize?
+    /// Pencerede terminale ayrılan alan.
     let limit: CGSize
+
+    /// Terminal görünümünün boyutu. Pencereye sığdırılmaz: başka bir Mac tam ekranda izlerken bu Mac'in penceresi daha
+    /// küçük olabilir ve terminal büyümezdi. Pencereyi taşan kısım burada kırpılır; izleyen tam ekranı görür.
+    static func terminalSize(fit: TerminalFit?, cell: CGSize?) -> CGSize? {
+        guard let fit, let cell else { return nil }
+        return TerminalPane.size(for: fit, cell: cell)
+    }
 
     /// Görünümün yapısı iki durumda da aynıdır: yapı değişseydi terminal görünümü yeniden kurulur ve sekmedeki süreç sonlanırdı.
     func body(content: Content) -> some View {
-        let size: CGSize? = if let fit, let cell {
-            CGSize(width: min(TerminalPane.size(for: fit, cell: cell).width, limit.width),
-                   height: min(TerminalPane.size(for: fit, cell: cell).height, limit.height))
-        } else {
-            nil
-        }
+        let size = Self.terminalSize(fit: fit, cell: cell)
         content
             .frame(width: size?.width, height: size?.height)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .frame(width: max(limit.width, 0), height: max(limit.height, 0), alignment: .topLeading)
+            .clipped()
             .overlay(alignment: .bottomTrailing) {
                 if isWatched {
                     HStack(spacing: 8) {
