@@ -359,6 +359,21 @@ struct ProcessEnvironmentTests {
         #expect((try? JSONDecoder().decode(Preferences.self, from: JSONEncoder().encode(quiet)))?.promptSuggestions == false)
     }
 
+    @Test @MainActor func dosyaYoluMenusuAcmaGostermeVeKopyalamaSunar() throws {
+        #expect((try? JSONDecoder().decode(Preferences.self, from: Data("{}".utf8)))?.fileLinkMenu == false)
+        let file = FileManager.default.temporaryDirectory.appending(path: "kokpit-menu-\(UUID().uuidString).png")
+        try Data([0x89, 0x50, 0x4E, 0x47]).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let view = KokpitTerminalView(frame: .zero)
+        let link = try #require(FileLink.resolve(file.path(percentEncoded: false), directory: "/"))
+        let titles = view.menu(for: link).items.map(\.title)
+        #expect(titles.contains("Finder’da göster"))
+        #expect(titles.contains("Yolu kopyala"))
+        #expect(!titles.contains { $0.hasPrefix("VS Code") })
+        view.editor = .vscode
+        #expect(view.menu(for: link).items.map(\.title).contains("VS Code ile aç"))
+    }
+
     @Test func resimDestegiYalnizcaIsteninceSoylenir() {
         let key = ProcessEnvironment.terminalImagesKey
         #expect(ProcessEnvironment.make(from: [key: "1"], configDir: nil)[key] == nil)
