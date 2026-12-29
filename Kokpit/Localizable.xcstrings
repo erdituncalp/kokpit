@@ -1894,6 +1894,54 @@
         }
       }
     },
+    "%@ adresine hemen yeniden bağlanmayı dener." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ adresine hemen yeniden bağlanmayı dener."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tries to connect to %@ again right away."
+          }
+        }
+      }
+    },
+    "%@ adresine yol yok; bu Mac'te Tailscale açık mı?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ adresine yol yok; bu Mac'te Tailscale açık mı?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No route to %@; is Tailscale on on this Mac?"
+          }
+        }
+      }
+    },
+    "%@ ağda ama Kokpit bağlantıyı kabul etmiyor: Kokpit kapalı ya da orada Ayarlar › Telefon'da erişim kapalı" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ağda ama Kokpit bağlantıyı kabul etmiyor: Kokpit kapalı ya da orada Ayarlar › Telefon'da erişim kapalı"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is on the network but Kokpit does not accept the connection: Kokpit is closed or access is off there in Settings › Phone"
+          }
+        }
+      }
+    },
     "%@ artık %@ üzerindeki Kokpit'te yok. Kenar çubuğundan kaldırabilirsin." : {
       "localizations" : {
         "tr" : {
@@ -3794,6 +3842,22 @@
         }
       }
     },
+    "%@ yanıt vermedi; Mac açık ve Tailscale'e bağlı mı?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yanıt vermedi; Mac açık ve Tailscale'e bağlı mı?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ did not respond; is the Mac on and connected to Tailscale?"
+          }
+        }
+      }
+    },
     "%@ yazılamadı: %@" : {
       "localizations" : {
         "en" : {
@@ -4254,18 +4318,18 @@
         }
       }
     },
-    "%@. Mac açık ve Tailscale'e bağlı mı? Kendiliğinden yeniden denenecek." : {
+    "%@. Kendiliğinden yeniden denenir." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@. Mac açık ve Tailscale'e bağlı mı? Kendiliğinden yeniden denenecek."
+            "value" : "%@. Kendiliğinden yeniden denenir."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@. Is the Mac on and connected to Tailscale? Kokpit will try again on its own."
+            "value" : "%@. Kokpit tries again on its own."
           }
         }
       }
@@ -23378,22 +23442,6 @@
         }
       }
     },
-    "Mac yanıt vermedi" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac yanıt vermedi"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The Mac did not respond"
-          }
-        }
-      }
-    },
     "Mac'e o an ulaşılamazsa görsel telefonda sıraya alınır ve Kokpit uygulaması açılıp Mac'e bağlanınca gönderilir. O sırada sekme kapanmışsa görsel silinmez; sekme listesinin başında başka bir sekme seçersin." : {
       "localizations" : {
         "en" : {
@@ -23406,22 +23454,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mac'e o an ulaşılamazsa görsel telefonda sıraya alınır ve Kokpit uygulaması açılıp Mac'e bağlanınca gönderilir. O sırada sekme kapanmışsa görsel silinmez; sekme listesinin başında başka bir sekme seçersin."
-          }
-        }
-      }
-    },
-    "Mac'e ulaşılamadı: %@" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac'e ulaşılamadı: %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The Mac could not be reached: %@"
           }
         }
       }
@@ -28302,6 +28334,22 @@
         }
       }
     },
+    "Şimdi dene" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi dene"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try now"
+          }
+        }
+      }
+    },
     "Şimdi denetle" : {
       "localizations" : {
         "en" : {
@@ -30490,6 +30538,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tek tur"
+          }
+        }
+      }
+    },
+    "Tekrar dene" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrar dene"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
           }
         }
       }

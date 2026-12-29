@@ -80,7 +80,7 @@ final class RemoteMacConnection {
             guard let self, let socket, self.socket === socket else { return }
             self.socket = nil
             if case .denied = self.phase { return }
-            self.lost(Self.text(for: ending))
+            self.lost(Self.text(for: ending, mac: self.name))
         }
         socket.start()
         // Mac uyuyorsa ya da ağ yoksa bağlantı ne kurulur ne düşer; süre dolunca kopmuş sayılır.
@@ -89,17 +89,34 @@ final class RemoteMacConnection {
             guard !Task.isCancelled, let self, current == self.attempt, self.phase == .connecting else { return }
             self.socket?.close()
             self.socket = nil
-            self.lost(String(localized: "Mac yanıt vermedi"))
+            self.lost(Self.text(for: nil, mac: self.name))
         }
     }
 
-    /// Bağlantının bitişi için kullanıcıya gösterilen metin.
-    private static func text(for ending: RemoteSocket.Ending) -> String {
+    /// Bağlantının bitişi için kullanıcıya gösterilen metin; `ending` yoksa süre dolmuştur. Sistemin hata metni
+    /// ("POSIXErrorCode 61") yerine ne yapılacağı söylenir.
+    static func text(for ending: RemoteSocket.Ending?, mac: String) -> String {
         switch ending {
-        case .dropped: String(localized: "Bağlantı kesildi")
-        case .keyMismatch: String(localized: "O Mac'in eşleştirme anahtarı değişmiş; yeniden eşleştir.")
-        case .failed(let error): String(localized: "Mac'e ulaşılamadı: \(error.localizedDescription)")
+        case .dropped: return String(localized: "Bağlantı kesildi")
+        case .keyMismatch: return String(localized: "O Mac'in eşleştirme anahtarı değişmiş; yeniden eşleştir.")
+        case .failed, nil: break
         }
+        switch ConnectionProblem(ending, embedded: false, macIsOnline: true) {
+        case .kokpitClosed:
+            return String(localized: "\(mac) ağda ama Kokpit bağlantıyı kabul etmiyor: Kokpit kapalı ya da orada Ayarlar › Telefon'da erişim kapalı")
+        case .noRoute, .tailnetDown:
+            return String(localized: "\(mac) adresine yol yok; bu Mac'te Tailscale açık mı?")
+        case .noAnswer, .macOffline, .keyMismatch, .dropped:
+            return String(localized: "\(mac) yanıt vermedi; Mac açık ve Tailscale'e bağlı mı?")
+        }
+    }
+
+    /// Kullanıcı beklemek istemedi: hemen yeniden dener ve bekleme süresi baştan başlar. Reddedilmiş bağlantı da
+    /// yeniden denenir (o Mac'te erişim sonradan açılmış olabilir).
+    func retryNow() {
+        guard !isStopped, phase != .connected else { return }
+        failures = 0
+        connect()
     }
 
     /// Bağlantı kopmuşsa hemen yeniden dener (uyandıktan sonra, ağ değişince).
@@ -156,7 +173,7 @@ final class RemoteMacConnection {
                 guard !alive, self.lastMessage < start, self.phase == .connected, self.socket === socket else { continue }
                 socket.close()
                 self.socket = nil
-                self.lost(String(localized: "Mac yanıt vermedi"))
+                self.lost(Self.text(for: nil, mac: self.name))
                 return
             }
         }

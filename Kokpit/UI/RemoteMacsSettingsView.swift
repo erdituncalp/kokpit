@@ -102,8 +102,16 @@ struct RemoteMacsSettingsView: View {
         switch connection.phase {
         case .connected: Label("Bağlı", systemImage: "circle.fill").labelStyle(.titleAndIcon).foregroundStyle(.green).font(.caption)
         case .idle, .connecting: Text("Bağlanıyor…").font(.caption).foregroundStyle(.secondary)
-        case .failed(let reason): Text(reason).font(.caption).foregroundStyle(.orange).lineLimit(1).help(reason)
-        case .denied(let reason): Text("Reddedildi").font(.caption).foregroundStyle(.red).help(reason)
+        case .failed(let reason):
+            HStack(spacing: 6) {
+                Text(reason).font(.caption).foregroundStyle(.orange).lineLimit(1).help(reason)
+                Button("Tekrar dene") { connection.retryNow() }.controlSize(.small)
+            }
+        case .denied(let reason):
+            HStack(spacing: 6) {
+                Text("Reddedildi").font(.caption).foregroundStyle(.red).help(reason)
+                Button("Tekrar dene") { connection.retryNow() }.controlSize(.small)
+            }
         }
     }
 
