@@ -17,8 +17,6 @@ struct TerminalPane: NSViewRepresentable {
     var usesMetal = false
     /// Claude sekmesi istem önerisi açık başlatılsın mı; yalnızca süreç başlarken okunur.
     var promptSuggestions = false
-    /// Claude sekmesine terminalin resim çizebildiği söylensin mi; yalnızca süreç başlarken okunur.
-    var terminalImages = false
     /// Çıktıdaki yerel adres (localhost) ⌘-tıklanınca çağrılır; dahili tarayıcıda açar.
     var onLocalLink: ((URL) -> Void)?
     /// Yeni Claude sekmesine komut satırından verilen ilk istem.
@@ -27,8 +25,6 @@ struct TerminalPane: NSViewRepresentable {
     var onFileLink: ((FileLink) -> Void)?
     /// ⌥⌘ ile tıklanan dosya yolu; ayardan bağımsız olarak dış editörde açılır.
     var onExternalFileLink: ((FileLink) -> Void)?
-    /// Dosya yoluna sağ tıklayınca menü çıksın mı.
-    var fileLinkMenu = false
     /// Menüdeki "editörde aç" seçeneğinin editörü.
     var editor = Editor.system
     let isActive: Bool
@@ -97,7 +93,6 @@ struct TerminalPane: NSViewRepresentable {
         view.onLocalLink = onLocalLink
         view.onFileLink = onFileLink
         view.onExternalFileLink = onExternalFileLink
-        view.fileLinkMenu = fileLinkMenu
         view.editor = editor
         view.directory = directory
         view.isShown = isVisible
@@ -123,7 +118,7 @@ struct TerminalPane: NSViewRepresentable {
             sessionID: sessionID,
             hook: kind == .claude ? hook : nil,
             promptSuggestions: kind == .claude && promptSuggestions,
-            terminalImages: kind == .claude && terminalImages
+            terminalImages: kind == .claude
         )
         let shell = ProcessEnvironment.shell(from: env)
         let launch = kind == .claude ? launch.attachingToBackground { BackgroundConversation.job(of: $0, configDir: configDir) } : launch
@@ -159,7 +154,6 @@ struct TerminalPane: NSViewRepresentable {
         view.onLocalLink = onLocalLink
         view.onFileLink = onFileLink
         view.onExternalFileLink = onExternalFileLink
-        view.fileLinkMenu = fileLinkMenu
         view.editor = editor
         view.isShown = isVisible
         view.wantsMetal = usesMetal
@@ -383,7 +377,6 @@ final class KokpitTerminalView: LocalProcessTerminalView {
 
     // MARK: Dosya yolu menüsü
 
-    var fileLinkMenu = false
     var editor = Editor.system
     /// İşaretçinin altındaki bağlantı. Kütüphane işaretçiyi her güncellediğinde önce `pointerCursor(modifiers:)`, altta
     /// bağlantı varsa ardından `pointerShowsHand` çağrılır; bu sırayla değer her güncellemede tazelenir.
@@ -405,8 +398,8 @@ final class KokpitTerminalView: LocalProcessTerminalView {
 
     override func rightMouseDown(with event: NSEvent) {
         rightClickShowedMenu = false
-        guard fileLinkMenu, let file = fileLinkUnderPointer() else {
-            if fileLinkMenu { refreshPointer() }
+        guard let file = fileLinkUnderPointer() else {
+            refreshPointer()
             super.rightMouseDown(with: event)
             return
         }

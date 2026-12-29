@@ -15,7 +15,7 @@ enum ProcessEnvironment {
         // Claude Code bu değişken olmadan öneri üretmeyebiliyor (ölçüldü); yalnızca tercih açıkken verilir.
         if promptSuggestions { env[promptSuggestionKey] = "1" }
         // Claude Code, terminali XTVERSION yanıtındaki adla tanır; SwiftTerm'in Kitty grafik desteğini bilmez ve
-        // resim sorgusuna olumlu yanıt alsa da resim çizmez (ölçüldü). Bu değişkenle çizer.
+        // resim sorgusuna olumlu yanıt alsa da resim çizmez (ölçüldü). Bu değişkenle çizer; Claude sekmelerine hep verilir.
         if terminalImages { env[terminalImagesKey] = "1" }
         env["TERM"] = "xterm-256color"
         env["COLORTERM"] = "truecolor"

@@ -396,10 +396,6 @@ struct Preferences: Codable, Equatable, Sendable {
     /// Claude sekmeleri, Claude Code'un sonraki istem önerisi açık olarak başlatılsın mı. Açıkken Claude Code her turdan
     /// sonra öneri için küçük bir ek istek yapar; öneri istem kutusunda ipucu olarak görünür.
     var promptSuggestions = true
-    /// Claude sekmeleri, Claude Code'a terminalin resim çizebildiği söylenerek başlatılsın mı. Claude Code resimleri
-    /// yalnızca tanıdığı terminallerde çizer; terminal Kitty grafik protokolünü desteklese de adını bilmiyor. Varsayılan
-    /// kapalı: resimler yalnızca tam ekran çizicide (`/tui fullscreen`) görünür ve çıktıda yer kaplar.
-    var terminalImages = false
     /// Claude dahili tarayıcıda yerel sunucu dışındaki sitelerde de JavaScript çalıştırabilsin mi. Varsayılan kapalı: betik,
     /// oturum açık bir sitede kullanıcının adına istek gönderebilir ve sayfanın sakladığı verileri okuyabilir.
     var claudeRunsPageScripts = false
@@ -417,10 +413,6 @@ struct Preferences: Codable, Equatable, Sendable {
     var sidePanelStart = SidePanelStart.remember
     /// Yeni projede yan panelde ilk gelen sekme. `nil`: seçim ekranı.
     var firstSideTab: SideTab?
-    /// Terminaldeki bir dosya yoluna sağ tıklayınca dosyayı açma, Finder'da gösterme ve yolunu kopyalama menüsü çıksın mı.
-    /// Varsayılan kapalı: fareyi izleyen programlarda (Claude Code'un tam ekran görünümü gibi) dosya yolu üzerindeki sağ
-    /// tık programa gitmez, menüyü açar.
-    var fileLinkMenu = false
 }
 
 extension Preferences {
@@ -452,15 +444,13 @@ extension Preferences {
             syncthingStatus: try container.decodeIfPresent(Bool.self, forKey: .syncthingStatus) ?? defaults.syncthingStatus,
             claudeView: try container.decodeIfPresent(SessionViewMode.self, forKey: .claudeView) ?? defaults.claudeView,
             promptSuggestions: try container.decodeIfPresent(Bool.self, forKey: .promptSuggestions) ?? defaults.promptSuggestions,
-            terminalImages: try container.decodeIfPresent(Bool.self, forKey: .terminalImages) ?? defaults.terminalImages,
             claudeRunsPageScripts: try container.decodeIfPresent(Bool.self, forKey: .claudeRunsPageScripts) ?? defaults.claudeRunsPageScripts,
             browserFitsPanel: try container.decodeIfPresent(Bool.self, forKey: .browserFitsPanel) ?? defaults.browserFitsPanel,
             uploadFolders: try container.decodeIfPresent([String].self, forKey: .uploadFolders) ?? defaults.uploadFolders,
             relaunchShortcut: try container.decodeIfPresent(Bool.self, forKey: .relaunchShortcut) ?? defaults.relaunchShortcut,
             metalRenderer: try container.decodeIfPresent(Bool.self, forKey: .metalRenderer) ?? defaults.metalRenderer,
             sidePanelStart: (try? container.decodeIfPresent(SidePanelStart.self, forKey: .sidePanelStart)) ?? defaults.sidePanelStart,
-            firstSideTab: (try? container.decodeIfPresent(SideTab.self, forKey: .firstSideTab)) ?? nil,
-            fileLinkMenu: try container.decodeIfPresent(Bool.self, forKey: .fileLinkMenu) ?? defaults.fileLinkMenu
+            firstSideTab: (try? container.decodeIfPresent(SideTab.self, forKey: .firstSideTab)) ?? nil
         )
     }
 }
