@@ -25,6 +25,13 @@ final class RemoteMacConnection {
     var host: String { pairing.host }
     var name: String { snapshot.macName.isEmpty ? pairing.name : snapshot.macName }
     var isConnected: Bool { phase == .connected }
+    /// Bağlantı koptu ve kendiliğinden yeniden deneniyor (reddedilmedi, kapatılmadı); son bilinen durum hâlâ gösterilebilir.
+    var isReconnecting: Bool {
+        switch phase {
+        case .connecting, .failed: lostAt != nil && !isStopped
+        case .idle, .connected, .denied: false
+        }
+    }
     @ObservationIgnored var onSnapshot: ((RemoteSnapshot) -> Void)?
     @ObservationIgnored private var socket: RemoteSocket?
     @ObservationIgnored private var attempt = 0

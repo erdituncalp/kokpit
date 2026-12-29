@@ -39,15 +39,23 @@ struct RemoteProjectView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if let connection, connection.isConnected, project != nil {
-                if store.hasLocalContinuation(link) { returnBanner(connection) }
+            // Bağlantı kopunca terminal kaldırılmaz: son görülen hali üstte bir uyarıyla kalır, bağlantı dönünce sürer.
+            if let connection, project != nil, connection.isConnected || connection.isReconnecting {
+                if !connection.isConnected {
+                    lostBanner(connection)
+                } else if store.hasLocalContinuation(link) {
+                    returnBanner(connection)
+                }
                 tabs(connection)
+                    .disabled(!connection.isConnected)
                 Divider()
                 HStack(spacing: 0) {
                     if let session = current {
                         RemoteTerminal(connection: connection, sessionID: session.id, fontSize: store.preferences.fontSize)
                             .id("\(link.host)|\(session.id)")
                             .padding(.leading, 6)
+                            .opacity(connection.isConnected ? 1 : 0.55)
+                            .allowsHitTesting(connection.isConnected)
                     } else {
                         placeholder("Açık sekme yok", detail: "Yeni bir Claude ya da terminal sekmesi aç. Sekme \(connection.name) üzerinde çalışır.")
                     }
@@ -196,6 +204,34 @@ struct RemoteProjectView: View {
         } else {
             placeholder("Mac eşleşmiş değil", detail: "Bu projenin Mac'i (\(link.host)) artık eşleşmiş değil. Ayarlar › Uzak Mac'ler'den yeniden ekle.")
         }
+    }
+
+    /// Bağlantı koptu ama terminal duruyor: kendiliğinden yeniden bağlanılır; beklemek istemeyen burada devam edebilir.
+    private func lostBanner(_ connection: RemoteMacConnection) -> some View {
+        HStack(spacing: 12) {
+            ProgressView().controlSize(.small)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("\(connection.name) ile bağlantı kesildi, yeniden bağlanıyor…").fontWeight(.semibold)
+                Text(lostDetail(connection))
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer()
+            if let localID = link.localProjectID, store.hasLocalContinuation(link) {
+                Button("Bu Mac'teki kopyaya git") { store.selectProject(localID) }
+            } else if hasLocalCopy {
+                Button("Bu Mac'te devam et") { store.continueLocally(link.id) }
+                    .help("\(link.path.abbreviatingHome) bu Mac'te açılır ve Claude konuşmaları buradaki hesapla sürdürülür. Dosyalar bu Mac'teki kopyada değişir.")
+            }
+        }
+        .padding(12)
+        .background(Surface.raised)
+    }
+
+    private func lostDetail(_ connection: RemoteMacConnection) -> String {
+        var parts = ["Terminalde son görülen hali duruyor."]
+        if case .failed(let reason) = connection.phase { parts.append(reason + ".") }
+        if let lostAt = connection.lostAt { parts.append("Kopma: \(lostAt.formatted(date: .omitted, time: .shortened)).") }
+        return parts.joined(separator: " ")
     }
 
     /// Mac'e ulaşılamıyor: klasör bu Mac'te de varsa (örneğin Syncthing ile) burada devam edilebilir.
