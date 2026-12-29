@@ -17,7 +17,7 @@ struct TerminalPane: NSViewRepresentable {
     var usesMetal = false
     /// Claude sekmesi istem önerisi açık başlatılsın mı; yalnızca süreç başlarken okunur.
     var promptSuggestions = false
-    /// Çıktıdaki yerel adres (localhost) ⌘-tıklanınca çağrılır; dahili tarayıcıda açar.
+    /// Adresi dahili tarayıcıda açar: ⌘-tıkta yalnızca yerel adresler (localhost), sağ tık menüsünde her web adresi.
     var onLocalLink: ((URL) -> Void)?
     /// Yeni Claude sekmesine komut satırından verilen ilk istem.
     var initialPrompt: String?
@@ -25,6 +25,8 @@ struct TerminalPane: NSViewRepresentable {
     var onFileLink: ((FileLink) -> Void)?
     /// ⌥⌘ ile tıklanan dosya yolu; ayardan bağımsız olarak dış editörde açılır.
     var onExternalFileLink: ((FileLink) -> Void)?
+    /// Sağ tık menüsünden seçilen dosya yolu; ayardan bağımsız olarak Dosyalar panelinde açılır.
+    var onPanelFileLink: ((FileLink) -> Void)?
     /// Menüdeki "editörde aç" seçeneğinin editörü.
     var editor = Editor.system
     let isActive: Bool
@@ -93,6 +95,7 @@ struct TerminalPane: NSViewRepresentable {
         view.onLocalLink = onLocalLink
         view.onFileLink = onFileLink
         view.onExternalFileLink = onExternalFileLink
+        view.onPanelFileLink = onPanelFileLink
         view.editor = editor
         view.directory = directory
         view.isShown = isVisible
@@ -154,6 +157,7 @@ struct TerminalPane: NSViewRepresentable {
         view.onLocalLink = onLocalLink
         view.onFileLink = onFileLink
         view.onExternalFileLink = onExternalFileLink
+        view.onPanelFileLink = onPanelFileLink
         view.editor = editor
         view.isShown = isVisible
         view.wantsMetal = usesMetal
@@ -309,6 +313,8 @@ final class KokpitTerminalView: LocalProcessTerminalView {
     var onFileLink: ((FileLink) -> Void)?
     /// ⌥⌘ ile tıklanan dosya yolu; ayardan bağımsız olarak dış editörde açılır.
     var onExternalFileLink: ((FileLink) -> Void)?
+    /// Sağ tık menüsünden Dosyalar panelinde açılacak dosya yolu.
+    var onPanelFileLink: ((FileLink) -> Void)?
     /// Ana penceredeki yuvası.
     weak var home: TerminalHost?
     /// Göreli dosya yollarının çözüleceği klasör.
@@ -319,6 +325,13 @@ final class KokpitTerminalView: LocalProcessTerminalView {
               let host = url.host()?.lowercased() else { return nil }
         let isLocal = host == "localhost" || host == "127.0.0.1" || host == "::1" || host.hasSuffix(".localhost")
         return isLocal ? url : nil
+    }
+
+    /// Menüde açılabilen web adresi (http, https); diğer şemalar yalnızca kopyalanır.
+    static func webURL(from link: String) -> URL? {
+        guard let url = URL(string: link), let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              url.host() != nil else { return nil }
+        return url
     }
 
     /// Yeniden çizim isteği sürüyor; arka arkaya gelen istekler tek bir çizime düşer.
@@ -375,7 +388,7 @@ final class KokpitTerminalView: LocalProcessTerminalView {
         return FileLink.resolve(link, directory: directory) != nil || super.pointerShowsHand(overLink: link, isExplicit: isExplicit)
     }
 
-    // MARK: Dosya yolu menüsü
+    // MARK: Bağlantı menüsü
 
     var editor = Editor.system
     /// İşaretçinin altındaki bağlantı. Kütüphane işaretçiyi her güncellediğinde önce `pointerCursor(modifiers:)`, altta
@@ -389,22 +402,31 @@ final class KokpitTerminalView: LocalProcessTerminalView {
         return super.pointerCursor(modifiers: modifiers)
     }
 
-    /// Fare altındaki dosya yolu. Kütüphane bağlantıları yalnızca ⌘ basılıyken etkin sayar ve hücre konumunu dışarı vermez;
-    /// işaretçi ⌘ basılıymış gibi yenilenince altındaki bağlantı `pointerShowsHand` ile bildirilir ve altı çizilir.
-    private func fileLinkUnderPointer() -> FileLink? {
+    /// Fare altındaki bağlantının menüsü: dosya yolu ya da web adresi. Kütüphane bağlantıları yalnızca ⌘ basılıyken etkin
+    /// sayar ve hücre konumunu dışarı vermez; işaretçi ⌘ basılıymış gibi yenilenince altındaki bağlantı `pointerShowsHand`
+    /// ile bildirilir ve altı çizilir.
+    private func menuUnderPointer() -> NSMenu? {
         refreshPointer(modifiers: .command)
-        return linkUnderPointer.flatMap { FileLink.resolve($0, directory: directory) }
+        guard let link = linkUnderPointer else { return nil }
+        return menu(forLink: link)
+    }
+
+    /// Bağlantının menüsü; menüsü olmayan bağlantı (var olmayan dosya, tanınmayan adres) için nil.
+    func menu(forLink link: String) -> NSMenu? {
+        if let file = FileLink.resolve(link, directory: directory) { return menu(for: file) }
+        if let url = Self.webURL(from: link) { return menu(for: url) }
+        return nil
     }
 
     override func rightMouseDown(with event: NSEvent) {
         rightClickShowedMenu = false
-        guard let file = fileLinkUnderPointer() else {
+        guard let menu = menuUnderPointer() else {
             refreshPointer()
             super.rightMouseDown(with: event)
             return
         }
         rightClickShowedMenu = true
-        NSMenu.popUpContextMenu(menu(for: file), with: event, for: self)
+        NSMenu.popUpContextMenu(menu, with: event, for: self)
         refreshPointer()
     }
 
@@ -419,6 +441,9 @@ final class KokpitTerminalView: LocalProcessTerminalView {
     func menu(for file: FileLink) -> NSMenu {
         let menu = NSMenu()
         let url = URL(filePath: file.path)
+        if let onPanelFileLink {
+            menu.addItem(ClosureMenuItem(String(localized: "Dosyalar panelinde aç")) { onPanelFileLink(file) })
+        }
         let appName = file.defaultAppName
         menu.addItem(ClosureMenuItem(appName.map { String(localized: "\($0) ile aç") } ?? String(localized: "Aç")) { NSWorkspace.shared.open(url) })
         if editor != .system {
@@ -427,11 +452,31 @@ final class KokpitTerminalView: LocalProcessTerminalView {
         }
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem(String(localized: "Finder’da göster")) { NSWorkspace.shared.activateFileViewerSelecting([url]) })
-        menu.addItem(ClosureMenuItem(String(localized: "Yolu kopyala")) {
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(file.path, forType: .string)
-        })
+        menu.addItem(ClosureMenuItem(String(localized: "Yolu kopyala")) { Self.copy(file.path) })
+        if let relative = file.relativePath(to: directory) {
+            menu.addItem(ClosureMenuItem(String(localized: "Göreli yolu kopyala")) { Self.copy(relative) })
+        }
         return menu
+    }
+
+    func menu(for url: URL) -> NSMenu {
+        let menu = NSMenu()
+        if let onLocalLink {
+            menu.addItem(ClosureMenuItem(String(localized: "Kokpit tarayıcısında aç")) { onLocalLink(url) })
+        }
+        let browser = NSWorkspace.shared.urlForApplication(toOpen: url)
+            .map { FileManager.default.displayName(atPath: $0.path(percentEncoded: false)).replacing(/\.app$/, with: "") }
+        menu.addItem(ClosureMenuItem(browser.map { String(localized: "\($0) ile aç") } ?? String(localized: "Tarayıcıda aç")) {
+            NSWorkspace.shared.open(url)
+        })
+        menu.addItem(.separator())
+        menu.addItem(ClosureMenuItem(String(localized: "Bağlantıyı kopyala")) { Self.copy(url.absoluteString) })
+        return menu
+    }
+
+    private static func copy(_ text: String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
     }
     /// Terminal şu an ekranda gösterilen sekmelerden biri mi; gizli sekmeler ağaçta saydam durur.
     var isShown = false {

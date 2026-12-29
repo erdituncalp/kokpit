@@ -68,6 +68,15 @@ struct FileLink: Equatable, Sendable {
         return FileManager.default.displayName(atPath: app.path(percentEncoded: false)).replacing(/\.app$/, with: "")
     }
 
+    /// Klasöre göre yol, satır numarasıyla (`src/a.swift:42`); dosya klasörün içinde değilse nil.
+    func relativePath(to directory: String) -> String? {
+        guard !directory.isEmpty else { return nil }
+        let base = URL(filePath: directory).standardizedFileURL.path(percentEncoded: false)
+        let prefix = base.hasSuffix("/") ? base : base + "/"
+        guard path.hasPrefix(prefix), path.count > prefix.count else { return nil }
+        return String(path.dropFirst(prefix.count)) + (line.map { ":\($0)" } ?? "")
+    }
+
     /// `vscode://file/<yol>:<satır>` biçimi; Cursor ve Zed aynı biçimi kullanır.
     func editorURL(scheme: String) -> URL? {
         var components = URLComponents()

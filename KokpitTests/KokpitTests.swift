@@ -371,6 +371,29 @@ struct ProcessEnvironmentTests {
         #expect(!titles.contains { $0.hasPrefix("VS Code") })
         view.editor = .vscode
         #expect(view.menu(for: link).items.map(\.title).contains("VS Code ile aç"))
+        #expect(!titles.contains("Dosyalar panelinde aç"))
+        view.onPanelFileLink = { _ in }
+        #expect(view.menu(for: link).items.first?.title == "Dosyalar panelinde aç")
+    }
+
+    @Test func goreliYolKlasorunIcindekiDosyadaSatiriylaVerilir() {
+        #expect(FileLink(path: "/p/src/a.swift", line: 42).relativePath(to: "/p") == "src/a.swift:42")
+        #expect(FileLink(path: "/p/src/a.swift").relativePath(to: "/p/") == "src/a.swift")
+        #expect(FileLink(path: "/pp/a.swift").relativePath(to: "/p") == nil)
+        #expect(FileLink(path: "/x/a.swift").relativePath(to: "") == nil)
+    }
+
+    @Test @MainActor func webAdresiMenusuTarayicidaAcmaVeKopyalamaSunar() throws {
+        let view = KokpitTerminalView(frame: .zero)
+        #expect(KokpitTerminalView.webURL(from: "https://example.com/a?b=1")?.host() == "example.com")
+        #expect(KokpitTerminalView.webURL(from: "mailto:a@example.com") == nil)
+        #expect(KokpitTerminalView.webURL(from: "ftp://example.com") == nil)
+        #expect(view.menu(forLink: "ssh://example.com") == nil)
+        let titles = try #require(view.menu(forLink: "https://example.com")).items.map(\.title)
+        #expect(titles.contains("Bağlantıyı kopyala"))
+        #expect(!titles.contains("Kokpit tarayıcısında aç"))
+        view.onLocalLink = { _ in }
+        #expect(try #require(view.menu(forLink: "https://example.com")).items.first?.title == "Kokpit tarayıcısında aç")
     }
 
     @Test func resimDestegiYalnizcaClaudeSekmesineSoylenir() {

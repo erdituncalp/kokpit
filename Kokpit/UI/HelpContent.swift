@@ -497,7 +497,7 @@ enum HelpContent {
                 .init(title: "Bağlantılar ve dosya yolları", items: [
                     "⌘ basılıyken bir web adresine tıklarsan açılır; localhost adresleri Kokpit'in tarayıcı panelinde açılır.",
                     "⌘ basılıyken bir dosya yoluna tıklarsan dosya Dosyalar panelinde, `dosya.swift:42` gibi satır numarası varsa o satırda açılır. ⌥⌘ ile tıklarsan dış editöründe açılır.",
-                    "Bir dosya yoluna sağ tıklarsan dosyayı varsayılan uygulamasında (resim için Önizleme) ya da dış editörde açma, Finder'da gösterme ve yolunu kopyalama seçenekleri çıkar. Claude Code'un tam ekran görünümünde de çalışır.",
+                    "Bir dosya yoluna sağ tıklarsan dosyayı Dosyalar panelinde, varsayılan uygulamasında (resim için Önizleme) ya da dış editörde açma, Finder'da gösterme, yolunu ve projeye göre yolunu kopyalama seçenekleri çıkar. Bir web adresine sağ tıklarsan Kokpit'in tarayıcısında ya da varsayılan tarayıcında açabilir, bağlantıyı kopyalayabilirsin. Claude Code'un tam ekran görünümünde de çalışır.",
                     "Claude'un okuduğu resimler ve tarayıcıdan aldığı ekran görüntüleri sohbette resim olarak çizilir. Resimler yalnızca Claude Code'un tam ekran çizicisinde (`/tui fullscreen`) görünür.",
                     "Editörü Ayarlar › Genel › **Dosya bağlantılarını aç** ile seç: sistem varsayılanı, Xcode, VS Code, Cursor ya da Zed.",
                 ]),
