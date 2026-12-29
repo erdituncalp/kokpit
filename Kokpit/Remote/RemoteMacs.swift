@@ -103,7 +103,7 @@ final class RemoteMacConnection {
         }
         switch ConnectionProblem(ending, embedded: false, macIsOnline: true) {
         case .kokpitClosed:
-            return String(localized: "\(mac) ağda ama Kokpit bağlantıyı kabul etmiyor: Kokpit kapalı ya da orada Ayarlar › Telefon'da erişim kapalı")
+            return String(localized: "\(mac) ağda ama Kokpit bağlantıyı kabul etmiyor: Kokpit kapalı ya da orada Ayarlar › Uzaktan erişim'de erişim kapalı")
         case .noRoute, .tailnetDown:
             return String(localized: "\(mac) adresine yol yok; bu Mac'te Tailscale açık mı?")
         case .noAnswer, .macOffline, .keyMismatch, .dropped:
