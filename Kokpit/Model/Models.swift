@@ -407,8 +407,8 @@ struct Preferences: Codable, Equatable, Sendable {
     var browserFitsPanel = false
     /// Claude'un proje klasörü dışında dosya yükleyebileceği klasörler; kullanıcı ayarlardan ekler.
     var uploadFolders: [String] = []
-    /// ⇧⌘P Kokpit'i yeniden başlatsın mı (VS Code'daki "Reload Window" kısayolu). Varsayılan kapalı: kısayol başka bir
-    /// alışkanlıkla çakışabilir; komut kapalıyken de menüde ve komut paletinde durur.
+    /// ⇧⌘P Kokpit'i yeniden başlatsın mı (VS Code'daki "Reload Window" kısayolu). Artık Ayarlar › Kısayollar'dan
+    /// seçilir; açılışta açıksa kısayol dosyasına taşınır ve kapatılır (`Shortcuts.migrateRelaunch`).
     var relaunchShortcut = false
     /// Terminaller ekran kartıyla (Metal) çizilsin mi. Claude çalışırken ekran sürekli yenilenir; işlemciyle çizim bunu
     /// pahalı yapar. Varsayılan kapalı: çizim farklı bir yoldan yapılır ve yazı görünümü az da olsa değişebilir.
@@ -421,9 +421,6 @@ struct Preferences: Codable, Equatable, Sendable {
     /// Varsayılan kapalı: fareyi izleyen programlarda (Claude Code'un tam ekran görünümü gibi) dosya yolu üzerindeki sağ
     /// tık programa gitmez, menüyü açar.
     var fileLinkMenu = false
-    /// Kokpit'i her uygulamadan gösterip gizleyen sistem geneli kısayol. Varsayılan kapalı (`nil`): kısayol başka bir
-    /// uygulamanınkiyle çakışabilir.
-    var showHideHotkey: VisibilityHotkey?
 }
 
 extension Preferences {
@@ -463,8 +460,7 @@ extension Preferences {
             metalRenderer: try container.decodeIfPresent(Bool.self, forKey: .metalRenderer) ?? defaults.metalRenderer,
             sidePanelStart: (try? container.decodeIfPresent(SidePanelStart.self, forKey: .sidePanelStart)) ?? defaults.sidePanelStart,
             firstSideTab: (try? container.decodeIfPresent(SideTab.self, forKey: .firstSideTab)) ?? nil,
-            fileLinkMenu: try container.decodeIfPresent(Bool.self, forKey: .fileLinkMenu) ?? defaults.fileLinkMenu,
-            showHideHotkey: (try? container.decodeIfPresent(VisibilityHotkey.self, forKey: .showHideHotkey)) ?? nil
+            fileLinkMenu: try container.decodeIfPresent(Bool.self, forKey: .fileLinkMenu) ?? defaults.fileLinkMenu
         )
     }
 }

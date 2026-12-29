@@ -3,7 +3,6 @@ import SwiftUI
 struct GeneralSettingsView: View {
     @Bindable var store: WorkspaceStore
     let updater: Updater
-    let hotkey: GlobalHotkey
     @State private var deletionFailed = false
     @State private var checksForUpdates = false
     @State private var language = AppLanguage.chosen
@@ -33,21 +32,6 @@ struct GeneralSettingsView: View {
                 }
             } footer: {
                 Text("Sistem dili Türkçe değilse Kokpit İngilizce açılır. Terminaldeki programların ve Claude'un dili değişmez.")
-            }
-            Section {
-                Toggle("⇧⌘P ile Kokpit'i yeniden başlat", isOn: $store.preferences.relaunchShortcut)
-                Picker("Kokpit'i göster ya da gizle", selection: $store.preferences.showHideHotkey) {
-                    Text("Kapalı").tag(VisibilityHotkey?.none)
-                    ForEach(VisibilityHotkey.allCases, id: \.self) { Text(verbatim: $0.label).tag(Optional($0)) }
-                }
-                .onChange(of: store.preferences.showHideHotkey) { hotkey.apply(store.preferences.showHideHotkey) }
-                if let failure = hotkey.failure {
-                    Text(failure).foregroundStyle(Surface.waiting)
-                }
-            } header: {
-                Text("Kısayollar")
-            } footer: {
-                Text("⇧⌘P, VS Code'daki “Reload Window” kısayolu. Kapalıyken de Kokpit'i yeniden başlat komutu Kokpit menüsünde ve komut paletinde (⌘K) durur. Göster ya da gizle kısayolu başka bir uygulama öndeyken de çalışır: Kokpit öndeyse gizler, değilse öne getirir. Aynı kısayolu başka bir uygulama da kullanıyorsa orada kapat; macOS çakışmayı bildirmez.")
             }
             Section {
                 Stepper(value: $store.preferences.fontSize, in: 9...28, step: 1) {

@@ -11,7 +11,9 @@ final class AppServices {
     let usage = UsageMonitor()
     let turns = TurnLog()
     let sleep = SleepLock()
-    /// Kokpit'i her uygulamadan gösterip gizleyen kısayol (Ayarlar › Genel).
+    /// Komutların kısayolları (Ayarlar › Kısayollar ve `~/.config/kokpit/kokpit.json`).
+    let shortcuts = Shortcuts.shared
+    /// Kokpit'i her uygulamadan gösterip gizleyen kısayol.
     let hotkey = GlobalHotkey()
     let updater = Updater()
     let remote: RemoteAccess
@@ -172,7 +174,11 @@ final class AppServices {
         remote.apply()
         macs.apply()
         hotkey.onPress = { WindowVisibility.toggle() }
-        hotkey.apply(store.preferences.showHideHotkey)
+        let shortcuts = shortcuts
+        let hotkey = hotkey
+        shortcuts.migrateRelaunch(from: store)
+        shortcuts.onChange = { hotkey.apply(shortcuts.isRecording ? nil : shortcuts.combo(for: .showHideKokpit)) }
+        shortcuts.onChange?()
         let notifier = notifier
         notifier.onOpen = { id in
             NSApp.activate()
@@ -227,7 +233,11 @@ final class AppServices {
             }
         })
         observers.append(center.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated { store.isAppActive = true }
+            MainActor.assumeIsolated {
+                store.isAppActive = true
+                // Kısayol dosyası elle düzenlenmiş olabilir.
+                shortcuts.reload()
+            }
         })
         observers.append(center.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated {

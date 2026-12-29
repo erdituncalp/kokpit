@@ -259,10 +259,10 @@ struct PaletteView: View {
     private var commandItems: [PaletteItem] {
         var items: [PaletteItem] = []
         if let project = store.selectedProject {
-            items.append(PaletteItem(id: "c-claude", group: .commands, title: String(localized: "Yeni Claude sekmesi"), subtitle: project.name, hint: "⌘T", action: .newSession(.claude)))
-            items.append(PaletteItem(id: "c-shell", group: .commands, title: String(localized: "Yeni terminal sekmesi"), subtitle: project.name, hint: "⌥⌘T", action: .newSession(.shell)))
-            items.append(PaletteItem(id: "c-worktree", group: .commands, title: String(localized: "Yeni görev"), subtitle: String(localized: "ayrı worktree ve dal açar, istemi Claude'a gönderir"), hint: "⇧⌘T", action: .newWorktree))
-            items.append(PaletteItem(id: "c-open-file", group: .commands, title: String(localized: "Dosya aç…"), subtitle: String(localized: "\(project.name) içinde adıyla ara"), hint: "⌘P", action: .quickOpen))
+            items.append(PaletteItem(id: "c-claude", group: .commands, title: String(localized: "Yeni Claude sekmesi"), subtitle: project.name, hint: Shortcuts.shared.hint(for: .newClaudeTab), action: .newSession(.claude)))
+            items.append(PaletteItem(id: "c-shell", group: .commands, title: String(localized: "Yeni terminal sekmesi"), subtitle: project.name, hint: Shortcuts.shared.hint(for: .newTerminalTab), action: .newSession(.shell)))
+            items.append(PaletteItem(id: "c-worktree", group: .commands, title: String(localized: "Yeni görev"), subtitle: String(localized: "ayrı worktree ve dal açar, istemi Claude'a gönderir"), hint: Shortcuts.shared.hint(for: .newTask), action: .newWorktree))
+            items.append(PaletteItem(id: "c-open-file", group: .commands, title: String(localized: "Dosya aç…"), subtitle: String(localized: "\(project.name) içinde adıyla ara"), hint: Shortcuts.shared.hint(for: .openFile), action: .quickOpen))
             let visible = store.visibleSideTab(of: project)
             for tab in SideTab.choices {
                 items.append(PaletteItem(id: "c-\(tab.rawValue)", group: .commands, title: visible == tab ? String(localized: "\(tab.title): yan paneli küçült") : String(localized: "\(tab.title): yan panelde aç"),
@@ -270,7 +270,7 @@ struct PaletteView: View {
             }
             if store.sideSession != nil || store.mainSessions(of: project).count > 1 {
                 items.append(PaletteItem(id: "c-split", group: .commands, title: store.sideSession == nil ? String(localized: "Oturumu yan panele al") : String(localized: "Yandaki oturumu ana alana al"),
-                                         subtitle: project.name, hint: "⌘\\", action: .toggleSideSession))
+                                         subtitle: project.name, hint: Shortcuts.shared.hint(for: .toggleSideSession), action: .toggleSideSession))
             }
             let current = store.account(for: project).id
             for account in store.accounts where account.id != current {
@@ -279,10 +279,10 @@ struct PaletteView: View {
             }
         }
         items.append(PaletteItem(id: "c-overview", group: .commands, title: String(localized: "Genel bakış"), action: .overview))
-        items.append(PaletteItem(id: "c-project", group: .commands, title: String(localized: "Proje ekle…"), hint: "⌘O", action: .addProject))
+        items.append(PaletteItem(id: "c-project", group: .commands, title: String(localized: "Proje ekle…"), hint: Shortcuts.shared.hint(for: .addProject), action: .addProject))
         items.append(PaletteItem(id: "c-settings", group: .commands, title: String(localized: "Ayarlar…"), subtitle: String(localized: "Hesaplar ve kayıtlı istemler"), hint: "⌘,", action: .settings))
         items.append(PaletteItem(id: "c-relaunch", group: .commands, title: String(localized: "Kokpit'i yeniden başlat"),
-                                 subtitle: String(localized: "Sekmeler yeniden açılır, Claude konuşmaları kaldığı yerden sürer"), hint: store.preferences.relaunchShortcut ? "⇧⌘P" : "", action: .relaunch))
+                                 subtitle: String(localized: "Sekmeler yeniden açılır, Claude konuşmaları kaldığı yerden sürer"), hint: Shortcuts.shared.hint(for: .relaunch), action: .relaunch))
         return items
     }
 

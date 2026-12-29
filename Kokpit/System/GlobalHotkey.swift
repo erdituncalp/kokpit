@@ -1,30 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
 
-/// Kokpit'i gösterip gizleyen kısayol. Sistem genelindedir: başka bir uygulama öndeyken de çalışır.
-enum VisibilityHotkey: String, Codable, CaseIterable, Sendable {
-    case optionSpace, controlOptionSpace, optionCommandSpace
-
-    var label: String {
-        switch self {
-        case .optionSpace: "⌥Space"
-        case .controlOptionSpace: "⌃⌥Space"
-        case .optionCommandSpace: "⌥⌘Space"
-        }
-    }
-
-    var keyCode: UInt32 { UInt32(kVK_Space) }
-
-    /// Carbon'un değiştirici tuş bitleri.
-    var modifiers: UInt32 {
-        switch self {
-        case .optionSpace: UInt32(optionKey)
-        case .controlOptionSpace: UInt32(controlKey | optionKey)
-        case .optionCommandSpace: UInt32(optionKey | cmdKey)
-        }
-    }
-}
-
 /// Sistem genelinde kısayolu kaydeder. Carbon'un `RegisterEventHotKey`'i kullanılır: tuşları izlemeden yalnızca bu
 /// kısayol bildirilir, bu yüzden Erişilebilirlik ya da Giriş İzleme izni gerekmez.
 @MainActor
@@ -36,24 +12,28 @@ final class GlobalHotkey {
     @ObservationIgnored var onPress: (() -> Void)?
     @ObservationIgnored private var ref: EventHotKeyRef?
     @ObservationIgnored private var handler: EventHandlerRef?
-    @ObservationIgnored private var current: VisibilityHotkey?
+    @ObservationIgnored private var current: KeyCombo?
 
     /// "KkPt": bu uygulamanın kısayol kimliği.
     nonisolated static let signature: OSType = 0x4B6B_5074
 
     /// `nil`: kısayol kapalı.
-    func apply(_ hotkey: VisibilityHotkey?) {
-        guard hotkey != current || (hotkey != nil && ref == nil) else { return }
+    func apply(_ combo: KeyCombo?) {
+        guard combo != current || (combo != nil && ref == nil) else { return }
         unregister()
-        current = hotkey
+        current = combo
         failure = nil
-        guard let hotkey else { return }
+        guard let combo else { return }
+        guard let code = combo.carbonKeyCode else {
+            failure = String(localized: "\(combo.label) sistem geneli kısayol olarak kullanılamıyor; başka bir tuş seç.")
+            return
+        }
         installHandler()
         var ref: EventHotKeyRef?
-        let status = RegisterEventHotKey(hotkey.keyCode, hotkey.modifiers, EventHotKeyID(signature: Self.signature, id: 1),
+        let status = RegisterEventHotKey(code, combo.carbonModifiers, EventHotKeyID(signature: Self.signature, id: 1),
                                          GetApplicationEventTarget(), 0, &ref)
         guard status == noErr, let ref else {
-            failure = String(localized: "\(hotkey.label) kısayolu kaydedilemedi (\(status)).")
+            failure = String(localized: "\(combo.label) kısayolu kaydedilemedi (\(status)).")
             return
         }
         self.ref = ref

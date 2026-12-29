@@ -451,7 +451,7 @@ private struct ProjectView: View {
             accountMenu
             Button { store.isPaletteOpen = true } label: { Glyph("search", 15).accessibilityLabel("Komut paleti") }
                 .buttonStyle(HeaderButtonStyle())
-                .tip(String(localized: "Komut paleti"), shortcut: "⌘K", String(localized: "Sekmelerde, projelerde ve geçmiş konuşmalarda arar; komut çalıştırır."))
+                .tip(String(localized: "Komut paleti"), shortcut: Shortcuts.shared.label(for: .commandPalette), String(localized: "Sekmelerde, projelerde ve geçmiş konuşmalarda arar; komut çalıştırır."))
         }
         .padding(.leading, 16 + headerInset)
         .padding(.trailing, 12)
@@ -689,7 +689,7 @@ private struct TabBar: View {
                 Glyph("add", 15).frame(width: 26, height: 26).contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
-            .help("Claude oturumu aç (⌘T)")
+            .help(Shortcuts.shared.titled(String(localized: "Claude oturumu aç"), .newClaudeTab))
             .accessibilityLabel("Claude oturumu aç")
             Menu {
                 Button("Claude oturumu", systemImage: "sparkle") { store.addSession(.claude) }

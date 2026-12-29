@@ -105,7 +105,7 @@ struct SidebarView: View {
                     Spacer()
                     if macs.isEnabled, !macs.connections.isEmpty {
                         Menu {
-                            Button("Klasör seç… (⌘O)") { store.isPickingProject = true }
+                            Button(Shortcuts.shared.titled(String(localized: "Klasör seç…"), .addProject)) { store.isPickingProject = true }
                             ForEach(macs.connections, id: \.host) { connection in
                                 remoteMenu(connection)
                             }
@@ -122,7 +122,7 @@ struct SidebarView: View {
                             Glyph("add", 15).frame(width: 24, height: 22).contentShape(Rectangle())
                         }
                         .buttonStyle(.borderless)
-                        .help("Proje ekle (⌘O)")
+                        .help(Shortcuts.shared.titled(String(localized: "Proje ekle"), .addProject))
                         .accessibilityLabel("Proje ekle")
                     }
                 }

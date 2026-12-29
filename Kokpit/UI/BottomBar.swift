@@ -72,7 +72,7 @@ struct BottomBar: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(isGitOpen ? "Git alanını kapat (⌘Y)" : "Git alanını aç: branch'ler, commit'ler ve commit etme (⌘Y)")
+        .help(Shortcuts.shared.titled(isGitOpen ? String(localized: "Git alanını kapat") : String(localized: "Git alanını aç: branch'ler, commit'ler ve commit etme"), .toggleGit))
         .accessibilityLabel("Git alanı")
         .accessibilityValue(isGitOpen ? "açık" : "kapalı")
     }
