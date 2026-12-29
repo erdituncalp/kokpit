@@ -404,6 +404,15 @@ struct ProcessEnvironmentTests {
         #expect(connection.loading.isEmpty)
     }
 
+    @Test func isaretcininAltindakiSozcukAyraclaraKadarAlinir() {
+        let cells = Array("bak: `FileLink.swift:42`, (src/lib) ve │x.md").map(String.init)
+        let at = { (text: String) in cells.joined().range(of: text).map { cells.joined().distance(from: cells.joined().startIndex, to: $0.lowerBound) }! }
+        #expect(KokpitTerminalView.word(in: cells, at: at("Link")) == "FileLink.swift:42")
+        #expect(KokpitTerminalView.word(in: cells, at: at("lib")) == "src/lib")
+        #expect(KokpitTerminalView.word(in: cells, at: at("x.md")) == "x.md")
+        #expect(KokpitTerminalView.word(in: cells, at: at(" ve")) == nil)
+    }
+
     @Test func goreliYolKlasorunIcindekiDosyadaSatiriylaVerilir() {
         #expect(FileLink(path: "/p/src/a.swift", line: 42).relativePath(to: "/p") == "src/a.swift:42")
         #expect(FileLink(path: "/p/src/a.swift").relativePath(to: "/p/") == "src/a.swift")
@@ -2216,6 +2225,54 @@ struct FileLinkTests {
         #expect(resolve("src/../README.md:1") == FileLink(path: "/proje/README.md", line: 1))
         #expect(resolve("src/a.swift:") == FileLink(path: "/proje/src/a.swift", line: nil))
         #expect(resolve("src/a.swift:0") == FileLink(path: "/proje/src/a.swift", line: nil))
+    }
+
+    @Test func sondakiNoktalamaYoldanAyrilir() {
+        #expect(resolve("/proje/README.md.") == FileLink(path: "/proje/README.md", line: nil))
+        #expect(resolve("(src/a.swift:42),") == nil)
+        #expect(resolve("src/a.swift:42),") == FileLink(path: "/proje/src/a.swift", line: 42))
+        #expect(resolve("~/notlar.txt\"") == FileLink(path: "/Users/x/notlar.txt", line: nil))
+    }
+
+    @Test @MainActor func klasorVeUygulamaPaketiMenusuAcar() throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: "kokpit-klasor-\(UUID().uuidString)")
+        let app = root.appending(path: "Deneme.app")
+        try FileManager.default.createDirectory(at: app.appending(path: "Contents"), withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let base = root.path(percentEncoded: false)
+        let appPath = app.path(percentEncoded: false)
+        #expect(FileLink.folder(appPath + ".", directory: "/") == (appPath.hasSuffix("/") ? String(appPath.dropLast()) : appPath))
+        #expect(FileLink.resolve(app.path(percentEncoded: false), directory: "/") == nil)
+        let view = KokpitTerminalView(frame: .zero)
+        view.directory = base
+        let titles = try #require(view.menu(forLink: "Deneme.app")).items.map(\.title)
+        #expect(titles.contains("Finder’da göster") && titles.contains("Göreli yolu kopyala"))
+        #expect(try #require(view.menu(forLink: ".")).items.first?.title == "Finder’da aç")
+    }
+
+    @Test func yalinDosyaAdiSatiriylaAyrisir() {
+        #expect(FileLink.bareName("FileLink.swift:42")! == ("FileLink.swift", 42))
+        #expect(FileLink.bareName("README.md.")! == ("README.md", nil))
+        #expect(FileLink.bareName("package.json:3:7),")! == ("package.json", 3))
+        #expect(FileLink.bareName("Kokpit.app")! == ("Kokpit.app", nil))
+        #expect(FileLink.bareName("main") == nil)
+        #expect(FileLink.bareName("v1.2") == nil)
+        #expect(FileLink.bareName("src/a.swift") == nil)
+        #expect(FileLink.bareName("https://a.com") == nil)
+    }
+
+    @Test func projedeAdlaAranirBagimlilikKlasorleriAtlanir() throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: "kokpit-ara-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        for path in ["a/b/Hedef.swift", "c/Hedef.swift", "node_modules/x/Hedef.swift", ".gizli/Hedef.swift", "d/Baska.swift"] {
+            let url = root.appending(path: path)
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data().write(to: url)
+        }
+        var base = root.standardizedFileURL.path(percentEncoded: false)
+        if base.hasSuffix("/") { base.removeLast() }
+        #expect(FileLink.find(named: "Hedef.swift", in: base) == [base + "/c/Hedef.swift", base + "/a/b/Hedef.swift"])
+        #expect(FileLink.find(named: "Yok.swift", in: base).isEmpty)
     }
 
     @Test func olmayanDosyaVeAdresAcilmaz() {

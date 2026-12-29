@@ -403,7 +403,8 @@ final class KokpitTerminalView: LocalProcessTerminalView {
 
     override func pointerShowsHand(overLink link: String, isExplicit: Bool) -> Bool {
         linkUnderPointer = link
-        return FileLink.resolve(link, directory: directory) != nil || super.pointerShowsHand(overLink: link, isExplicit: isExplicit)
+        return FileLink.resolve(link, directory: directory) != nil || FileLink.folder(link, directory: directory) != nil
+            || super.pointerShowsHand(overLink: link, isExplicit: isExplicit)
     }
 
     // MARK: Bağlantı menüsü
@@ -432,20 +433,85 @@ final class KokpitTerminalView: LocalProcessTerminalView {
     /// Bağlantının menüsü; menüsü olmayan bağlantı (var olmayan dosya, tanınmayan adres) için nil.
     func menu(forLink link: String) -> NSMenu? {
         if let file = FileLink.resolve(link, directory: directory) { return menu(for: file) }
+        if let folder = FileLink.folder(link, directory: directory) { return menu(forFolder: folder) }
         if let url = Self.webURL(from: link) { return menu(for: url) }
         return nil
     }
 
     override func rightMouseDown(with event: NSEvent) {
         rightClickShowedMenu = false
-        guard let menu = menuUnderPointer() else {
+        if let menu = menuUnderPointer() {
+            rightClickShowedMenu = true
+            NSMenu.popUpContextMenu(menu, with: event, for: self)
             refreshPointer()
-            super.rightMouseDown(with: event)
             return
         }
-        rightClickShowedMenu = true
-        NSMenu.popUpContextMenu(menu, with: event, for: self)
         refreshPointer()
+        // Kütüphanenin bağlantı saymadığı sözcükler: noktasız göreli yol (`src/lib`) ya da yalın dosya adı
+        // (`FileLink.swift:42`). Dosya adı projede aranır; arama sürerken sağ tık programa gitmez.
+        if let word = wordUnderPointer(event) {
+            if let menu = menu(forLink: word) {
+                rightClickShowedMenu = true
+                NSMenu.popUpContextMenu(menu, with: event, for: self)
+                return
+            }
+            if let bare = FileLink.bareName(word), !directory.isEmpty {
+                rightClickShowedMenu = true
+                let point = convert(event.locationInWindow, from: nil)
+                let directory = directory
+                Task { [weak self] in
+                    let found = await Task.detached(priority: .userInitiated) { FileLink.find(named: bare.name, in: directory) }.value
+                    guard let self, self.window != nil else { return }
+                    self.menu(forFound: found.map { FileLink(path: $0, line: bare.line) }, name: bare.name)
+                        .popUp(positioning: nil, at: point, in: self)
+                }
+                return
+            }
+        }
+        super.rightMouseDown(with: event)
+    }
+
+    /// İşaretçinin altındaki sözcük: boşluk, tırnak ve ayraçlarla sınırlanan hücreler.
+    private func wordUnderPointer(_ event: NSEvent) -> String? {
+        guard let snapshot = terminalContentSnapshot(region: .viewport) else { return nil }
+        let cols = snapshot.dimensions.cols, rows = snapshot.dimensions.rows
+        let optimal = getOptimalFrameSize().size
+        guard cols > 0, rows > 0, optimal.width > 0, optimal.height > 0 else { return nil }
+        let point = convert(event.locationInWindow, from: nil)
+        let col = Int(point.x / (optimal.width / CGFloat(cols)))
+        let row = Int((frame.height - point.y) / (optimal.height / CGFloat(rows)))
+        guard point.x >= 0, point.y <= frame.height, snapshot.rows.indices.contains(row) else { return nil }
+        return Self.word(in: snapshot.rows[row].cells.map(\.text), at: col)
+    }
+
+    static func word(in cells: [String], at col: Int) -> String? {
+        func belongs(_ text: String) -> Bool {
+            guard let scalar = text.unicodeScalars.first, text != "\u{0}" else { return false }
+            return !CharacterSet.whitespacesAndNewlines.contains(scalar) && !"\"'`()[]{}<>,;|│".unicodeScalars.contains(scalar)
+        }
+        guard cells.indices.contains(col), belongs(cells[col]) else { return nil }
+        var start = col, end = col
+        while start > 0, belongs(cells[start - 1]) { start -= 1 }
+        while end + 1 < cells.count, belongs(cells[end + 1]) { end += 1 }
+        return cells[start...end].joined()
+    }
+
+    /// Projede adı aranan dosyanın menüsü: tek dosyaysa kendi menüsü, birkaçsa her biri alt menüyle.
+    func menu(forFound files: [FileLink], name: String) -> NSMenu {
+        if files.count == 1, let file = files.first { return menu(for: file) }
+        let menu = NSMenu()
+        if files.isEmpty {
+            let item = NSMenuItem(title: String(localized: "Projede “\(name)” bulunamadı"), action: nil, keyEquivalent: "")
+            item.isEnabled = false
+            menu.addItem(item)
+            return menu
+        }
+        for file in files {
+            let item = NSMenuItem(title: file.relativePath(to: directory) ?? file.path, action: nil, keyEquivalent: "")
+            item.submenu = self.menu(for: file)
+            menu.addItem(item)
+        }
+        return menu
     }
 
     override func rightMouseUp(with event: NSEvent) {
@@ -472,6 +538,21 @@ final class KokpitTerminalView: LocalProcessTerminalView {
         menu.addItem(ClosureMenuItem(String(localized: "Finder’da göster")) { NSWorkspace.shared.activateFileViewerSelecting([url]) })
         menu.addItem(ClosureMenuItem(String(localized: "Yolu kopyala")) { Self.copy(file.path) })
         if let relative = file.relativePath(to: directory) {
+            menu.addItem(ClosureMenuItem(String(localized: "Göreli yolu kopyala")) { Self.copy(relative) })
+        }
+        return menu
+    }
+
+    /// Klasörün menüsü. Uygulama gibi paketler Finder'da tek dosya görünür; "Aç" onları başlatır.
+    func menu(forFolder path: String) -> NSMenu {
+        let menu = NSMenu()
+        let url = URL(filePath: path)
+        let isPackage = NSWorkspace.shared.isFilePackage(atPath: path)
+        menu.addItem(ClosureMenuItem(isPackage ? String(localized: "Aç") : String(localized: "Finder’da aç")) { NSWorkspace.shared.open(url) })
+        menu.addItem(.separator())
+        menu.addItem(ClosureMenuItem(String(localized: "Finder’da göster")) { NSWorkspace.shared.activateFileViewerSelecting([url]) })
+        menu.addItem(ClosureMenuItem(String(localized: "Yolu kopyala")) { Self.copy(path) })
+        if let relative = FileLink(path: path).relativePath(to: directory) {
             menu.addItem(ClosureMenuItem(String(localized: "Göreli yolu kopyala")) { Self.copy(relative) })
         }
         return menu

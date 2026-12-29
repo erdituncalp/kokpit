@@ -9102,18 +9102,18 @@
         }
       }
     },
-    "Bir dosya yoluna sağ tıklarsan dosyayı Dosyalar panelinde, varsayılan uygulamasında (resim için Önizleme) ya da dış editörde açma, Finder'da gösterme, yolunu ve projeye göre yolunu kopyalama seçenekleri çıkar. Bir web adresine sağ tıklarsan Kokpit'in tarayıcısında ya da varsayılan tarayıcında açabilir, bağlantıyı kopyalayabilirsin. Claude Code'un tam ekran görünümünde de çalışır." : {
+    "Bir dosya yoluna sağ tıklarsan dosyayı Dosyalar panelinde, varsayılan uygulamasında (resim için Önizleme) ya da dış editörde açma, Finder'da gösterme, yolunu ve projeye göre yolunu kopyalama seçenekleri çıkar; klasörlerde ve uygulama paketlerinde de açma, Finder'da gösterme ve kopyalama vardır. Klasörsüz bir dosya adı (`FileLink.swift:42`) projede aranır, birden çok varsa hepsi listelenir. Bir web adresine sağ tıklarsan Kokpit'in tarayıcısında ya da varsayılan tarayıcında açabilir, bağlantıyı kopyalayabilirsin. Claude Code'un tam ekran görünümünde de çalışır." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Right-click a file path to open the file in the Files panel, in its default app (Preview for an image) or in your external editor, show it in Finder, or copy its full path or its path in the project. Right-click a web address to open it in Kokpit's browser or your default browser, or copy the link. This also works in Claude Code's full-screen view."
+            "value" : "Right-click a file path to open the file in the Files panel, in its default app (Preview for an image) or in your external editor, show it in Finder, or copy its full path or its path in the project; folders and app bundles can be opened, shown in Finder and copied too. A file name without a folder (`FileLink.swift:42`) is looked up in the project, and every match is listed. Right-click a web address to open it in Kokpit's browser or your default browser, or copy the link. This also works in Claude Code's full-screen view."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir dosya yoluna sağ tıklarsan dosyayı Dosyalar panelinde, varsayılan uygulamasında (resim için Önizleme) ya da dış editörde açma, Finder'da gösterme, yolunu ve projeye göre yolunu kopyalama seçenekleri çıkar. Bir web adresine sağ tıklarsan Kokpit'in tarayıcısında ya da varsayılan tarayıcında açabilir, bağlantıyı kopyalayabilirsin. Claude Code'un tam ekran görünümünde de çalışır."
+            "value" : "Bir dosya yoluna sağ tıklarsan dosyayı Dosyalar panelinde, varsayılan uygulamasında (resim için Önizleme) ya da dış editörde açma, Finder'da gösterme, yolunu ve projeye göre yolunu kopyalama seçenekleri çıkar; klasörlerde ve uygulama paketlerinde de açma, Finder'da gösterme ve kopyalama vardır. Klasörsüz bir dosya adı (`FileLink.swift:42`) projede aranır, birden çok varsa hepsi listelenir. Bir web adresine sağ tıklarsan Kokpit'in tarayıcısında ya da varsayılan tarayıcında açabilir, bağlantıyı kopyalayabilirsin. Claude Code'un tam ekran görünümünde de çalışır."
           }
         }
       }
@@ -18138,6 +18138,22 @@
         }
       }
     },
+    "Finder’da aç" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Finder"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder’da aç"
+          }
+        }
+      }
+    },
     "Finder'da göster" : {
       "localizations" : {
         "en" : {
@@ -26666,6 +26682,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Proje, sekme, komut veya konuşma ara…"
+          }
+        }
+      }
+    },
+    "Projede “%@” bulunamadı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” not found in the project"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projede “%@” bulunamadı"
           }
         }
       }
