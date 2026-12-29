@@ -1152,6 +1152,22 @@
         }
       }
     },
+    "**Option tuşu:** başlangıçta klavye düzeninin karakterini yazar (Türkçe Q'da Option+Q @, Option+3 #); oklarda, Return'de ve Backspace'te Meta'dır. Harfli Meta kısayolları (kabukta Option+B/F, Claude Code'da Option+P) için sol, sağ ya da iki Option tuşu Meta yapılabilir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Option key:** by default it types the character of your keyboard layout (Option+Q is @ and Option+3 is # on a Turkish Q layout); on the arrows, Return and Backspace it is Meta. For Meta shortcuts on letters (Option+B/F in the shell, Option+P in Claude Code), make the left, the right or both Option keys Meta."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Option tuşu:** başlangıçta klavye düzeninin karakterini yazar (Türkçe Q'da Option+Q @, Option+3 #); oklarda, Return'de ve Backspace'te Meta'dır. Harfli Meta kısayolları (kabukta Option+B/F, Claude Code'da Option+P) için sol, sağ ya da iki Option tuşu Meta yapılabilir."
+          }
+        }
+      }
+    },
     "**Proje ekle.** Kenar çubuğundaki + düğmesiyle ya da ⌘O ile bir klasör seç. Sekmeler o klasörde açılır." : {
       "localizations" : {
         "en" : {
@@ -20242,6 +20258,22 @@
         }
       }
     },
+    "İki Option da Meta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both Option keys are Meta"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İki Option da Meta"
+          }
+        }
+      }
+    },
     "İki tarafta aynı anda çalışma: iki kopya ayrı ayrı değişir ve eşitleme çakışabilir. Geçişte bir tarafı bırak." : {
       "localizations" : {
         "tr" : {
@@ -21278,6 +21310,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kapsam: neye bakıyorsun?"
+          }
+        }
+      }
+    },
+    "Karakter yazar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Types characters"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karakter yazar"
+          }
+        }
+      }
+    },
+    "Karakter yazarken Option klavye düzeninin karakterini yazar (Türkçe Q'da Option+Q @, Option+3 #). Oklarda, Return'de ve Backspace'te Option yine Meta'dır. Kabuğun Option+B/F'si ya da Claude Code'un Option+P'si gibi harfli kısayollar için bir Option tuşunu Meta yap." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When it types characters, Option types the character of your keyboard layout (Option+Q is @ and Option+3 is # on a Turkish Q layout). On the arrows, Return and Backspace, Option is still Meta. For shortcuts on letters, such as the shell's Option+B/F or Claude Code's Option+P, make one Option key Meta."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karakter yazarken Option klavye düzeninin karakterini yazar (Türkçe Q'da Option+Q @, Option+3 #). Oklarda, Return'de ve Backspace'te Option yine Meta'dır. Kabuğun Option+B/F'si ya da Claude Code'un Option+P'si gibi harfli kısayollar için bir Option tuşunu Meta yap."
           }
         }
       }
@@ -25502,6 +25566,22 @@
         }
       }
     },
+    "Option tuşu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option key"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option tuşu"
+          }
+        }
+      }
+    },
     "ör. odeme-akisi" : {
       "localizations" : {
         "en" : {
@@ -27540,6 +27620,22 @@
         }
       }
     },
+    "Sağ Option Meta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right Option is Meta"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ Option Meta"
+          }
+        }
+      }
+    },
     "Sağ tık: **Pop stash** uygular ve listeden kaldırır, **Apply stash** uygular ve listede bırakır." : {
       "localizations" : {
         "en" : {
@@ -29254,6 +29350,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sıradaki commit'te yeni conflict çıktı: %lld dosya."
+          }
+        }
+      }
+    },
+    "Sol Option Meta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left Option is Meta"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sol Option Meta"
           }
         }
       }

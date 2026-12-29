@@ -542,6 +542,7 @@ enum HelpContent {
                     "**Yazı boyutu:** terminalin yazı boyutu.",
                     "**Dosya yollarını aç:** ⌘-tıklanan dosyalar Dosyalar panelinde mi dış editörde mi açılsın. **Dış editör** kullanılacak uygulamayı seçer.",
                     "**Terminal sekmelerinin çıktısını sakla.**",
+                    "**Option tuşu:** başlangıçta klavye düzeninin karakterini yazar (Türkçe Q'da Option+Q @, Option+3 #); oklarda, Return'de ve Backspace'te Meta'dır. Harfli Meta kısayolları (kabukta Option+B/F, Claude Code'da Option+P) için sol, sağ ya da iki Option tuşu Meta yapılabilir.",
                     "**Terminali ekran kartıyla çiz:** Claude çalışırken sürekli yenilenen terminali ekran kartıyla (Metal) çizer, işlemci kullanımını azaltır. Başlangıçta kapalıdır.",
                     "**Bildirimler:** oturum beklediğinde ve turunu bitirdiğinde.",
                     "**Limit uyarıları**: limit dolarken başka hesapla devam etme önerisi, eşiği ve geçişte projenin hesabının değişmesi.",
