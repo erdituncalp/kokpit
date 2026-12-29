@@ -704,22 +704,6 @@
         }
       }
     },
-    "**Dosya yollarında sağ tık menüsü:** terminaldeki bir dosya yoluna sağ tıklayınca dosyayı varsayılan uygulamasında (resim için Önizleme) ya da dış editörde açma, Finder'da gösterme ve yolunu kopyalama seçenekleri çıkar. Claude Code'un tam ekran görünümünde de çalışır. Başlangıçta kapalıdır." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**Dosya yollarında sağ tık menüsü:** terminaldeki bir dosya yoluna sağ tıklayınca dosyayı varsayılan uygulamasında (resim için Önizleme) ya da dış editörde açma, Finder'da gösterme ve yolunu kopyalama seçenekleri çıkar. Claude Code'un tam ekran görünümünde de çalışır. Başlangıçta kapalıdır."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**Context menu on file paths:** right-clicking a file path in the terminal offers to open the file in its default app (Preview for images) or in the external editor, show it in Finder and copy its path. It also works in Claude Code's full-screen view. Off by default."
-          }
-        }
-      }
-    },
     "**Dosya yollarını aç:** ⌘-tıklanan dosyalar Dosyalar panelinde mi dış editörde mi açılsın. **Dış editör** kullanılacak uygulamayı seçer." : {
       "localizations" : {
         "en" : {
@@ -1260,22 +1244,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "**Rengi** sayıya değil etkisine bakar. Gri: her şey yolunda. Sarı: Mac'in belleği daraldı ya da yazdığın harfler geç çiziliyor. Kırmızı: bellek doldu ya da yazma belirgin takılıyor."
-          }
-        }
-      }
-    },
-    "**Resimleri terminalde göster:** Claude'un okuduğu resimler ve tarayıcıdan aldığı ekran görüntüleri sohbette resim olarak çizilir. Yeni açılan Claude sekmelerinde geçerlidir ve resimler yalnızca Claude Code'un tam ekran çizicisinde (`/tui fullscreen`) görünür. Başlangıçta kapalıdır." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**Resimleri terminalde göster:** Claude'un okuduğu resimler ve tarayıcıdan aldığı ekran görüntüleri sohbette resim olarak çizilir. Yeni açılan Claude sekmelerinde geçerlidir ve resimler yalnızca Claude Code'un tam ekran çizicisinde (`/tui fullscreen`) görünür. Başlangıçta kapalıdır."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**Show images in the terminal:** images Claude reads and screenshots it takes in the browser are drawn as images in the conversation. It applies to newly opened Claude tabs, and images appear only in Claude Code's full-screen renderer (`/tui fullscreen`). Off by default."
           }
         }
       }
@@ -9070,6 +9038,22 @@
         }
       }
     },
+    "Bir dosya yoluna sağ tıklarsan dosyayı varsayılan uygulamasında (resim için Önizleme) ya da dış editörde açma, Finder'da gösterme ve yolunu kopyalama seçenekleri çıkar. Claude Code'un tam ekran görünümünde de çalışır." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right-click a file path to open the file in its default app (Preview for an image) or in your external editor, show it in Finder, or copy its path. This also works in Claude Code's full-screen view."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir dosya yoluna sağ tıklarsan dosyayı varsayılan uygulamasında (resim için Önizleme) ya da dış editörde açma, Finder'da gösterme ve yolunu kopyalama seçenekleri çıkar. Claude Code'un tam ekran görünümünde de çalışır."
+          }
+        }
+      }
+    },
     "Bir fark satırına sağ tıklayıp **Bu satırı Claude'a gönder**'i seçince satır etkin sekmeye yazılır; yorumunu ekleyip Return'e basarsın." : {
       "localizations" : {
         "en" : {
@@ -13502,6 +13486,22 @@
         }
       }
     },
+    "Claude'un okuduğu resimler ve tarayıcıdan aldığı ekran görüntüleri sohbette resim olarak çizilir. Resimler yalnızca Claude Code'un tam ekran çizicisinde (`/tui fullscreen`) görünür." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images Claude reads and screenshots it takes in the browser are drawn as images in the conversation. They appear only in Claude Code's full-screen renderer (`/tui fullscreen`)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude'un okuduğu resimler ve tarayıcıdan aldığı ekran görüntüleri sohbette resim olarak çizilir. Resimler yalnızca Claude Code'un tam ekran çizicisinde (`/tui fullscreen`) görünür."
+          }
+        }
+      }
+    },
     "Claude'un tarayıcıyı kullanması" : {
       "localizations" : {
         "en" : {
@@ -15694,22 +15694,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dosya yazılamadı: %@"
-          }
-        }
-      }
-    },
-    "Dosya yollarında sağ tık menüsü" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dosya yollarında sağ tık menüsü"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Context menu on file paths"
           }
         }
       }
@@ -24946,22 +24930,6 @@
         }
       }
     },
-    "Okunan resimler ve tarayıcı ekran görüntüleri sohbette resim olarak çizilir. Yalnızca tam ekran çizicide (/tui fullscreen) görünür." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Okunan resimler ve tarayıcı ekran görüntüleri sohbette resim olarak çizilir. Yalnızca tam ekran çizicide (/tui fullscreen) görünür."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Images Claude reads and browser screenshots are drawn as images in the conversation. They appear only in the full-screen renderer (/tui fullscreen)."
-          }
-        }
-      }
-    },
     "Okunuyor…" : {
       "localizations" : {
         "en" : {
@@ -27390,22 +27358,6 @@
         }
       }
     },
-    "Resimleri terminalde göster" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resimleri terminalde göster"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show images in the terminal"
-          }
-        }
-      }
-    },
     "Revert commit" : {
       "localizations" : {
         "en" : {
@@ -28430,18 +28382,18 @@
         }
       }
     },
-    "Sekme kendi görünümünü hatırlar. İstem önerileri yeni oturumlarda ikinci turdan itibaren görünür ve ek kullanım harcar. Giriş boşken Return öneriyi gönderir. Resimler yeni açılan sekmelerde ve yalnızca Claude Code'un tam ekran çizicisinde (/tui fullscreen) görünür." : {
+    "Sekme kendi görünümünü hatırlar. İstem önerileri yeni oturumlarda ikinci turdan itibaren görünür ve ek kullanım harcar. Giriş boşken Return öneriyi gönderir." : {
       "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sekme kendi görünümünü hatırlar. İstem önerileri yeni oturumlarda ikinci turdan itibaren görünür ve ek kullanım harcar. Giriş boşken Return öneriyi gönderir. Resimler yeni açılan sekmelerde ve yalnızca Claude Code'un tam ekran çizicisinde (/tui fullscreen) görünür."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each tab remembers its own view. Prompt suggestions appear from the second turn in new sessions and use extra tokens. When the input is empty, Return sends the suggestion. Images appear in newly opened tabs and only in Claude Code's full-screen renderer (/tui fullscreen)."
+            "value" : "Each tab remembers its own view. Prompt suggestions appear from the second turn in new sessions and use extra tokens. When the input is empty, Return sends the suggestion."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sekme kendi görünümünü hatırlar. İstem önerileri yeni oturumlarda ikinci turdan itibaren görünür ve ek kullanım harcar. Giriş boşken Return öneriyi gönderir."
           }
         }
       }
@@ -31562,22 +31514,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminalde yanıtla"
-          }
-        }
-      }
-    },
-    "Terminaldeki bir dosya yoluna sağ tıklayınca dosyayı açma, Finder’da gösterme ve yolunu kopyalama seçenekleri çıkar." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminaldeki bir dosya yoluna sağ tıklayınca dosyayı açma, Finder’da gösterme ve yolunu kopyalama seçenekleri çıkar."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Right-clicking a file path in the terminal offers to open the file, show it in Finder and copy its path."
           }
         }
       }

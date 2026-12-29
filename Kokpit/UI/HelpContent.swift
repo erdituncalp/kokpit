@@ -497,6 +497,8 @@ enum HelpContent {
                 .init(title: "Bağlantılar ve dosya yolları", items: [
                     "⌘ basılıyken bir web adresine tıklarsan açılır; localhost adresleri Kokpit'in tarayıcı panelinde açılır.",
                     "⌘ basılıyken bir dosya yoluna tıklarsan dosya Dosyalar panelinde, `dosya.swift:42` gibi satır numarası varsa o satırda açılır. ⌥⌘ ile tıklarsan dış editöründe açılır.",
+                    "Bir dosya yoluna sağ tıklarsan dosyayı varsayılan uygulamasında (resim için Önizleme) ya da dış editörde açma, Finder'da gösterme ve yolunu kopyalama seçenekleri çıkar. Claude Code'un tam ekran görünümünde de çalışır.",
+                    "Claude'un okuduğu resimler ve tarayıcıdan aldığı ekran görüntüleri sohbette resim olarak çizilir. Resimler yalnızca Claude Code'un tam ekran çizicisinde (`/tui fullscreen`) görünür.",
                     "Editörü Ayarlar › Genel › **Dosya bağlantılarını aç** ile seç: sistem varsayılanı, Xcode, VS Code, Cursor ya da Zed.",
                 ]),
                 .init(title: "Çıktının saklanması", items: [
@@ -539,10 +541,8 @@ enum HelpContent {
                     "**Menü çubuğunda simge göster.**",
                     "**Yazı boyutu:** terminalin yazı boyutu.",
                     "**Dosya yollarını aç:** ⌘-tıklanan dosyalar Dosyalar panelinde mi dış editörde mi açılsın. **Dış editör** kullanılacak uygulamayı seçer.",
-                    "**Dosya yollarında sağ tık menüsü:** terminaldeki bir dosya yoluna sağ tıklayınca dosyayı varsayılan uygulamasında (resim için Önizleme) ya da dış editörde açma, Finder'da gösterme ve yolunu kopyalama seçenekleri çıkar. Claude Code'un tam ekran görünümünde de çalışır. Başlangıçta kapalıdır.",
                     "**Terminal sekmelerinin çıktısını sakla.**",
                     "**Terminali ekran kartıyla çiz:** Claude çalışırken sürekli yenilenen terminali ekran kartıyla (Metal) çizer, işlemci kullanımını azaltır. Başlangıçta kapalıdır.",
-                    "**Resimleri terminalde göster:** Claude'un okuduğu resimler ve tarayıcıdan aldığı ekran görüntüleri sohbette resim olarak çizilir. Yeni açılan Claude sekmelerinde geçerlidir ve resimler yalnızca Claude Code'un tam ekran çizicisinde (`/tui fullscreen`) görünür. Başlangıçta kapalıdır.",
                     "**Bildirimler:** oturum beklediğinde ve turunu bitirdiğinde.",
                     "**Limit uyarıları**: limit dolarken başka hesapla devam etme önerisi, eşiği ve geçişte projenin hesabının değişmesi.",
                 ]),

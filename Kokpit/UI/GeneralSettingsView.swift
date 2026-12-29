@@ -56,8 +56,6 @@ struct GeneralSettingsView: View {
                     ForEach(Editor.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
                 .help("Dosyalar panelindeki \"Dış editörde aç\" ve ⌥⌘ ile tıklanan yollar bu editörde, biliniyorsa satırında açılır")
-                Toggle("Dosya yollarında sağ tık menüsü", isOn: $store.preferences.fileLinkMenu)
-                    .help("Terminaldeki bir dosya yoluna sağ tıklayınca dosyayı açma, Finder’da gösterme ve yolunu kopyalama seçenekleri çıkar.")
                 Toggle("Terminal sekmelerinin çıktısını sakla", isOn: Binding { store.preferences.keepScrollback } set: { isOn in
                     store.preferences.keepScrollback = isOn
                     if !isOn { deletionFailed = !Scrollback.removeAll() }
@@ -81,12 +79,10 @@ struct GeneralSettingsView: View {
                 Toggle("Tur bazında dosya değişikliklerini kaydet", isOn: $store.preferences.recordsClaudeTurns)
                     .help("Geri alma için dosya içerikleri projenin yerel Git nesne deposunda saklanabilir.")
                 Toggle("Sonraki istemi öner", isOn: $store.preferences.promptSuggestions)
-                Toggle("Resimleri terminalde göster", isOn: $store.preferences.terminalImages)
-                    .help("Okunan resimler ve tarayıcı ekran görüntüleri sohbette resim olarak çizilir. Yalnızca tam ekran çizicide (/tui fullscreen) görünür.")
             } header: {
                 Text("Claude sekmeleri")
             } footer: {
-                Text("Sekme kendi görünümünü hatırlar. İstem önerileri yeni oturumlarda ikinci turdan itibaren görünür ve ek kullanım harcar. Giriş boşken Return öneriyi gönderir. Resimler yeni açılan sekmelerde ve yalnızca Claude Code'un tam ekran çizicisinde (/tui fullscreen) görünür.")
+                Text("Sekme kendi görünümünü hatırlar. İstem önerileri yeni oturumlarda ikinci turdan itibaren görünür ve ek kullanım harcar. Giriş boşken Return öneriyi gönderir.")
             }
             Section {
                 Toggle("Bir oturum izin ya da yanıt beklediğinde", isOn: $store.preferences.notifyWhenWaiting)

@@ -562,7 +562,6 @@ private struct ProjectView: View {
                         keepScrollback: store.preferences.keepScrollback,
                         usesMetal: store.preferences.metalRenderer,
                         promptSuggestions: store.preferences.promptSuggestions,
-                        terminalImages: store.preferences.terminalImages,
                         onLocalLink: { openLocal($0, in: live.project) },
                         initialPrompt: store.initialPrompts[live.session.id],
                         onFileLink: { link in
@@ -573,7 +572,6 @@ private struct ProjectView: View {
                             }
                         },
                         onExternalFileLink: { $0.open(with: store.preferences.editor) },
-                        fileLinkMenu: store.preferences.fileLinkMenu,
                         editor: store.preferences.editor,
                         // Palet ya da Genel bakış açıkken terminal klavye odağını almaz; kapanınca geri alır.
                         isActive: isShown && isSide == focusesSide && !store.isPaletteOpen && !store.coversProject,
