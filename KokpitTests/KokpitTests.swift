@@ -555,6 +555,23 @@ struct HistoryTests {
         #expect(HistoryReader.conversations(projectPath: project, configDir: other, home: home).isEmpty)
     }
 
+    @Test func esitlemeKopyalariKonusmaSayilmaz() throws {
+        let home = try temporaryHome()
+        let project = home.appending(path: "proje").path(percentEncoded: false)
+        let id = "77f3aae8-4b27-4532-a6ff-d44b0f38e196"
+        let line = [#"{"type":"user","message":{"content":"Özet ekranına komisyonu ekle"}}"#]
+        try write(line, id: id, project: project, configDir: nil, home: home, age: 60)
+        for copy in ["\(id).sync-conflict-20261223-090948-ABCDEF1", "\(id) (conflicted copy 2026-12-23)", "\(id) 2"] {
+            try write(line, id: copy, project: project, configDir: nil, home: home, age: 30)
+        }
+        #expect(HistoryReader.conversations(projectPath: project, configDir: nil, home: home).map(\.id) == [id])
+        #expect(HistoryReader.isRecord(URL(filePath: "/p/agent-a1b2c3d4e5f6.jsonl")))
+        #expect(!HistoryReader.isRecord(URL(filePath: "/p/agent-a1b2c3d4e5f6.sync-conflict-20261223-090948-ABCDEF1.jsonl")))
+        #expect(!HistoryReader.isRecord(URL(filePath: "/p/\(id).meta.json")))
+        let root = home.appending(path: ".claude/projects")
+        #expect(ConversationSearch.conversationFiles(in: root).map { URL(filePath: $0.path).lastPathComponent } == ["\(id).jsonl"])
+    }
+
     @Test func oncekiOturumlarTumHesaplardanAcikOlanlarHaricListelenir() throws {
         let home = try temporaryHome()
         let project = home.appending(path: "proje").path(percentEncoded: false)
