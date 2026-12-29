@@ -1262,13 +1262,18 @@ final class WorkspaceStore {
     /// Telefonun izlediği sekmelerin istenen boyutu: terminal bu kadar sütun ve satıra daraltılır ki telefonda okunabilsin.
     private(set) var remoteFits: [Session.ID: TerminalFit] = [:]
 
-    func setRemoteFit(_ fit: TerminalFit?, for sessionID: Session.ID) {
+    /// Sekmeyi izleyen cihazın adı (telefon ya da başka bir Mac); boşsa bilinmiyor.
+    private(set) var remoteViewers: [Session.ID: String] = [:]
+
+    func setRemoteFit(_ fit: TerminalFit?, for sessionID: Session.ID, viewer: String? = nil) {
         if remoteFits[sessionID] != fit { remoteFits[sessionID] = fit }
+        let viewer = fit == nil ? nil : viewer?.trimmingCharacters(in: .whitespacesAndNewlines)
+        if remoteViewers[sessionID] != viewer { remoteViewers[sessionID] = viewer }
         // Telefon sekmeden çıkınca Mac'teki tercih de biter: bir sonraki izlemede terminal yine telefona sığar.
         if fit == nil { remoteFitsIgnored.remove(sessionID) }
     }
 
-    /// Telefon izlerken Mac'te "Mac boyutuna dön" denen sekmeler: telefonun istediği boyut uygulanmaz.
+    /// İzlenirken Mac'te "Bu Mac'in boyutuna dön" denen sekmeler: izleyenin istediği boyut uygulanmaz.
     private(set) var remoteFitsIgnored: Set<Session.ID> = []
 
     /// Terminale uygulanacak telefon boyutu; Mac boyutu seçildiyse yok.
