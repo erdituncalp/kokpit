@@ -10904,18 +10904,34 @@
         }
       }
     },
-    "Chrome için macOS, Anahtar Zinciri izni sorar. Safari için Kokpit'e Tam Disk Erişimi vermen gerekir." : {
+    "Chrome klasörü hazır geldi; başka bir şey seçmeden İzin ver düğmesine bas." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For Chrome, macOS asks for Keychain permission. For Safari, you need to give Kokpit Full Disk Access."
+            "value" : "The Chrome folder is already open. Click Allow without selecting anything else."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chrome için macOS, Anahtar Zinciri izni sorar. Safari için Kokpit'e Tam Disk Erişimi vermen gerekir."
+            "value" : "Chrome klasörü hazır geldi; başka bir şey seçmeden İzin ver düğmesine bas."
+          }
+        }
+      }
+    },
+    "Chrome klasörünü seç…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the Chrome folder…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chrome klasörünü seç…"
           }
         }
       }
@@ -32108,6 +32124,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "zorlanıyor"
+          }
+        }
+      }
+    },
+    "Chrome için önce Chrome klasörüne erişim vermen gerekir, aktarırken macOS bir de Anahtar Zinciri izni sorar. Safari için Kokpit'e Tam Disk Erişimi vermen gerekir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For Chrome, you first give access to the Chrome folder; during the import macOS also asks for Keychain permission. For Safari, Kokpit needs Full Disk Access."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chrome için önce Chrome klasörüne erişim vermen gerekir, aktarırken macOS bir de Anahtar Zinciri izni sorar. Safari için Kokpit'e Tam Disk Erişimi vermen gerekir."
+          }
+        }
+      }
+    },
+    "macOS, Chrome'un verilerini Kokpit'e ancak sen izin verince açar. Düğmeye bas; açılan pencerede Chrome klasörü hazır gelir, yalnızca izin vermen yeterli. Bu izin Kokpit kapanınca da sürer ve terminallerinde çalışan komutları da kapsar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS opens Chrome's data to Kokpit only after you allow it. Click the button; the Chrome folder is already open in the window that appears, so you only need to allow it. The permission stays after Kokpit quits and also covers the commands that run in its terminals."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS, Chrome'un verilerini Kokpit'e ancak sen izin verince açar. Düğmeye bas; açılan pencerede Chrome klasörü hazır gelir, yalnızca izin vermen yeterli. Bu izin Kokpit kapanınca da sürer ve terminallerinde çalışan komutları da kapsar."
           }
         }
       }

@@ -64,6 +64,8 @@ struct CookieSite: Identifiable, Hashable, Sendable {
 
 enum CookieImportError: Error, Equatable {
     case notFound(String)
+    /// macOS 27'den beri bir uygulamanın verisini başka bir uygulama, kullanıcı izin vermedikçe okuyamaz; sistem sormaz, reddeder.
+    case needsChromeAccess
     /// Safari'nin dosyası için Tam Disk Erişimi gerekir.
     case needsFullDiskAccess
     case keychainDenied
@@ -72,6 +74,7 @@ enum CookieImportError: Error, Equatable {
     var message: String {
         switch self {
         case .notFound(let browser): String(localized: "\(browser) bu Mac'te bulunamadı ya da hiç çerezi yok.")
+        case .needsChromeAccess: String(localized: "macOS, Chrome'un verilerini Kokpit'e ancak sen izin verince açar. Düğmeye bas; açılan pencerede Chrome klasörü hazır gelir, yalnızca izin vermen yeterli. Bu izin Kokpit kapanınca da sürer ve terminallerinde çalışan komutları da kapsar.")
         case .needsFullDiskAccess: String(localized: "macOS, Safari'nin çerezlerini yalnızca Tam Disk Erişimi verilen uygulamalara açar. Bu izin Kokpit'in terminallerinde çalışan komutları da kapsar. İzni verdikten sonra Kokpit'i yeniden başlat; aktarma bitince izni geri alabilirsin.")
         case .keychainDenied: String(localized: "Anahtar Zinciri izni verilmedi; hiçbir çerez aktarılmadı. Chrome çerezlerini bu izinle açılan bir anahtarla şifreler.")
         case .unreadable(let detail): String(localized: "Çerezler okunamadı: \(detail)")
@@ -92,10 +95,18 @@ enum ChromeCookies {
 
     static var root: URL { URL.applicationSupportDirectory.appending(path: "Google/Chrome") }
 
-    static func profiles(root: URL = root) -> [Profile] {
+    static func profiles(root: URL = root) throws(CookieImportError) -> [Profile] {
+        let folders: [String]
+        do {
+            folders = try FileManager.default.contentsOfDirectory(atPath: root.path(percentEncoded: false))
+        } catch let error as CocoaError where error.code == .fileReadNoPermission {
+            // Klasör vardır ama okunamaz; "bulunamadı" demek kullanıcıyı yanıltırdı.
+            throw .needsChromeAccess
+        } catch {
+            throw .notFound("Chrome")
+        }
         let state = (try? Data(contentsOf: root.appending(path: "Local State"))).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
         let names = (state?["profile"] as? [String: Any])?["info_cache"] as? [String: [String: Any]] ?? [:]
-        let folders = (try? FileManager.default.contentsOfDirectory(atPath: root.path(percentEncoded: false))) ?? []
         return folders.filter { $0 == "Default" || $0.hasPrefix("Profile ") }.sorted { $0.localizedStandardCompare($1) == .orderedAscending }.compactMap { folder in
             let candidates = ["Network/Cookies", "Cookies"].map { root.appending(path: "\(folder)/\($0)") }
             guard let database = candidates.first(where: { FileManager.default.fileExists(atPath: $0.path(percentEncoded: false)) }) else { return nil }

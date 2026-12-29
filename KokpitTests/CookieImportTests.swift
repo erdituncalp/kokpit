@@ -73,7 +73,17 @@ struct CookieImportTests {
         }
         for name in ["Default/Network/Cookies", "Profile 1/Cookies"] { try Data().write(to: root.appending(path: name)) }
         try Data(#"{"profile":{"info_cache":{"Default":{"name":"İş"}}}}"#.utf8).write(to: root.appending(path: "Local State"))
-        #expect(ChromeCookies.profiles(root: root).map(\.name) == ["İş", "Profile 1"])
+        #expect(try ChromeCookies.profiles(root: root).map(\.name) == ["İş", "Profile 1"])
+    }
+
+    /// macOS 27 başka uygulamanın klasörünü sormadan kapatır; "Chrome bulunamadı" denirse kullanıcı ne yapacağını bilemez.
+    @Test func okunamayanChromeKlasoruBulunamadiSayilmaz() throws {
+        let root = try folder(), path = root.path(percentEncoded: false)
+        #expect(throws: CookieImportError.notFound("Chrome")) { try ChromeCookies.profiles(root: root.appending(path: "yok")) }
+        #expect(try ChromeCookies.profiles(root: root).isEmpty)
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: path) }
+        #expect(throws: CookieImportError.needsChromeAccess) { try ChromeCookies.profiles(root: root) }
     }
 
     @Test func varsayilanAdliChromeProfilindeHesaptakiAdGorunur() {

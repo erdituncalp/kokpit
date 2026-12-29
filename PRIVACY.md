@@ -107,9 +107,11 @@ tools act only on the device chosen in that project.
 Check the target account and the sites under **Settings → Browser**. Choosing a
 site can include its subdomains. Imported cookies can grant signed-in access.
 During an import from Chrome, a temporary copy of the database is created, and
-Kokpit tries to delete it at the end. If you grant Full Disk Access for Safari,
-the permission can also apply to terminal commands. Remove it after the import if
-you no longer need it.
+Kokpit tries to delete it at the end. macOS opens the Chrome folder to Kokpit only
+after you choose it yourself. That permission covers everything in the folder, not
+only the cookies, stays after Kokpit quits and also applies to terminal commands.
+If you grant Full Disk Access for Safari, the permission can also apply to terminal
+commands. Remove it after the import if you no longer need it.
 
 For newer imports, **Delete imported cookies** deletes the records whose domain,
 path and cookie name match. A cookie that was renewed with the same identity is

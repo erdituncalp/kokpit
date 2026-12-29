@@ -21,6 +21,7 @@ struct BrowserSettingsView: View {
     @State private var imported: Set<String> = []
     @State private var confirmsRemoval = false
     @State private var picksUploadFolder = false
+    @State private var picksChromeFolder = false
 
     private var account: Account { store.accounts.first { $0.id.uuidString == accountID } ?? store.accounts[0] }
     private var profile: ChromeCookies.Profile? { profiles.first { $0.id == profileID } ?? profiles.first }
@@ -83,7 +84,17 @@ struct BrowserSettingsView: View {
             }
             if let failure {
                 Section {
-                    Text(failure.message).foregroundStyle(.red).textSelection(.enabled)
+                    Text(failure.message).foregroundStyle(failure == .needsChromeAccess ? AnyShapeStyle(.primary) : AnyShapeStyle(.red)).textSelection(.enabled)
+                    if failure == .needsChromeAccess {
+                        // Klasörü açma penceresinde kullanıcı seçince macOS bu uygulamaya okuma izni verir.
+                        Button("Chrome klasörünü seç…") { picksChromeFolder = true }
+                            .fileImporter(isPresented: $picksChromeFolder, allowedContentTypes: [.folder]) { result in
+                                if case .success = result { Task { await list() } }
+                            }
+                            .fileDialogDefaultDirectory(ChromeCookies.root)
+                            .fileDialogMessage("Chrome klasörü hazır geldi; başka bir şey seçmeden İzin ver düğmesine bas.")
+                            .fileDialogConfirmationLabel("İzin ver")
+                    }
                     if failure == .needsFullDiskAccess, let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
                         Button("Tam Disk Erişimi ayarını aç") { NSWorkspace.shared.open(url) }
                     }
@@ -145,9 +156,11 @@ struct BrowserSettingsView: View {
         .formStyle(.grouped)
         .frame(width: 604, height: 620)
         .task {
-            profiles = await Task.detached { ChromeCookies.profiles() }.value
+            // Erişim yoksa burada uyarılmaz; kullanıcı siteleri listelemek isteyince ne yapacağı söylenir.
+            profiles = await Task.detached { (try? ChromeCookies.profiles()) ?? [] }.value
         }
-        .onChange(of: "\(source)|\(profile?.id ?? "")") { clear() }
+        // Yalnızca kullanıcının seçimi izlenir: profiller listeyle birlikte gelince liste silinmesin.
+        .onChange(of: "\(source)|\(profileID ?? "")") { clear() }
         .onChange(of: account.id, initial: true) {
             confirmsRemoval = false
             chosen = []
@@ -191,23 +204,26 @@ struct BrowserSettingsView: View {
     private var temporary: URL { RuntimeDirectory.make(beside: WorkspaceStore.defaultFileURL) }
 
     private func list() async {
-        let source = source, profile = profile, temporary = temporary
+        let source = source, profileID = profileID, temporary = temporary
         isBusy = true
         defer { isBusy = false }
-        let result = await Task.detached { () -> Result<[CookieSite], CookieImportError> in
+        let result = await Task.detached { () -> Result<(profiles: [ChromeCookies.Profile]?, sites: [CookieSite]), CookieImportError> in
             do throws(CookieImportError) {
                 switch source {
                 case .chrome:
-                    guard let profile else { throw .notFound("Chrome") }
-                    return .success(try ChromeCookies.sites(in: profile.database, temporary: temporary))
-                case .safari: return .success(CookieSite.group(try SafariCookies.read().map { ($0.host, $0.size) }))
+                    // Her seferinde yeniden okunur: ayarlar açıldıktan sonra verilen izin ya da eklenen profil de görülür.
+                    let profiles = try ChromeCookies.profiles()
+                    guard let profile = profiles.first(where: { $0.id == profileID }) ?? profiles.first else { throw .notFound("Chrome") }
+                    return .success((profiles, try ChromeCookies.sites(in: profile.database, temporary: temporary)))
+                case .safari: return .success((nil, CookieSite.group(try SafariCookies.read().map { ($0.host, $0.size) })))
                 }
             } catch { return .failure(error) }
         }.value
-        guard source == self.source, profile == self.profile else { return }
+        guard source == self.source, profileID == self.profileID else { return }
         notice = nil
         switch result {
-        case .success(let found):
+        case .success((let profiles, let found)):
+            if let profiles { self.profiles = profiles }
             failure = found.isEmpty ? .notFound(source.rawValue) : nil
             sites = found
             chosen.formIntersection(found.map(\.name))

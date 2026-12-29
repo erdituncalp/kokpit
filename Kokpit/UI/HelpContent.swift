@@ -536,7 +536,7 @@ enum HelpContent {
                     "Chrome ya da Safari'deki çerezleri dahili tarayıcıya aktar: siteleri listele, istediklerini ya da tümünü seç. Çoğu sitede yeniden giriş yapman gerekmez; şifreler aktarılmaz.",
                     "Tek seferlik bir kopyadır. Aktarılanları aynı yerden silebilirsin. Eski sürümde aktarılan sitelerin tüm çerezleri silinir.",
                     "Claude bu tarayıcıyı kullanabildiği için aktardığın sitelere senin adınla erişebilir. Banka ve e-posta gibi siteleri seçme.",
-                    "Chrome için macOS, Anahtar Zinciri izni sorar. Safari için Kokpit'e Tam Disk Erişimi vermen gerekir.",
+                    "Chrome için önce Chrome klasörüne erişim vermen gerekir, aktarırken macOS bir de Anahtar Zinciri izni sorar. Safari için Kokpit'e Tam Disk Erişimi vermen gerekir.",
                 ]),
                 .init(title: "Telefon", items: [
                     "Telefondan erişimi aç ya da kapat, eşleştirme kodunu göster, kodsuz eşleştirme isteklerine izin ver.",
