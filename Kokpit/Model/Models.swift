@@ -329,6 +329,23 @@ struct SidePanelState: Codable, Hashable, Sendable {
     }
 }
 
+/// Terminalde Option tuşunun işi. Türkçe gibi düzenlerde `@`, `#`, `|` Option ile yazılır; Meta olan Option tuşu bunları
+/// yazamaz, programa ESC ile başlayan bir kısayol gönderir.
+enum OptionKey: String, Codable, CaseIterable, Sendable {
+    /// Option klavye düzeninin karakterini yazar; oklar, Return, Backspace gibi karakter yazmayan tuşlarda Meta kalır.
+    case characters
+    case leftMeta, rightMeta, meta
+
+    var label: String {
+        switch self {
+        case .characters: String(localized: "Karakter yazar")
+        case .leftMeta: String(localized: "Sol Option Meta")
+        case .rightMeta: String(localized: "Sağ Option Meta")
+        case .meta: String(localized: "İki Option da Meta")
+        }
+    }
+}
+
 /// Proje açılınca yan panelin hali.
 enum SidePanelStart: String, Codable, CaseIterable, Sendable {
     case remember, open, shrunk
@@ -413,6 +430,8 @@ struct Preferences: Codable, Equatable, Sendable {
     var sidePanelStart = SidePanelStart.remember
     /// Yeni projede yan panelde ilk gelen sekme. `nil`: seçim ekranı.
     var firstSideTab: SideTab?
+    /// Terminalde Option tuşu karakter mi yazar, Meta mı olur.
+    var optionKey = OptionKey.characters
 }
 
 extension Preferences {
@@ -450,7 +469,8 @@ extension Preferences {
             relaunchShortcut: try container.decodeIfPresent(Bool.self, forKey: .relaunchShortcut) ?? defaults.relaunchShortcut,
             metalRenderer: try container.decodeIfPresent(Bool.self, forKey: .metalRenderer) ?? defaults.metalRenderer,
             sidePanelStart: (try? container.decodeIfPresent(SidePanelStart.self, forKey: .sidePanelStart)) ?? defaults.sidePanelStart,
-            firstSideTab: (try? container.decodeIfPresent(SideTab.self, forKey: .firstSideTab)) ?? nil
+            firstSideTab: (try? container.decodeIfPresent(SideTab.self, forKey: .firstSideTab)) ?? nil,
+            optionKey: (try? container.decodeIfPresent(OptionKey.self, forKey: .optionKey)) ?? defaults.optionKey
         )
     }
 }

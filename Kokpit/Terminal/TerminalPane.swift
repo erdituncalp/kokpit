@@ -29,6 +29,7 @@ struct TerminalPane: NSViewRepresentable {
     var onPanelFileLink: ((FileLink) -> Void)?
     /// Menüdeki "editörde aç" seçeneğinin editörü.
     var editor = Editor.system
+    var optionKey = OptionKey.characters
     let isActive: Bool
     /// Sekme ekranda görünüyor mu; yalnızca görünen terminal bırakılan dosyaları alır.
     var isVisible = false
@@ -97,6 +98,7 @@ struct TerminalPane: NSViewRepresentable {
         view.onExternalFileLink = onExternalFileLink
         view.onPanelFileLink = onPanelFileLink
         view.editor = editor
+        optionKey.apply(to: view)
         view.directory = directory
         view.isShown = isVisible
         view.wantsMetal = usesMetal
@@ -159,6 +161,7 @@ struct TerminalPane: NSViewRepresentable {
         view.onExternalFileLink = onExternalFileLink
         view.onPanelFileLink = onPanelFileLink
         view.editor = editor
+        optionKey.apply(to: view)
         view.isShown = isVisible
         view.wantsMetal = usesMetal
         let dark = context.environment.colorScheme == .dark
@@ -303,6 +306,21 @@ struct TerminalGuest: NSViewRepresentable {
     static func dismantleNSView(_ container: Container, coordinator: ()) {
         guard let terminal = container.terminal, terminal.superview === container else { return }
         terminal.home?.adopt()
+    }
+}
+
+extension OptionKey {
+    /// Ayarı terminale uygular. Karakter yazarken de oklar, Return ve Backspace gibi tuşlarda Option Meta kalır:
+    /// Option+← kelime atlar, Option+Return Claude Code'da satır açar.
+    @MainActor
+    func apply(to view: TerminalView) {
+        view.optionAsMetaKey = self != .characters
+        view.optionAsMetaKeyForFunctionalKeys = true
+        view.optionAsMetaSide = switch self {
+        case .leftMeta: .left
+        case .rightMeta: .right
+        case .characters, .meta: .both
+        }
     }
 }
 

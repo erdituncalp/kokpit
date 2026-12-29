@@ -51,7 +51,8 @@ struct RemoteProjectView: View {
                 Divider()
                 HStack(spacing: 0) {
                     if let session = current {
-                        RemoteTerminal(connection: connection, sessionID: session.id, fontSize: store.preferences.fontSize)
+                        RemoteTerminal(connection: connection, sessionID: session.id, fontSize: store.preferences.fontSize,
+                                       optionKey: store.preferences.optionKey)
                             .id("\(link.host)|\(session.id)")
                             .padding(.leading, 6)
                             .opacity(connection.isConnected ? 1 : 0.55)
@@ -283,9 +284,11 @@ struct RemoteTerminal: NSViewRepresentable {
     let connection: RemoteMacConnection
     let sessionID: UUID
     let fontSize: Double
+    var optionKey = OptionKey.characters
 
     func makeNSView(context: Context) -> RemoteTerminalView {
         let view = RemoteTerminalView(frame: .zero)
+        optionKey.apply(to: view)
         view.connection = connection
         view.sessionID = sessionID
         view.fontSize = fontSize
@@ -308,6 +311,7 @@ struct RemoteTerminal: NSViewRepresentable {
     func updateNSView(_ view: RemoteTerminalView, context: Context) {
         let dark = context.environment.colorScheme == .dark
         if view.isDark != dark { view.applyTheme(dark: dark) }
+        optionKey.apply(to: view)
         if view.fontSize != fontSize {
             view.font = .monospacedSystemFont(ofSize: fontSize, weight: .regular)
             view.fontSize = fontSize

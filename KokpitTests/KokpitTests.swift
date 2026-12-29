@@ -376,6 +376,20 @@ struct ProcessEnvironmentTests {
         #expect(view.menu(for: link).items.first?.title == "Dosyalar panelinde aç")
     }
 
+    @Test @MainActor func optionTusuVarsayilandaKarakterYazarOklardaMetaKalir() throws {
+        #expect((try? JSONDecoder().decode(Preferences.self, from: Data("{}".utf8)))?.optionKey == .characters)
+        var meta = Preferences()
+        meta.optionKey = .leftMeta
+        #expect((try? JSONDecoder().decode(Preferences.self, from: JSONEncoder().encode(meta)))?.optionKey == .leftMeta)
+        let view = KokpitTerminalView(frame: .zero)
+        OptionKey.characters.apply(to: view)
+        #expect(!view.optionAsMetaKey && view.optionAsMetaKeyForFunctionalKeys)
+        OptionKey.rightMeta.apply(to: view)
+        #expect(view.optionAsMetaKey && view.optionAsMetaSide == .right)
+        OptionKey.meta.apply(to: view)
+        #expect(view.optionAsMetaKey && view.optionAsMetaSide == .both)
+    }
+
     @Test func goreliYolKlasorunIcindekiDosyadaSatiriylaVerilir() {
         #expect(FileLink(path: "/p/src/a.swift", line: 42).relativePath(to: "/p") == "src/a.swift:42")
         #expect(FileLink(path: "/p/src/a.swift").relativePath(to: "/p/") == "src/a.swift")

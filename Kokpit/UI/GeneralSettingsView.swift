@@ -64,6 +64,10 @@ struct GeneralSettingsView: View {
                     Text("Önceki terminal kayıtları silinemedi.").foregroundStyle(Surface.waiting)
                     Button("Silmeyi yeniden dene") { deletionFailed = !Scrollback.removeAll() }
                 }
+                Picker("Option tuşu", selection: $store.preferences.optionKey) {
+                    ForEach(OptionKey.allCases, id: \.self) { Text($0.label).tag($0) }
+                }
+                .help("Karakter yazarken Option klavye düzeninin karakterini yazar (Türkçe Q'da Option+Q @, Option+3 #). Oklarda, Return'de ve Backspace'te Option yine Meta'dır. Kabuğun Option+B/F'si ya da Claude Code'un Option+P'si gibi harfli kısayollar için bir Option tuşunu Meta yap.")
                 Toggle("Terminali ekran kartıyla çiz", isOn: $store.preferences.metalRenderer)
                     .help("Claude çalışırken terminal sürekli yenilenir. Ekran kartıyla (Metal) çizim işlemci kullanımını azaltır; yazı görünümü az da olsa değişebilir.")
             } header: {
