@@ -44,8 +44,7 @@ struct ContentView: View {
                 }
             }
         }
-        // Tam ekranda araç çubuğu ayrı ve opak bir pencerede çizilir; hep görünür kalırsa başlığı ve yan panelin
-        // sekme şeridini örter. Fare ekranın üstüne gidince menü çubuğuyla birlikte iner.
+        // Tam ekranda araç çubuğu ayrı ve opak bir pencerede çizilir; fare ekranın üstüne gidince menü çubuğuyla birlikte iner.
         .windowToolbarFullScreenVisibility(.onHover)
         .overlay {
             if store.isPaletteOpen { PaletteView(store: store) }
@@ -362,7 +361,7 @@ private struct ProjectView: View {
         }
         // Terminal zemini başlık çubuğunun altına kadar uzanır; başlık satırları onun yerinde çizilir.
         .background { Surface.terminal.ignoresSafeArea() }
-        .ignoresSafeArea(.container, edges: .top)
+        .modifier(ExtendsUnderToolbar())
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { availableHeight = $0 }
         .toolbarBackgroundVisibility(store.showsOverview ? .automatic : .hidden, for: .windowToolbar)
         // Model ve token sayıları sekme seçilince ve Claude her tur bitirdiğinde yeniden okunur.
